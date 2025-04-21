@@ -1,4 +1,6 @@
 ---
+import Title from './Title.astro';
+
 interface Props {
   banner?: string;
   icon?: string;
@@ -11,38 +13,26 @@ interface Props {
 const { banner, icon, name, href, repo, description } = Astro.props;
 ---
 
-<div class="project">
-  { banner &&
+<div class="bg-bg ring-inset ring-1 ring-card p-4 rounded-xl lg:w-2xl md:w-xl lg:h-xl md:h-md relative">
+  { banner && (
     <img
-      src=`/repos/${ banner }`
-      class="project-banner"
-      alt=`${ name }'s project banner`
+      src=`/repos/${banner}`
+      alt={ `${ name }'s banner` }
+      class="absolute top-0 left-0 w-full object-cover h-full rounded-xl opacity-20 z-0"
     />
-  }
+  )}
 
-  <div class="project-fg">
-    <img
-      src={ icon ? `/repos/${ icon }` : "/me.webp" }
-      class="project-icon"
-      alt=`${ name }'s project icon`
-    />
+  <div class="z-1 flex flex-col h-full relative">
+    <Title title={name} description={description} size="xs" />
 
-    <div class="project-right">
-      <div class="project-main-info">
-        <span class="project-title">{ name }</span>
-        <span class="project-description">{ description }</span>
-      </div>
-    </div>
-
-    <div class="project-icons">
-      { href &&
-      <a role="button" href={ href } aria-label=`${ name }'s website`>
+    <div class="flex flex-row gap-2 justify-end">
+      { href && (
+      <a href={href} class="hover:fill-special icon" aria-label=`${ name }'s website`>
         <svg
           xmlns="http://www.w3.org/2000/svg"
           height="24"
           width="24"
           viewBox="0 0 512 512"
-          class="icon"
         >
           <!--!Font Awesome Free 6.5.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2024 Fonticons, Inc.-->
           <path
@@ -50,16 +40,15 @@ const { banner, icon, name, href, repo, description } = Astro.props;
           />
         </svg>
       </a>
-      }
+      )}
 
-      {repo &&
-      <a role="button" href={ repo } aria-label=`${ name }'s repo`>
+      {repo && (
+      <a href={ repo } class="hover:fill-special icon" aria-label=`${ name }'s repo`>
         <svg
           xmlns="http://www.w3.org/2000/svg"
           height="25"
           width="25"
           viewBox="0 0 496 512"
-          class="icon"
         >
           <!--!Font Awesome Free 6.5.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2024 Fonticons, Inc.-->
           <path
@@ -67,7 +56,7 @@ const { banner, icon, name, href, repo, description } = Astro.props;
           />
         </svg>
       </a>
-      }
+      )}
     </div>
   </div>
 </div>

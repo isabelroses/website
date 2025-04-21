@@ -1,40 +1,54 @@
 ---
 import Default from '../../layouts/Default.astro';
-import { getCollection } from 'astro:content';
+import { render, getCollection } from 'astro:content';
 import FormattedDate from '../../components/FormattedDate.astro';
+import Title from '../../components/Title.astro';
 
 const title = "Blog"
 const description = "The parts of my life that I put out into the world";
 
 const posts = await getCollection('blog');
+
+const tags = new Set();
+posts.forEach((post) => Array.isArray(post.data.tags) && post.data.tags.forEach((tag) => tags.add(tag)));
 ---
 
 <Default title={title} description={description}>
-  <div class="reusable-header">
-    <h1 class="title">{ title }</h1>
-    <h2 class="description">{ description }</h2>
-  </div>
+  <Title title={title} description={description} size="lg" />
 
-  <div class="blog-previews" id="blog-previews">
-    { posts.map((post, index) => (
-      <article class="blog-preview" style=`view-transition-name: blog-${ index }`>
-        <a href={`/blog/${post.id}/`}>
-          <div class="top-split">
-            <p class="title">{post.data.title}</p>
-            <div class="date">
+  { tags.size > 0 && (
+    <div class="flex flex-row justify-between gap-1 mb-4">
+      { Array.from(tags).map((tag) => (
+        <a class="pill transition duration-200 ease-in-out hover:scale-115" href={`/blog/tag/${tag}/`}>
+          #{ tag }
+        </a>
+      )) }
+    </div>
+  ) }
+
+  <div class="grid grid-cols-1 gap-4 mb-16">
+    { await Promise.all(posts.map(async (post, index) => {
+      const { remarkPluginFrontmatter } = await render(post);
+
+      return (
+        <article class="ring-inset ring-1 ring-card bg-bg-lighter p-4 rounded-xl transition-all duration-200 ease-in-out hover:scale-105 lg:w-2xl md:w-xl">
+          <a href={`/blog/${post.id}/`}>
+            <Title title={post.data.title} description={post.data.description} size="xs" />
+
+            <div class="flex flex-row gap-2">
+              { post.data.tags.map((tag) => (
+                <span class="pill">#{ tag }</span>
+              )) }
+            </div>
+
+            <div class="text-xs text-fg-lighter flex flex-row gap-2 justify-end">
+              <p>{ remarkPluginFrontmatter.minutesRead }</p>
+              -
               <FormattedDate date={post.data.date} />
             </div>
-          </div>
-
-          <p class="description">{post.data.description}</p>
-
-          <div class="tags">
-            { post.data.tags.map((tag) => (
-              <span>#{ tag }</span>
-            )) }
-          </div>
-        </a>
-      </article>
-    )) }
+          </a>
+        </article>
+      );
+    })) }
   </div>
 </Default>
