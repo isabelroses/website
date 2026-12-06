@@ -1,110 +1,243 @@
 ---
-import PageLayout from "@layouts/PageLayout.astro";
+import ExternalLink from "@components/ExternalLink.astro";
+import { Icon } from "astro-icon/components";
+import PageHeader from "@components/PageHeader.astro";
+import Base from "@layouts/Base.astro";
 import CopyButton from "@components/CopyButton.astro";
-import CopyLabel from "@components/CopyLabel.astro";
-import WebringArrow from "@components/WebringArrow.astro";
-import Section from "@components/Section.astro";
-
-import { WEBRINGS, FRIENDS } from "@lib/consts";
-import { PAGES } from "@lib/pages";
+import Row from "@components/Row.astro";
+import SectionHead from "@components/SectionHead.astro";
+import { PAGES } from "@data/pages";
+import { FRIENDS, WEBRINGS } from "@data/friends";
+import coven from "@data/coven.json";
+import { formatDate } from "@lib/format";
+import { fresh } from "@lib/snapshot";
 
 const site = Astro.site!.origin;
+// friends' newest posts, gathered weekly from their feeds (just coven)
+const lately = fresh(coven)?.posts ?? [];
+// the circle: members sit on two ellipses around the sigil, wider than tall
+// since the badges are. the outer ring takes most of them; the inner one is
+// turned half a step so no badge hides behind another. the rings start at
+// their base size and grow once the outer one would give a badge less than
+// SEAT px of its edge, so a longer coven spreads out instead of overlapping
+const ring = (count: number, rx: number, ry: number, turn: number) =>
+  Array.from({ length: count }, (_, i) => {
+    const a = ((i + turn) / count) * 2 * Math.PI - Math.PI / 2;
+    return { x: Math.round(rx * Math.cos(a)), y: Math.round(ry * Math.sin(a)) };
+  });
+const SEAT = 106;
+const outer = Math.ceil(FRIENDS.length * 0.62);
+// an ellipse's edge, near enough: 2π·√((rx² + ry²) / 2)
+const edge = 2 * Math.PI * Math.sqrt((320 ** 2 + 250 ** 2) / 2);
+const grow = Math.max(1, (outer * SEAT) / edge);
+const [rx, ry] = [320 * grow, 250 * grow];
+const seats = [
+  ...ring(outer, rx, ry, 0),
+  ...ring(FRIENDS.length - outer, 200 * grow, 140 * grow, 0.5),
+];
+// room for the outer ring plus a badge's width and height around it
+const circle = `--circle-w:${Math.round(2 * rx + 96)}px;--circle-h:${Math.round(2 * ry + 92)}px`;
+// a seven-pointed star, {7/3}: every third of seven points on the circle
+const star = Array.from({ length: 7 }, (_, i) => {
+  const a = ((i * 3) / 7) * 2 * Math.PI - Math.PI / 2;
+  return `${(78 * Math.cos(a)).toFixed(1)},${(78 * Math.sin(a)).toFixed(1)}`;
+}).join(" ");
 const badgeHtml = `<a href="${site}"><img src="${site}/badges/me.gif" alt="isabel roses" width="88" height="31"></a>`;
 ---
 
-<PageLayout
-  page={PAGES.friends}
-  stats={[
-    { label: "members", value: FRIENDS.length },
-    { label: "webrings", value: WEBRINGS.length },
-  ]}
->
-  <Section id="friends" title="members">
-    <ul class="grid grid-cols-[repeat(auto-fill,88px)] justify-between gap-2">
-      {FRIENDS.map((friend) => (
-        <li class="relative">
-          <a
-            href={friend.link}
-            target="_blank"
-            rel="noopener noreferrer"
-            class="group block active:scale-95"
-          >
-            <img
-              src={`/badges/friends/${friend.image}`}
-              alt={friend.name}
-              width="88"
-              height="31"
-              loading="lazy"
-              decoding="async"
-              class="block w-[88px] h-[31px]"
-              style="image-rendering: pixelated"
-            />
-            <span
-              aria-hidden="true"
-              class="pointer-events-none absolute left-0 top-full z-10 mt-1 whitespace-nowrap bg-card px-1.5 text-meta opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"
-            >
-              {friend.name}
-            </span>
-          </a>
-        </li>
-      ))}
-    </ul>
-  </Section>
+<Base page={PAGES.friends}>
+  <PageHeader page={PAGES.friends} meta={`${FRIENDS.length} members`}>
+    <p>friends, and the people whose corners of the web i like.</p>
+  </PageHeader>
 
-  <section class="grid gap-12 lg:grid-cols-12" aria-labelledby="webrings">
-    <div class="lg:col-span-4 flex flex-col gap-6">
-      <h2 id="webrings" class="heading">
-        webrings
-      </h2>
-      <div class="flex flex-wrap items-center gap-x-6 gap-y-2">
-        <img
-          src="/badges/me.gif"
-          alt="isabel roses"
-          width={88}
-          height={31}
-          class="w-[88px] h-[31px]"
-          style="image-rendering: pixelated"
-        />
-        <CopyButton text={badgeHtml} class="py-2">
-          <CopyLabel label="copy html" what="for my badge" />
-        </CopyButton>
-      </div>
-      <!-- after the badge so "that's" points at it, not at the rings -->
-      <p class="max-w-[34ch] text-fg-lighter -mt-2">
-        that's my badge, feel free to add it to your site!
-      </p>
-    </div>
-
-    <ul class="lg:col-start-6 lg:col-span-7 flex flex-col">
-      {WEBRINGS.map((webring, i) => (
-        <li
-          class:list={[
-            "grid grid-cols-[1fr_3rem_3rem] items-center",
-            i % 2 === 0 && "bg-card",
-          ]}
+  <section class="pb-16">
+    <SectionHead title="members" />
+    {/* on wide screens the members sit in a circle around the sigil, with me
+        in the middle; narrower, the same list is a plain grid */}
+    <div class="panel">
+      <div
+        class="lg:relative lg:mx-auto lg:mt-8 lg:h-(--circle-h) lg:max-w-(--circle-w)"
+        style={circle}
+      >
+        <div
+          class="hidden lg:block absolute left-1/2 top-1/2 size-[15rem] -translate-x-1/2 -translate-y-1/2 text-muted"
+          aria-hidden="true"
         >
+          <svg viewBox="-120 -120 240 240" class="size-full overflow-visible">
+            <defs>
+              <path
+                id="coven-path"
+                d="M 0,-104 a 104,104 0 1,1 0,208 a 104,104 0 1,1 0,-208"
+              />
+            </defs>
+            <circle
+              r="96"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="0.75"
+            />
+            <circle
+              r="78"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="0.5"
+            />
+            <polygon
+              points={star}
+              fill="none"
+              stroke="currentColor"
+              stroke-width="0.75"
+            />
+            <text class="fill-current text-[7.5px] tracking-[0.3em]">
+              <textPath href="#coven-path" textLength="640">
+                friends, and the people whose corners of the web i like ·
+              </textPath>
+            </text>
+          </svg>
+        </div>
+        <a
+          href="#badge"
+          class="hidden lg:block absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 bg-bg p-1.5"
+          aria-label="my badge, to link back here"
+        >
+          <img
+            src="/badges/me.gif"
+            alt=""
+            width="88"
+            height="31"
+            class="block w-[88px] h-[31px]"
+            style="image-rendering: pixelated"
+          />
+        </a>
+        <ul class="grid grid-cols-[repeat(auto-fill,88px)] justify-between gap-3 lg:block">
+          {FRIENDS.map((friend, i) => (
+            <li
+              class="coven-seat"
+              style={`--x:${seats[i].x}px;--y:${seats[i].y}px;--i:${i}`}
+            >
+              <ExternalLink
+                href={friend.link}
+                class="group/badge relative block opacity-85 transition duration-150 hover:z-10 hover:-translate-y-0.5 hover:opacity-100 focus-visible:z-10 focus-visible:-translate-y-0.5 focus-visible:opacity-100"
+              >
+                <img
+                  src={`/badges/friends/${friend.image}`}
+                  alt={friend.name}
+                  width="88"
+                  height="31"
+                  loading="lazy"
+                  decoding="async"
+                  class="block w-[88px] h-[31px]"
+                  style="image-rendering: pixelated"
+                />
+                <span
+                  data-badge-label
+                  aria-hidden="true"
+                  class="pointer-events-none absolute left-1/2 top-full z-20 mt-2 -translate-x-1/2 whitespace-nowrap border border-rule bg-bg px-2 py-1 text-xs text-fg opacity-0 shadow-[0_4px_12px_-4px_color-mix(in_srgb,var(--color-fg)_35%,transparent)] transition-opacity group-hover/badge:opacity-100 group-focus-visible/badge:opacity-100"
+                >
+                  <span class="block">{friend.name}</span>
+                  <span class="block text-muted">
+                    {new URL(friend.link).hostname}
+                  </span>
+                </span>
+              </ExternalLink>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  {lately.length > 0 && (
+    <section class="pb-16">
+      <SectionHead title="lately in the circle" />
+      <ol>
+        {lately.map((post) => (
+          <li>
+            <Row href={post.url} external>
+              <span class="block">{post.title}</span>
+              <span class="block text-muted text-xs mt-1">
+                {post.name} · {new URL(post.site).hostname}
+              </span>
+              <time slot="aside" datetime={post.date} class="text-xs">
+                {formatDate(new Date(post.date))}
+              </time>
+            </Row>
+          </li>
+        ))}
+      </ol>
+    </section>
+  )}
+
+  <section class="pb-16">
+    <SectionHead title="webrings" />
+    <p class="px-3 pb-3 text-sm text-muted">
+      visit a ring, or step around it to the sites either side of mine.
+    </p>
+    <ol class="panel flex flex-col gap-3">
+      {WEBRINGS.map((ring) => (
+        <li class="flex items-center justify-center gap-2 sm:gap-6">
           <a
-            href={webring.href}
-            target="_blank"
-            rel="noopener noreferrer"
-            class="py-5 pl-4 item-title hover-special"
+            href={ring.href + ring.prev}
+            aria-label={`previous site in the ${ring.name}`}
+            class="inline-flex min-h-[44px] items-center gap-1 px-1 text-xs text-muted hover:text-fg focus-visible:text-fg"
           >
-            {webring.name}
+            <Icon
+              name="fa7-solid:chevron-left"
+              class="size-3.5"
+              aria-hidden="true"
+            />
+            <span>previous</span>
           </a>
-          <WebringArrow
-            webring={webring}
-            dir="prev"
-            size="w-5 h-5"
-            class="h-full min-h-16 text-fg-lighter"
-          />
-          <WebringArrow
-            webring={webring}
-            dir="next"
-            size="w-5 h-5"
-            class="h-full min-h-16 text-fg-lighter"
-          />
+          <ExternalLink
+            href={ring.href}
+            class="display rounded-[50%] border border-fg px-6 py-3 text-xl sm:text-2xl leading-none transition-colors hover:inverted hover:border-transparent"
+          >
+            {ring.name.replace(/ webring$/i, "")}
+            <span class="sr-only"> webring</span>
+          </ExternalLink>
+          <a
+            href={ring.href + ring.next}
+            aria-label={`next site in the ${ring.name}`}
+            class="inline-flex min-h-[44px] items-center gap-1 px-1 text-xs text-muted hover:text-fg focus-visible:text-fg"
+          >
+            <span>next</span>
+            <Icon
+              name="fa7-solid:chevron-right"
+              class="size-3.5"
+              aria-hidden="true"
+            />
+          </a>
         </li>
       ))}
-    </ul>
+    </ol>
   </section>
-</PageLayout>
+
+  <section id="badge" class="scroll-mt-8">
+    <SectionHead title="my badge" />
+    <div class="panel flex flex-col gap-4">
+      <img
+        src="/badges/me.gif"
+        alt="isabel roses"
+        width="88"
+        height="31"
+        class="w-[88px] h-[31px]"
+        style="image-rendering: pixelated"
+      />
+      <p class="text-muted text-sm">
+        copy this snippet into your site to link back here:
+      </p>
+      <div class="flex flex-wrap items-stretch gap-2">
+        <code class="block min-w-0 flex-1 overflow-x-auto whitespace-nowrap border border-rule px-3 py-2 text-xs text-muted select-all">
+          {badgeHtml}
+        </code>
+        <CopyButton
+          text={badgeHtml}
+          label="copy"
+          ariaLabel="copy badge html"
+          failLabel="select it above"
+          variant="btn"
+        />
+      </div>
+    </div>
+  </section>
+</Base>

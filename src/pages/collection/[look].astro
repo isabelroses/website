@@ -1,0 +1,151 @@
+---
+import { Image } from "astro:assets";
+import Base from "@layouts/Base.astro";
+import PageHeader from "@components/PageHeader.astro";
+import SectionHead from "@components/SectionHead.astro";
+import Row from "@components/Row.astro";
+import { PAGES } from "@data/pages";
+import { formatDate } from "@lib/format";
+import { creditGroups, getLooks, lookPath, type Look } from "@lib/looks";
+
+// one look at full size: every photo, what's worn, and its colour story with
+// the colours written out
+export async function getStaticPaths() {
+  const looks = await getLooks();
+  return looks.map((look, index) => ({
+    params: { look: look.id },
+    props: {
+      look,
+      newer: looks[index - 1] ?? null,
+      older: looks[index + 1] ?? null,
+    },
+  }));
+}
+
+interface Props {
+  look: Look;
+  newer: Look | null;
+  older: Look | null;
+}
+const { look, newer, older } = Astro.props;
+const { theme, text, date, url, source, photos } = look.data;
+const name = theme ?? "untitled";
+const { colours } = look.data;
+const groups = creditGroups(look);
+const neighbours = [
+  { entry: older, label: "← older" },
+  { entry: newer, label: "newer →" },
+].filter((n): n is { entry: Look; label: string } => n.entry !== null);
+---
+
+<Base
+  page={PAGES.collection}
+  title={name}
+  description={`${name}: a look from isabel's collection, ${formatDate(date, "long")}.`}
+>
+  <PageHeader page={PAGES.collection} title={name} crumb={name}>
+    <p>
+      {formatDate(date, "long")}
+      {text && ` · ${text}`}
+    </p>
+  </PageHeader>
+
+  <div class="flex flex-col gap-16">
+    {/* each photo fits the screen whole: never taller than the viewport, so
+        a full-length look is seen head to toe without scrolling. several sit
+        side by side on wider screens; each opens at full size */}
+    <section
+      class:list={[
+        "grid items-start gap-4",
+        photos.length > 1 && "sm:grid-cols-2",
+      ]}
+    >
+      {photos.map((photo, i) => (
+        <a
+          href={photo.src.src}
+          class="group/photo mx-auto block w-fit"
+          aria-label={`${photo.alt}, at full size`}
+        >
+          <Image
+            src={photo.src}
+            alt={photo.alt}
+            widths={[640, 1000, 1600]}
+            sizes={
+              photos.length > 1
+                ? "(min-width: 640px) 50vw, 100vw"
+                : "(min-width: 1024px) 900px, 100vw"
+            }
+            loading={i === 0 ? "eager" : "lazy"}
+            fetchpriority={i === 0 ? "high" : undefined}
+            class="block h-auto max-h-[85svh] w-auto max-w-full transition-opacity group-hover/photo:opacity-90"
+          />
+        </a>
+      ))}
+    </section>
+
+    {groups.length > 0 && (
+      <section>
+        <SectionHead title="worn" />
+        <ol>
+          {groups.map(({ item, brands }) => (
+            <li>
+              <Row>
+                <span class="block capitalize">{item ?? "the look"}</span>
+                <span slot="aside" class="text-xs">
+                  {brands.join(", ")}
+                </span>
+              </Row>
+            </li>
+          ))}
+        </ol>
+      </section>
+    )}
+
+    {colours.length > 0 && (
+      <section>
+        <SectionHead title="colour story" />
+        <ol class="grid grid-cols-5 border-t border-rule">
+          {colours.map((colour) => (
+            <li class="flex flex-col gap-2 p-3 [&+li]:border-l border-rule">
+              <span
+                aria-hidden="true"
+                class="block aspect-square w-full border border-rule"
+                style={`background-color: ${colour}`}
+              />
+              <span class="text-xs text-muted tabular-nums">{colour}</span>
+            </li>
+          ))}
+        </ol>
+        <p class="px-3 pt-3 text-xs text-muted">
+          the colours the photo is mostly made of, read when the site is built.
+        </p>
+      </section>
+    )}
+
+    <section>
+      <SectionHead title="more" />
+      <ol>
+        <li>
+          <Row href={url} external>
+            <span class="block">seen on {source}</span>
+            <span slot="aside" class="text-xs">
+              ↗
+            </span>
+          </Row>
+        </li>
+        {neighbours.map(({ entry, label }) => (
+          <li>
+            <Row href={lookPath(entry)}>
+              <span class="block display text-lg">
+                {entry.data.theme ?? "untitled"}
+              </span>
+              <span slot="aside" class="text-xs">
+                {label}
+              </span>
+            </Row>
+          </li>
+        ))}
+      </ol>
+    </section>
+  </div>
+</Base>

@@ -13,16 +13,20 @@ cd website
 # Install dependencies (rejoice, nix users)
 nix develop # if you have nix installed, not a requirement
 
-# Do you want to use just?
+# Install dependencies
+pnpm install --frozen-lockfile
+
+# Build the site and Pagefind search index
+pnpm run build
+
+# Start the development server
 just run
 
-# Otherwise you can run
-sass -q --no-source-map --style=compressed styles/main.scss static/styles.css
-# to build the css file
-# then you can run
-cargo run
-# to start the server
+# Or without just
+pnpm run dev
 ```
+
+Run `pnpm run build` again after changing blog posts to refresh the search index.
 
 ### License
 

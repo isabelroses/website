@@ -1,0 +1,33 @@
+---
+import { MAJOR_ARCANA } from "@data/tarot";
+import { today } from "@lib/today";
+
+// the build day's card is lit; the craft page's today script relights the
+// visitor's
+const { cardIndex } = today(new Date());
+---
+
+<ol class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 border-l border-t border-rule">
+  {MAJOR_ARCANA.map((card, i) => (
+    <li
+      class="group border-r border-b border-rule transition-colors data-[lit]:inverted"
+      data-deck-card={i}
+      data-lit={i === cardIndex ? "" : undefined}
+      aria-current={i === cardIndex ? "date" : undefined}
+    >
+      <a
+        href={`/craft/tarot/${card.slug}`}
+        class="row-hover flex flex-col gap-1 p-3 h-full"
+      >
+        <span class="flex items-baseline justify-between gap-2">
+          <span class="text-xs tracking-[0.25em] text-muted">
+            {card.numeral}
+          </span>
+          <span class="care hidden group-data-[lit]:inline">today</span>
+        </span>
+        <span class="display text-xl">{card.name}</span>
+        <span class="text-xs text-muted">{card.keyword}</span>
+      </a>
+    </li>
+  ))}
+</ol>

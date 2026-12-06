@@ -1,0 +1,55 @@
+---
+// a row of filter buttons for the [data-facet-item]s around it, inside a
+// [data-facets="<noun>"] scope (see @lib/facets). `facet` names the item
+// attribute: facet="machine-role" filters on data-machine-role. hidden until
+// the script runs, so there's never a dead button
+interface Props {
+  facet: string;
+  label: string;
+  ariaLabel: string;
+  allAria: string;
+  total: number;
+  options: { value: string; label?: string; count: number }[];
+  optionAria: (label: string) => string;
+}
+const { facet, label, ariaLabel, allAria, total, options, optionAria } =
+  Astro.props;
+const buttons = [
+  { value: "all", label: "all", aria: allAria, count: total },
+  ...options.map(({ value, label = value, count }) => ({
+    value,
+    label,
+    aria: optionAria(label),
+    count,
+  })),
+];
+---
+
+<nav
+  data-facet={facet}
+  hidden
+  aria-label={ariaLabel}
+  class="flex flex-wrap items-center gap-x-4 gap-y-2 px-3 pb-4 text-xs text-muted"
+>
+  <span class="care">{label}</span>
+  {buttons.map(({ value, label, aria, count }) => (
+    <button
+      type="button"
+      data-facet-value={value}
+      aria-label={aria}
+      aria-pressed={value === "all" ? "true" : "false"}
+      class="hover:text-fg aria-pressed:text-fg aria-pressed:underline aria-pressed:underline-offset-4"
+    >
+      <span class="inline-flex items-center gap-1">
+        <span>{label}</span>
+        <span class="tabular-nums">({count})</span>
+      </span>
+    </button>
+  ))}
+</nav>
+<p
+  data-filter-summary
+  hidden
+  aria-live="polite"
+  class="px-3 pb-4 text-xs text-muted"
+></p>

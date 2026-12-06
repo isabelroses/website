@@ -1,358 +1,487 @@
 @import "tailwindcss";
 @import "satteri-heading-link/preset.css" layer(base);
+@import "@fontsource/bodoni-moda/latin-400-italic.css";
+@import "@fontsource/ibm-plex-mono/latin-400.css";
+@import "@fontsource/ibm-plex-mono/latin-700.css";
 @plugin "@tailwindcss/typography";
 
-@custom-variant light (&:where([data-theme="light"], [data-theme="light"] *));
-
-@font-face {
-  font-family: "UnifrakturMaguntia";
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url("/fonts/unifraktur-maguntia.woff2") format("woff2");
-  /* subset to ascii: it only sets the name, page titles and tags */
-  unicode-range: U+0020-007E;
-}
-
-@font-face {
-  font-family: "Grenze";
-  font-style: normal;
-  font-weight: 400 600;
-  font-display: swap;
-  src: url("/fonts/grenze.woff2") format("woff2");
-}
-
-@font-face {
-  font-family: "Grenze";
-  font-style: italic;
-  font-weight: 400;
-  font-display: swap;
-  src: url("/fonts/grenze-400-italic.woff2") format("woff2");
-}
-
-/* plex mono is kept for code only */
-@font-face {
-  font-family: "IBM Plex Mono";
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url("/fonts/ibm-plex-mono-400.woff2") format("woff2");
-}
-
-@font-face {
-  font-family: "IBM Plex Mono";
-  font-style: normal;
-  font-weight: 700;
-  font-display: swap;
-  src: url("/fonts/ibm-plex-mono-700.woff2") format("woff2");
-}
-
 @theme {
-  --font-sans: "Grenze", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
-  --font-display: "UnifrakturMaguntia", "Grenze", Georgia, serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  /* light-dark(light, dark): follows the color-scheme set on html below */
+  /* the page ground takes the sky's tint when there is one (see "the sky") */
+  --color-bg: light-dark(
+    var(--sky-light, var(--palette-light-bg)),
+    var(--sky-dark, var(--palette-dark-bg))
+  );
+  --color-fg: light-dark(var(--palette-light-fg), var(--palette-dark-fg));
+  --color-muted: light-dark(
+    var(--palette-light-muted),
+    var(--palette-dark-muted)
+  );
+  --color-rule: light-dark(var(--palette-light-rule), var(--palette-dark-rule));
+  /* status "down": passes 4.5:1 on both grounds */
+  --color-alert: light-dark(#b42318, #ff6b6b);
 
-  /* bone on near-black, with one oxblood accent */
-  --color-fg: #ece4da;
-  --color-fg-lighter: #a99d93;
-  --color-bg: #070304;
-  --color-card: #0f0e0e;
-  --color-special: #e2596b;
-  --color-blood: #7a1325;
-  --color-on-blood: #f3e9e0;
+  --font-serif: "Bodoni Moda", "Didot", "Bodoni 72", serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  --text-xs: 0.85rem;
+}
 
-  /* the whole type scale; display sizes are set where the blackletter is */
-  --text-meta: 1.125rem;
-  --text-body: 1.25rem;
-  --text-sub: 1.5rem;
-  --text-heading: 1.875rem;
+/* an inverted surface: ground and ink swap, so everything inside (text, muted
+   text, ::selection) follows without rules of its own */
+@utility inverted {
+  --color-bg: light-dark(var(--palette-light-fg), var(--palette-dark-fg));
+  --color-fg: light-dark(var(--palette-light-bg), var(--palette-dark-bg));
+  --color-muted: color-mix(in srgb, var(--color-fg) 85%, transparent);
+  background-color: var(--color-bg);
+  color: var(--color-fg);
+}
 
-  --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
+/* a section's body under its heading: a hairline, then content inset to the
+   rows' column */
+@utility panel {
+  @apply border-t border-rule px-3 pt-5;
+}
+
+/* running text in a case study: short paragraphs at a readable measure */
+@utility copy {
+  @apply flex flex-col gap-4 max-w-prose text-sm;
 }
 
 @layer base {
-  /* dark is the @theme default; light only overrides what differs */
-  :root,
-  [data-theme="dark"] {
+  html[data-theme="light"] {
+    color-scheme: light;
+  }
+  html[data-theme="dark"] {
     color-scheme: dark;
   }
 
-  [data-theme="light"] {
-    color-scheme: light;
-    --color-fg: #141213;
-    --color-fg-lighter: #56514f;
-    --color-bg: #e7e6e4;
-    --color-card: #d9d7d4;
-    --color-special: #8c1729;
-  }
-
-  :root {
-    --gutter: clamp(20px, 3.2vw, 48px);
-  }
-
   html {
-    scrollbar-gutter: stable;
-    -webkit-text-size-adjust: 100%;
+    /* the system decides unless the toggle pinned a theme */
+    color-scheme: light dark;
+    background: var(--color-bg);
+    color: var(--color-fg);
+    font-family: var(--font-mono);
+    font-size: 15px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
   }
 
-  body {
-    font-family: var(--font-sans);
-    font-size: var(--text-body);
-    line-height: 1.5;
-    background-color: var(--color-bg);
-    color: var(--color-fg);
-    font-kerning: normal;
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
   }
 
   ::selection {
-    background: var(--color-blood);
-    color: var(--color-on-blood);
+    background: var(--color-fg);
+    color: var(--color-bg);
   }
 
-  /* announce new-tab links to screen readers; absolutely positioned so it
-     never becomes a grid/flex item in card links */
-  a[target="_blank"]::after {
-    content: "" / " (opens in a new tab)";
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-  }
-
-  /* set by theme.ts for the frame the theme flips in */
-  [data-theme-swap] *,
-  [data-theme-swap] *::before,
-  [data-theme-swap] *::after {
-    transition: none !important;
-  }
-
-  :focus-visible {
-    outline: 2px solid var(--color-special);
+  :is(a, button, summary, input):focus-visible {
+    outline: 2px solid var(--color-fg);
     outline-offset: 3px;
   }
 }
 
-/* small uppercase labels: kickers, stat names, section links */
-@utility mono {
-  font-family: var(--font-mono);
-  font-size: 0.85rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-}
-
-/* the smaller, quieter label: stat names, post meta, previous/next */
-@utility caption {
-  @apply mono text-[0.8rem] text-fg-lighter;
-}
-
-@layer utilities {
-  .prose {
-    --tw-prose-body: var(--color-fg);
-    --tw-prose-headings: var(--color-fg);
-    --tw-prose-code: var(--color-fg);
-    --tw-prose-pre-bg: var(--color-card);
-    --tw-prose-bold: var(--color-fg);
-    --tw-prose-quotes: var(--color-fg);
-    --tw-prose-quote-borders: var(--color-blood);
-    --tw-prose-bullets: var(--color-special);
-    --tw-prose-counters: var(--color-fg-lighter);
-    --tw-prose-hr: var(--color-card);
-    --tw-prose-captions: var(--color-fg-lighter);
-    --tw-prose-th-borders: var(--color-card);
-    --tw-prose-td-borders: var(--color-card);
-    --tw-prose-links: var(--color-special);
-
-    font-size: var(--text-body);
-    line-height: 1.6;
-    max-width: none;
-
-    :where(h1, h2, h3, h4):not(:where([class~="not-prose"] *)) {
-      font-weight: 600;
-      line-height: 1.2;
-    }
-
-    :where(h2):not(:where([class~="not-prose"] *)) {
-      font-size: var(--text-heading);
-    }
-
-    :where(h3):not(:where([class~="not-prose"] *)) {
-      font-size: var(--text-sub);
-    }
-
-    :where(h4):not(:where([class~="not-prose"] *)) {
-      font-size: var(--text-body);
-    }
-
-    :where(a):not(:where([class~="not-prose"] *)) {
-      text-underline-offset: 0.18em;
-      text-decoration-thickness: 1px;
-      transition: color 160ms;
-    }
-
-    :where(a):not(:where([class~="not-prose"] *)):hover {
-      color: var(--color-fg);
-    }
-
-    :where(code):not(
-      :where([class~="not-prose"], [class~="not-prose"] *, pre code)
-    ) {
-      @apply rounded-sm bg-card px-1.5 py-[0.15rem] font-normal text-[0.82em];
-      overflow-wrap: anywhere;
-    }
-
-    :where(code):not(
-        :where([class~="not-prose"], [class~="not-prose"] *)
-      )::before,
-    :where(code):not(
-        :where([class~="not-prose"], [class~="not-prose"] *)
-      )::after {
-      content: none;
-    }
-  }
-
-  /* heading permalinks: layout comes from the plugin's preset (imported above) */
-  .prose .satteri-heading-link {
-    @apply leading-[1.2] text-fg;
-  }
-  .prose .satteri-heading-link--h2 {
-    @apply text-heading mt-[2em] mb-[1em] pb-0 border-0;
-  }
-  .prose .satteri-heading-link--h3 {
-    @apply text-sub mt-[1.6em] mb-[0.6em];
-  }
-  .prose .satteri-heading-link--h4 {
-    @apply text-body mt-[1.5em] mb-[0.5em];
-  }
-  .prose .satteri-heading-link__heading {
-    @apply m-0 [font:inherit] text-inherit;
-  }
-  .satteri-heading-link__link {
-    @apply text-fg-lighter no-underline transition-[opacity,color] duration-150 hover:text-special data-copied:text-special data-copied:opacity-100;
-  }
-  .satteri-heading-link__icon {
-    @apply inline-grid size-[0.6em];
-  }
-  .satteri-heading-link__icon > svg {
-    @apply col-start-1 row-start-1 transition-[opacity,scale] duration-200;
-  }
-  .satteri-heading-link__link:not([data-copied]) svg:last-child,
-  .satteri-heading-link__link[data-copied] svg:first-child {
-    @apply opacity-0 scale-50;
-  }
-
-  /* section headings, in blackletter */
-  .heading {
-    font-family: var(--font-display);
+@layer components {
+  /* the big italic serif: her name and page titles */
+  .display {
+    font-family: var(--font-serif);
+    font-style: italic;
     font-weight: 400;
-    font-synthesis: none;
-    font-size: clamp(2rem, 3.5vw, 2.5rem);
-    line-height: 1;
+    letter-spacing: -0.02em;
+    line-height: 0.9;
+    /* the italic overhangs on the left (the f of "fleet"); keep it in the gutter */
+    padding-inline-start: 0.06em;
   }
 
-  /* titles in lists: posts, projects, donate rows */
-  .item-title {
-    font-size: var(--text-body);
-    font-weight: 600;
-    line-height: 1.25;
+  /* small spaced-out caps, like garment care text */
+  .care {
+    font-size: 0.8rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--color-muted);
   }
 
-  .font-display {
-    font-family: var(--font-display);
-    font-weight: 400;
-    font-synthesis: none;
-  }
-
-  .hover-special {
-    @apply transition-colors duration-150 hover:text-special;
-  }
-
-  .group-hover-special {
-    @apply transition-colors duration-150 group-hover:text-special;
-  }
-
-  /* inline links outside prose */
   .link {
-    @apply text-special underline underline-offset-4 decoration-1 hover:text-fg;
+    text-decoration: underline;
+    text-decoration-color: var(--color-muted);
+    text-underline-offset: 3px;
+    transition: text-decoration-color 150ms;
+  }
+  .link:hover {
+    text-decoration-color: var(--color-fg);
   }
 
-  /* 44px icon-only button */
-  .icon-btn {
-    @apply grid place-items-center w-11 h-11 text-fg-lighter transition-colors duration-150 hover:text-special;
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    border: 1px solid var(--color-fg);
+    padding: 0.55rem 1rem;
+    font-size: 0.8rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    transition:
+      background 150ms,
+      color 150ms;
   }
+  .btn:not(.btn-solid):hover,
+  .btn-solid:not(:hover) {
+    @apply inverted;
+    border-color: var(--color-bg);
+  }
+}
 
-  /* square icon well at the start of a .row-link; lights up with its .group */
-  .icon-tile {
-    @apply grid place-items-center aspect-square shrink-0 bg-(--tile,var(--color-card)) text-fg transition-colors duration-200 group-hover:bg-blood group-hover:text-on-blood;
+@layer components {
+  /* the bone garment tag: footer label, now playing */
+  .tag {
+    @apply inverted;
+    /* swapped inside, so this is the page ground, then a hairline of ink */
+    box-shadow:
+      0 0 0 3px var(--color-fg),
+      0 0 0 4px var(--color-bg);
   }
+}
 
-  /* a .row-link led by an .icon-tile, with a trailing meta column */
-  .icon-row {
-    @apply grid grid-cols-[3.5rem_1fr_auto] items-center gap-x-4 py-4;
+/* entrance: content rises into place, staggered by --rise-delay */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(0.6rem);
   }
+}
 
-  /* gapless grid of .row-links; shaded cells alternate in one column, swap sides each row in two */
-  .checker .row-link {
-    @apply mx-0 px-4 bg-(--cell);
+@keyframes turn {
+  from {
+    opacity: 0;
+    transform: perspective(600px) rotateY(-70deg);
   }
-  .checker > * {
-    --cell: transparent;
-    --tile: var(--color-card);
-  }
-  .checker > :nth-child(odd) {
-    --cell: var(--color-card);
-    --tile: var(--color-bg);
-  }
-  @variant md {
-    .checker > :nth-child(odd) {
-      --cell: transparent;
-      --tile: var(--color-card);
-    }
-    .checker > :nth-child(4n + 1),
-    .checker > :nth-child(4n) {
-      --cell: var(--color-card);
-      --tile: var(--color-bg);
-    }
-  }
+}
 
-  /* the intro paragraph under a page title */
-  .lede {
-    @apply leading-[1.45] max-w-[52ch];
-  }
+.rise {
+  animation: rise 600ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation-delay: var(--rise-delay, 0ms);
+}
 
-  /* a row in a list: separated by tone on hover, never by lines */
-  .row-link {
-    @apply -mx-3 px-3 transition-colors duration-150 hover:bg-card;
-  }
+/* sections after the header follow in sequence */
+main > :nth-child(2) {
+  --rise-delay: 180ms;
+}
+main > :nth-child(3) {
+  --rise-delay: 260ms;
+}
+main > :nth-child(n + 4) {
+  --rise-delay: 340ms;
+}
+main > :nth-child(n + 2) {
+  animation: rise 700ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation-delay: var(--rise-delay);
+}
 
-  /* the middle column that header, main and footer share */
-  .page-width {
-    @apply w-full max-w-6xl mx-auto;
-    padding-inline: var(--gutter);
+/* the tarot card turns over */
+[data-card-of-day]:is(figure) {
+  animation: turn 900ms cubic-bezier(0.2, 0.7, 0.2, 1) 250ms both;
+  transform-origin: left center;
+}
+
+/* a card drawn from the deck: face down (hatched, like a card back) until
+   it's drawn, then it turns over the way the card of the day does */
+[data-draw-card] .card-back {
+  background: repeating-linear-gradient(
+      45deg,
+      var(--color-rule) 0 1px,
+      transparent 1px 7px
+    )
+    var(--color-bg);
+}
+[data-draw-card][data-drawn] .card-back {
+  display: none;
+}
+[data-draw-card][data-drawn] {
+  animation: turn 900ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  transform-origin: left center;
+}
+
+/* the coven sits in a circle on wide screens: each badge at its seat
+   (--x, --y from the centre), and they take their places one after another
+   around the ring */
+@media (width >= 64rem) {
+  .coven-seat {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    translate: calc(-50% + var(--x)) calc(-50% + var(--y));
+    animation: seat 500ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    animation-delay: calc(400ms + var(--i) * 40ms);
   }
+}
+
+@keyframes seat {
+  from {
+    opacity: 0;
+    scale: 0.85;
+  }
+}
+
+/* support's swing tags: each list item is a length of rail with a string
+   down to a tag's punched hole. rows of a grid with no column gap read as
+   one rail per row */
+.rack {
+  position: relative;
+  border-top: 2px solid var(--color-fg);
+  padding: 2.5rem 1rem 0;
+}
+.rack::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 0;
+  height: 3.75rem;
+  border-left: 1px solid var(--color-muted);
+}
+.swing-tag {
+  --hole: 1.25rem;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  max-width: 17rem;
+  min-height: 15rem;
+  margin-inline: auto;
+  padding: 2.75rem 1.25rem 1.25rem;
+  clip-path: polygon(
+    1.5rem 0,
+    calc(100% - 1.5rem) 0,
+    100% 1.5rem,
+    100% 100%,
+    0 100%,
+    0 1.5rem
+  );
+  /* the hole is punched through, so the string shows going into it */
+  mask: radial-gradient(
+    circle at 50% var(--hole),
+    transparent 0.4rem,
+    #000 calc(0.4rem + 0.5px)
+  );
+  transform-origin: 50% var(--hole);
+  rotate: -2deg;
+  transition: rotate 300ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+/* the eyelet round the hole */
+.swing-tag::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: var(--hole);
+  width: 1.4rem;
+  height: 1.4rem;
+  translate: -50% -50%;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  opacity: 0.45;
+}
+.rack:nth-child(even) .swing-tag {
+  rotate: 1.5deg;
+}
+.rack:nth-child(3n) .swing-tag {
+  rotate: -1deg;
+}
+.rack:is(:hover, :focus-within) .swing-tag {
+  rotate: 0deg;
+}
+.swing-tag-faint {
+  background: color-mix(in srgb, var(--color-fg) 6%, var(--color-bg));
+}
+
+/* the sky: Base's head script sets data-season and data-moon from the
+   visitor's own date. the season tints the paper only a touch, so the ink
+   keeps its contrast; it should read as a different day, not a new theme */
+html[data-season="spring"] {
+  --sky-light: #fafcf6;
+  --sky-dark: #090b09;
+}
+html[data-season="summer"] {
+  --sky-light: #fffcf4;
+  --sky-dark: #0c0b08;
+}
+html[data-season="autumn"] {
+  --sky-light: #fdf8f3;
+  --sky-dark: #0c0908;
+}
+html[data-season="winter"] {
+  --sky-light: #f7f9fc;
+  --sky-dark: #08090c;
+}
+/* a new moon: the dark ground goes a shade deeper */
+html[data-moon="new"] {
+  --sky-dark: #040404;
+}
+/* a full moon: a soft halo rises over the top of the page */
+html[data-moon="full"] body {
+  background-image: radial-gradient(
+    ellipse 60rem 26rem at 50% -6rem,
+    light-dark(rgb(240 226 190 / 0.6), rgb(233 228 218 / 0.09)),
+    transparent 70%
+  );
+  background-repeat: no-repeat;
+}
+/* the header's note, shown only on the night it names */
+[data-sky-note] {
+  display: none;
+}
+html[data-moon="full"] [data-sky-note="full"],
+html[data-moon="new"] [data-sky-note="new"] {
+  display: inline-flex;
+}
+
+/* page swaps: native cross-document view transitions (no js router). the
+   page title morphs between pages via view-transition-name */
+@view-transition {
+  navigation: auto;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 220ms;
 }
 
 @media (prefers-reduced-motion: reduce) {
   *,
-  ::before,
-  ::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+    transition: none !important;
   }
 }
 
-.expressive-code {
-  --ec-codeBg: var(--color-card) !important;
-  --ec-frm-edBg: var(--color-card) !important;
-  --ec-frm-trmBg: var(--color-card) !important;
-  --ec-brdCol: transparent !important;
-  --ec-brdWd: 0px;
-  --ec-frm-edActTabBrdCol: transparent !important;
-  --ec-frm-edTabBarBrdCol: transparent !important;
-  --ec-frm-edTabBarBrdBtmCol: transparent !important;
-  --ec-frm-trmTtbBg: transparent !important;
-  --ec-frm-trmTtbBrdBtmCol: transparent !important;
-  --ec-frm-frameBoxShdCssVal: none !important;
+/* unlayered so it beats the typography plugin, which sets its own greys
+   in a later layer */
+.prose {
+  --tw-prose-body: var(--color-fg);
+  --tw-prose-headings: var(--color-fg);
+  --tw-prose-code: var(--color-fg);
+  --tw-prose-bold: var(--color-fg);
+  --tw-prose-quotes: var(--color-fg);
+  --tw-prose-quote-borders: var(--color-muted);
+  --tw-prose-bullets: var(--color-muted);
+  --tw-prose-counters: var(--color-muted);
+  --tw-prose-hr: var(--color-rule);
+  --tw-prose-captions: var(--color-muted);
+  --tw-prose-th-borders: var(--color-rule);
+  --tw-prose-td-borders: var(--color-rule);
+  --tw-prose-links: var(--color-fg);
+  max-width: 68ch;
+  /* nix attribute paths run long; on a phone they wrap, headings included */
+  overflow-wrap: anywhere;
+
+  :where(h2, h3, h4):not(:where([class~="not-prose"] *)) {
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-weight: 400;
+    scroll-margin-top: 2rem;
+  }
+  :where(h2):not(:where([class~="not-prose"] *)) {
+    font-size: 2rem;
+  }
+  :where(a):not(:where([class~="not-prose"] *)) {
+    text-decoration-color: var(--color-muted);
+    text-underline-offset: 3px;
+  }
+  /* the body is already mono, so inline code needs a ground of its own;
+     at the plugin's bold it would read as emphasis */
+  :where(code):not(:where(pre code, [class~="not-prose"] *)) {
+    font-weight: 400;
+    padding: 0.1em 0.3em;
+    background: color-mix(in srgb, var(--color-fg) 9%, transparent);
+  }
+  :where(code):not(:where(pre code, [class~="not-prose"] *))::before,
+  :where(code):not(:where(pre code, [class~="not-prose"] *))::after {
+    content: none;
+  }
+
+  /* code blocks get the room a figure would, not a paragraph's gap */
+  .expressive-code {
+    margin-block: 1.75rem;
+  }
+  /* the copy button sits over the first line's end; keep text out from
+     under it */
+  .expressive-code .ec-line:first-child .code {
+    padding-inline-end: 2.75rem;
+  }
+
+  /* satteri-heading-link's preset is github's look, colours and all; its
+     rule and the anchor's hover follow the palette here, and a section gets
+     more air above than below */
+  .satteri-heading-link--h2 {
+    border-color: var(--color-rule);
+    margin-block: 2.75rem 1.25rem;
+  }
+  .satteri-heading-link--h3 {
+    margin-block: 2rem 0.75rem;
+  }
+  /* the post header already leaves room above the first one */
+  > .satteri-heading-link:first-child {
+    margin-block-start: 0;
+  }
+  .satteri-heading-link__link:hover {
+    color: var(--color-muted);
+  }
+}
+
+/* hover wash for linked rows: fills the row exactly, within its rule. rows
+   carry a small inline inset (px-3) so text never touches the wash */
+.row-hover {
+  position: relative;
+  isolation: isolate;
+}
+.row-hover::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: color-mix(in srgb, var(--color-fg) 4%, transparent);
+  opacity: 0;
+  transition: opacity 150ms;
+}
+.row-hover:hover::before,
+.row-hover:focus-visible::before {
+  opacity: 1;
+}
+
+/* pagefind's search box on /blog, in the site's colours. unlayered, since pagefind resets its own elements hard */
+.site-search {
+  position: relative;
+  z-index: 1;
+  color-scheme: light dark;
+}
+.site-search,
+.site-search pagefind-searchbox {
+  --pf-font: var(--font-mono);
+  --pf-border-radius: 0;
+  --pf-text: var(--color-fg);
+  --pf-text-secondary: var(--color-muted);
+  --pf-text-muted: var(--color-muted);
+  --pf-background: var(--color-bg);
+  --pf-border: var(--color-rule);
+  --pf-border-focus: var(--color-fg);
+  --pf-hover: var(--color-rule);
+  --pf-mark: var(--color-fg);
+  --pf-outline-focus: var(--color-fg);
+}
+html[data-theme="light"] .site-search {
+  color-scheme: light;
+}
+html[data-theme="dark"] .site-search {
+  color-scheme: dark;
+}
+/* pagefind resets its custom elements to `all: initial` */
+.site-search pagefind-searchbox,
+.site-search pagefind-searchbox * {
+  color-scheme: inherit !important;
+}
+/* pagefind's high-specificity `all: revert` reset needs this override */
+.site-search .pf-searchbox-placeholder {
+  visibility: hidden !important;
 }

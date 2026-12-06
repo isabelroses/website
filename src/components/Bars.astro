@@ -1,0 +1,55 @@
+---
+// a strip of bars over their labels, the label strip's way of counting: one
+// bar is ringed (the busiest hour, the biggest month). the bars are
+// decoration, so the caption slot has to say in words what they show
+interface Props {
+  values: number[];
+  labels: string[];
+  // the bar to ring and fill solid
+  mark?: number;
+  // phones show every nth label (and the marked one); there's no room for all
+  every?: number;
+}
+const { values, labels, mark, every = 1 } = Astro.props;
+const max = Math.max(...values, 1);
+const columns = `grid-template-columns: repeat(${values.length}, minmax(0, 1fr))`;
+---
+
+<figure class="flex flex-col gap-2">
+  <div aria-hidden="true" class="grid items-end gap-px h-28" style={columns}>
+    {values.map((n, i) => (
+      <span
+        class:list={["block w-full", i === mark ? "bg-fg" : "bg-fg/35"]}
+        style={`height: ${Math.max((n / max) * 100, 2)}%`}
+      />
+    ))}
+  </div>
+  <ol
+    aria-hidden="true"
+    class="grid text-[0.6rem] text-muted tabular-nums"
+    style={columns}
+  >
+    {labels.map((label, i) => (
+      <li
+        class:list={[
+          "justify-self-center",
+          // invisible, not hidden: a hidden label would leave the grid and
+          // every label after it would slide under the wrong bar
+          i % every !== 0 && i !== mark && "invisible sm:visible",
+        ]}
+      >
+        <span
+          class:list={[
+            "inline-grid place-items-center min-w-5 h-5 px-0.5 rounded-full",
+            i === mark && "text-fg ring-1 ring-fg",
+          ]}
+        >
+          {label}
+        </span>
+      </li>
+    ))}
+  </ol>
+  <figcaption class="text-xs text-muted pt-2">
+    <slot />
+  </figcaption>
+</figure>

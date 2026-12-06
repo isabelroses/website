@@ -1,0 +1,37 @@
+---
+import { ordinal } from "@lib/identity";
+
+interface Props {
+  // only things with a real identity are numbered: a post's stable number
+  // (shown as 008) or a page's strip label (e.g. "no. 3")
+  n?: number | string;
+  href?: string;
+  external?: boolean;
+  divided?: boolean;
+}
+const { n, href, external = false, divided = true } = Astro.props;
+const Tag = href ? "a" : "div";
+const mark = typeof n === "number" ? ordinal(n) : n;
+---
+
+<Tag
+  href={href}
+  target={external ? "_blank" : undefined}
+  rel={external ? "noopener noreferrer" : undefined}
+  class:list={[
+    "group grid gap-x-3 px-3 py-3 text-sm",
+    divided && "border-t border-rule",
+    mark !== undefined
+      ? "grid-cols-[3.25rem_minmax(0,1fr)_auto]"
+      : "grid-cols-[minmax(0,1fr)_auto]",
+    href && "row-hover",
+  ]}
+>
+  {mark !== undefined && <span class="text-muted tabular-nums">{mark}</span>}
+  <span class="min-w-0">
+    <slot />
+  </span>
+  <span class="text-muted text-right whitespace-nowrap group-hover:text-fg">
+    <slot name="aside" />
+  </span>
+</Tag>

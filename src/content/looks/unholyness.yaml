@@ -1,0 +1,13 @@
+theme: "unholyness"
+text: 'this ones theme is unholyness. it features a hat that says "faithless", and a upside down cross ring, shirt and earings. the shirt is also quite literally inside out'
+date: 2026-08-08T21:55:57.429Z
+url: https://bsky.app/profile/did:plc:qxichs7jsycphrsmbujwqbfb/post/3msm2rtok4c2u
+source: bluesky
+credits:
+  - brand: Drop Dead
+  - brand: Minga
+    item: hat
+photos:
+  - src: ./unholyness.jpg
+    alt: "mirror selfie with a phone over the face, in a distressed grey cap, silver rings and a black t-shirt printed with a large upside-down cross"
+colours: ["#eaebe8", "#16171a", "#454649", "#b8b3ab", "#f6cbb3"]

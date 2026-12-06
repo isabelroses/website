@@ -1,141 +1,111 @@
 ---
-import { Image } from "astro:assets";
-
 import Base from "@layouts/Base.astro";
-import { Icon } from "astro-icon/components";
-
-import Label from "@components/Label.astro";
+import Row from "@components/Row.astro";
+import Stars from "@components/Stars.astro";
+import SectionHead from "@components/SectionHead.astro";
+import Contact from "@components/Contact.astro";
 import NowPlaying from "@components/NowPlaying.astro";
-import Portal from "@components/Portal.astro";
-import PostCard from "@components/PostCard.astro";
-import ProjectCard from "@components/ProjectCard.astro";
-import Section from "@components/Section.astro";
+import { PAGES } from "@data/pages";
+import { kicker } from "@lib/identity";
+import { TITLE_LINE } from "@data/site";
+import { PROJECTS } from "@data/work";
+import { formatDate } from "@lib/format";
+import { getListedNumbered, postPath } from "@lib/posts";
+import { onRepeat } from "@lib/on-repeat";
 
-import { LINKS, PROJECTS } from "@lib/consts";
-import { pageImage } from "@lib/og";
-import { PAGES, pageTitle } from "@lib/pages";
-import { getCatalogue } from "@lib/posts";
-
-import avatar from "../assets/me.webp";
-
-const { posts } = await getCatalogue();
-
-const [latest, ...rest] = posts;
-const recent = rest.slice(0, 3);
+const posts = (await getListedNumbered()).slice(0, 3);
+const projects = PROJECTS.slice(0, 3);
+// a line from the month's snapshot, so the music shows up for visitors who
+// never open /listening
+const month = onRepeat();
+const topArtist = month?.artists[0]?.artist;
+const topAlbum = month?.albums[0];
 ---
 
-<Base
-  title={pageTitle()}
-  description={PAGES.index.description}
-  image={pageImage(PAGES.index)}
->
-  <Portal slot="portal" />
-
-  <section
-    aria-labelledby="intro-title"
-    class="grid gap-12 pt-12 lg:pt-16 lg:grid-cols-12 lg:items-center lg:gap-16"
-  >
-    <div class="flex flex-col gap-8 lg:col-span-8">
-      <h1 id="intro-title" class="sr-only">
-        isabel, the nix witch
-      </h1>
-      <Label text="about me">
-        <Image
-          src={avatar}
-          alt="isabel's avatar: a drawn girl with long blonde hair and a dark top"
-          width={112}
-          densities={[1, 2]}
-          loading="eager"
-          fetchpriority="high"
-          class="w-20 h-20 sm:w-28 sm:h-28 object-cover shrink-0"
-        />
-      </Label>
-
-      <!-- reflowing this puts spaces inside the links, before the punctuation -->
-      <!-- prettier-ignore -->
-      <p class="lede">
-        i am a <a href="https://github.com/NixOS/org/blob/main/doc/nixpkgs-committers.md" target="_blank" rel="noopener noreferrer" class="link">nixpkgs committer (i can merge prs)</a>,
-        and for a little fun i also <a href="https://catppuccin.com/community/" target="_blank" rel="noopener noreferrer" class="link">moderate for catppuccin</a>.
-        i write a lot of nix, so expect plenty of my thoughts on that here.
+<Base page={PAGES.home}>
+  <section class="pt-10 sm:pt-20 pb-20 flex flex-col gap-8">
+    <p class="care rise">{kicker(PAGES.home)}</p>
+    <h1
+      class="display text-[clamp(5rem,18vw,12rem)]"
+      style="view-transition-name: page-title"
+    >
+      isabel
+    </h1>
+    <div class="flex flex-col gap-3 max-w-2xl rise [--rise-delay:120ms]">
+      <p class="text-lg">{TITLE_LINE}</p>
+      <p class="care">
+        software engineer ·{" "}
+        <a href="/work/nixpkgs" class="link hover:text-fg">
+          nixpkgs committer
+        </a>
       </p>
-      <a href="/isabel_roses_cv.pdf" class="link self-start py-2 -my-2 -mt-4">
-        my cv (pdf) →
-      </a>
     </div>
-
-    <div class="relative flex items-center justify-center lg:col-span-4 lg:py-12">
-      <div
-        aria-hidden="true"
-        class="absolute size-72 rotate-45 border border-blood/40 max-lg:hidden"
-      ></div>
+    <Contact />
+    {/* what's playing and what's on repeat, under one label that leads to
+        the full listening page */}
+    <div class="flex flex-col gap-4">
+      <a href={PAGES.listening.path} class="care w-fit hover:text-fg">
+        listening →
+      </a>
       <NowPlaying />
+      {(topArtist || topAlbum) && (
+        <a
+          href={PAGES.listening.path}
+          class="text-xs text-muted hover:text-fg w-fit"
+        >
+          on repeat this month:{" "}
+          {[topArtist, topAlbum && `${topAlbum.album} by ${topAlbum.artist}`]
+            .filter(Boolean)
+            .join(" · ")}{" "}
+          →
+        </a>
+      )}
     </div>
   </section>
 
-  <Section
-    id="writing"
-    class="mt-16 lg:mt-24"
-    title={PAGES.blog.name}
-    link={{ href: PAGES.blog.path, label: "view all posts" }}
-  >
-    <div class="grid gap-x-12 gap-y-6 lg:grid-cols-2">
-      {latest && <PostCard post={latest} variant="featured" />}
-
-      <ol class="flex flex-col">
-        {recent.map((post) => (
-          <li class="flex flex-1 flex-col">
-            <PostCard post={post} variant="compact" />
-          </li>
-        ))}
-      </ol>
-    </div>
-  </Section>
-
-  <Section
-    id="projects"
-    class="mt-16 lg:mt-24"
-    title={PAGES.projects.name}
-    link={{ href: PAGES.projects.path, label: "view full registry" }}
-  >
-    <ul class="grid gap-x-12 md:grid-cols-2">
-      {PROJECTS.slice(0, 4).map((project) => (
-        <li class="min-w-0">
-          <ProjectCard project={project} truncate />
-        </li>
-      ))}
-    </ul>
-  </Section>
-
-  <Section id="elsewhere" title="channels" class="mt-16 lg:mt-24">
-    <ul class="grid grid-cols-1 min-[420px]:grid-cols-2 gap-x-6 gap-y-4 md:grid-cols-3 md:gap-x-10 xl:flex xl:flex-row xl:justify-between xl:gap-x-6">
-      {LINKS.filter((link) => link.label !== "email").map((link) => (
-        <li class="min-w-0">
-          <a
-            href={link.href}
-            target="_blank"
-            rel="me noopener noreferrer"
-            class="group flex items-center gap-3 py-1"
-          >
-            <Icon
-              aria-hidden="true"
-              name={link.icon}
-              class="w-5 h-5 shrink-0 text-fg-lighter group-hover-special"
-            />
-            <span class="flex flex-col min-w-0 leading-tight">
-              <span class="font-semibold group-hover-special">
-                {link.label}
-              </span>
-              <span class="text-fg-lighter [overflow-wrap:anywhere]">{link.handle}</span>
+  <section class="pb-16">
+    <SectionHead
+      title="writing"
+      page={PAGES.blog}
+      href={PAGES.blog.path}
+      more="all writing"
+    />
+    <ol>
+      {posts.map(({ post, n }) => (
+        <li>
+          <Row n={n} href={postPath(post)}>
+            <span class="block">{post.data.title}</span>
+            <span class="block text-muted text-xs mt-1">
+              {post.data.description}
             </span>
-          </a>
+            <time slot="aside" datetime={post.data.date.toISOString()}>
+              {formatDate(post.data.date)}
+            </time>
+          </Row>
         </li>
       ))}
-    </ul>
-  </Section>
-</Base>
+    </ol>
+  </section>
 
-<style>
-  .lede {
-    max-width: 64ch;
-  }
-</style>
+  <section class="pb-16">
+    <SectionHead
+      title="work"
+      page={PAGES.work}
+      href={PAGES.work.path}
+      more="all work"
+    />
+    <ol>
+      {projects.map((p) => (
+        <li>
+          <Row href={p.href ?? p.repo} external={!p.href?.startsWith("/")}>
+            <span class="block">{p.name}</span>
+            <span class="block text-muted text-xs mt-1">{p.description}</span>
+            <span slot="aside">
+              <Stars n={p.stars} />
+            </span>
+          </Row>
+        </li>
+      ))}
+    </ol>
+  </section>
+</Base>

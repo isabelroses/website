@@ -1,0 +1,118 @@
+---
+import ExternalLink from "@components/ExternalLink.astro";
+import PageHeader from "@components/PageHeader.astro";
+import Base from "@layouts/Base.astro";
+import Look from "@components/Look.astro";
+import FilterNav from "@components/FilterNav.astro";
+import { PAGES } from "@data/pages";
+import { INSTAGRAM } from "@data/site";
+import { getLooks } from "@lib/looks";
+
+const looks = await getLooks();
+const brands = [
+  ...new Set(
+    looks.flatMap((look) =>
+      (look.data.credits ?? []).map((credit) => credit.brand),
+    ),
+  ),
+].sort();
+const wears = (look: (typeof looks)[number], brand: string) =>
+  (look.data.credits ?? []).some(
+    (credit) => credit.brand.toLowerCase() === brand.toLowerCase(),
+  );
+---
+
+<Base page={PAGES.collection}>
+  <PageHeader page={PAGES.collection} meta={`${looks.length} looks`}>
+    <p>
+      alt at heart, punk underneath: mostly small alt labels, with a soft spot
+      for prada and mm6. each look is named for its theme.
+    </p>
+  </PageHeader>
+
+  <div data-facets="looks">
+    <FilterNav
+      facet="look-brands"
+      label="brand"
+      ariaLabel="filter looks by brand"
+      allAria="show all brands"
+      total={looks.length}
+      options={brands.map((brand) => ({
+        value: brand.toLowerCase(),
+        label: brand,
+        count: looks.filter((look) => wears(look, brand)).length,
+      }))}
+      optionAria={(brand) => `show ${brand} looks`}
+    />
+
+    <div class="flex flex-col gap-16">
+      {looks.map((look, index) => (
+        <Look look={look} eager={index === 0} />
+      ))}
+    </div>
+  </div>
+
+  <!-- prettier-ignore -->
+  <p class="mt-16 text-sm text-muted">more on{" "} <ExternalLink href={INSTAGRAM}>instagram @isabel.roses</ExternalLink>.</p>
+
+  <dialog
+    data-lightbox
+    aria-labelledby="lightbox-title"
+    class="m-auto max-w-[92vw] max-h-[92dvh] border border-rule bg-bg p-4 text-fg backdrop:bg-black/75"
+  >
+    <div class="flex items-baseline justify-between gap-6 pb-3">
+      <p id="lightbox-title" class="care" data-lightbox-caption></p>
+      <button type="button" data-lightbox-close class="btn text-xs">
+        close
+      </button>
+    </div>
+    <img
+      data-lightbox-img
+      alt=""
+      class="max-h-[78dvh] w-auto max-w-full object-contain mx-auto"
+    />
+  </dialog>
+</Base>
+
+<script>
+  import "@lib/facets";
+
+  const dialog = document.querySelector<HTMLDialogElement>("[data-lightbox]");
+  const modalImg = dialog?.querySelector<HTMLImageElement>(
+    "[data-lightbox-img]",
+  );
+  const caption = dialog?.querySelector<HTMLElement>("[data-lightbox-caption]");
+  const closeBtn = dialog?.querySelector<HTMLButtonElement>(
+    "[data-lightbox-close]",
+  );
+
+  if (dialog && modalImg) {
+    for (const trigger of document.querySelectorAll<HTMLButtonElement>(
+      "[data-lightbox-trigger]",
+    )) {
+      const photo = trigger.parentElement?.querySelector<HTMLImageElement>(
+        "[data-lightbox-photo]",
+      );
+      if (!photo) continue;
+      trigger.hidden = false;
+      trigger.addEventListener("click", () => {
+        modalImg.src = photo.src;
+        if (photo.srcset) {
+          modalImg.srcset = photo.srcset;
+          modalImg.sizes = "90vw";
+        } else {
+          modalImg.removeAttribute("srcset");
+          modalImg.removeAttribute("sizes");
+        }
+        modalImg.alt = photo.alt;
+        if (caption) caption.textContent = photo.dataset.lightboxTitle ?? "";
+        dialog.showModal();
+      });
+    }
+
+    closeBtn?.addEventListener("click", () => dialog.close());
+    dialog.addEventListener("click", (event) => {
+      if (event.target === dialog) dialog.close();
+    });
+  }
+</script>

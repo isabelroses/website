@@ -1,0 +1,116 @@
+---
+import Base from "@layouts/Base.astro";
+import PageHeader from "@components/PageHeader.astro";
+import SectionHead from "@components/SectionHead.astro";
+import AlbumWall from "@components/AlbumWall.astro";
+import TopArtists from "@components/TopArtists.astro";
+import Rhythm from "@components/Rhythm.astro";
+import Stats from "@components/Stats.astro";
+import Bars from "@components/Bars.astro";
+import { PAGES } from "@data/pages";
+import { formatDate, monthName } from "@lib/format";
+import { peaks } from "@lib/on-repeat";
+import { WRAPPED, type Wrapped } from "@lib/wrapped";
+
+// a year in music, built from every play by `just wrapped`
+export function getStaticPaths() {
+  return WRAPPED.map((wrapped) => ({
+    params: { year: String(wrapped.year) },
+    props: { wrapped },
+  }));
+}
+
+interface Props {
+  wrapped: Wrapped;
+}
+const { wrapped } = Astro.props;
+const { year, totals, months } = wrapped;
+const MONTHS = Array.from({ length: 12 }, (_, i) =>
+  monthName(new Date(Date.UTC(year, i, 1))),
+);
+const busiestMonth = peaks(months).busiest;
+const started = new Date(wrapped.from);
+const partStart = started > new Date(Date.UTC(year, 0, 7));
+const others = WRAPPED.filter((w) => w.year !== year);
+const intro =
+  "my year in music, counted from every play i scrobbled to my own pds" +
+  (partStart
+    ? ` from ${formatDate(started, "long", false)}, when i started using teal`
+    : "") +
+  (wrapped.complete
+    ? ""
+    : `, so far: up to ${formatDate(new Date(wrapped.until))}`) +
+  ".";
+---
+
+<Base
+  page={PAGES.listening}
+  title={`${year} in music`}
+  description={`isabel's ${year} in music: top albums, artists and tracks, from every play.`}
+>
+  <PageHeader page={PAGES.listening} title={String(year)} crumb={String(year)}>
+    <p>{intro}</p>
+  </PageHeader>
+
+  <div class="flex flex-col gap-16">
+    <section>
+      <div class="panel">
+        <Stats
+          items={[
+            { n: totals.plays, label: "plays" },
+            { n: totals.artists, label: "artists" },
+            { n: totals.albums, label: "albums" },
+          ]}
+        />
+      </div>
+    </section>
+
+    {wrapped.albums.length > 0 && (
+      <section>
+        <SectionHead title="records of the year" />
+        <AlbumWall albums={wrapped.albums} />
+      </section>
+    )}
+
+    <section>
+      <SectionHead title="on repeat" />
+      <TopArtists artists={wrapped.artists} tracks={wrapped.tracks} />
+    </section>
+
+    <section>
+      <SectionHead title="month by month" />
+      <div class="panel">
+        <Bars
+          values={months}
+          labels={MONTHS.map((m) => m.slice(0, 1))}
+          mark={busiestMonth}
+          every={3}
+        >
+          the busiest month was {MONTHS[busiestMonth]}, with{" "}
+          {months[busiestMonth].toLocaleString("en-GB")} plays.
+        </Bars>
+      </div>
+    </section>
+
+    <section>
+      <SectionHead title="around the clock" />
+      <div class="panel">
+        <Rhythm hours={wrapped.hours} />
+      </div>
+    </section>
+
+    {others.length > 0 && (
+      <p class="px-3 text-sm text-muted">
+        other years:{" "}
+        {others.map((w, i) => (
+          <>
+            {i > 0 && " · "}
+            <a href={`${PAGES.listening.path}/${w.year}`} class="link">
+              {w.year}
+            </a>
+          </>
+        ))}
+      </p>
+    )}
+  </div>
+</Base>

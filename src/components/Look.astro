@@ -1,0 +1,100 @@
+---
+import ExternalLink from "@components/ExternalLink.astro";
+import { Image } from "astro:assets";
+import { formatDate } from "@lib/format";
+import { creditGroups, lookPath, type Look } from "@lib/looks";
+
+interface Props {
+  look: Look;
+  eager?: boolean;
+}
+const { look, eager = false } = Astro.props;
+const { theme, text, date, url, source, photos } = look.data;
+const { colours } = look.data;
+const groups = creditGroups(look);
+const brands = (look.data.credits ?? []).map((c) => c.brand.toLowerCase());
+---
+
+<article
+  data-look-source={look.data.source}
+  data-facet-item
+  data-look-brands={brands.join("|")}
+  class="border-t border-rule pt-4 grid gap-5 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] sm:gap-8"
+>
+  <div class="flex flex-col gap-3 sm:order-2 sm:pt-2">
+    <p class="care">
+      <time datetime={date.toISOString()}>{formatDate(date, "long")}</time>
+    </p>
+    <h2 class="display text-4xl sm:text-5xl">
+      <a
+        href={lookPath(look)}
+        class="hover:underline underline-offset-8 decoration-1"
+      >
+        {theme ?? "untitled"}
+      </a>
+    </h2>
+    {text && <p class="text-muted text-sm max-w-prose">{text}</p>}
+    {groups.length > 0 && (
+      <div class="flex flex-col gap-1">
+        <p class="care text-xs">credits</p>
+        <ul class="flex flex-col gap-1 text-xs text-muted">
+          {groups.map(({ item, brands }) => (
+            <li class="flex gap-2">
+              {item && <span class="capitalize text-fg">{item}</span>}
+              <span>{brands.join(", ")}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    )}
+    {colours.length > 0 && (
+      <div class="flex flex-col gap-1" aria-hidden="true">
+        <p class="care text-xs">colour story</p>
+        <ul class="flex [&>li+li]:-ml-px">
+          {colours.map((colour) => (
+            <li
+              class="size-6 border border-rule"
+              style={`background-color: ${colour}`}
+              title={colour}
+            />
+          ))}
+        </ul>
+      </div>
+    )}
+    <p class="text-xs text-muted">
+      seen
+      <ExternalLink href={url}>on {source}</ExternalLink>
+    </p>
+  </div>
+  <div class="grid gap-2 sm:order-1">
+    {photos.map((photo) => (
+      <figure class="relative">
+        <Image
+          src={photo.src}
+          alt={photo.alt}
+          widths={[480, 800, 1200]}
+          sizes="(min-width: 640px) 45vw, 100vw"
+          loading={eager ? "eager" : "lazy"}
+          fetchpriority={eager ? "high" : undefined}
+          data-lightbox-photo
+          data-lightbox-title={theme ?? "untitled"}
+          class="w-full h-auto"
+        />
+        <button
+          type="button"
+          data-lightbox-trigger
+          aria-label={`enlarge ${theme ?? "look"} photo`}
+          class="absolute inset-0 w-full cursor-zoom-in"
+          hidden
+        >
+          <span
+            aria-hidden="true"
+            class="absolute bottom-3 right-3 border border-rule bg-bg px-2 py-1 text-xs text-fg"
+          >
+            view photo ↗
+          </span>
+        </button>
+      </figure>
+    ))}
+  </div>
+</article>

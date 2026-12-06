@@ -1,0 +1,35 @@
+---
+import type { SitePage } from "@data/pages";
+import { pageMark } from "@lib/identity";
+
+interface Props {
+  title: string;
+  href?: string;
+  more?: string;
+  // a section that previews a page shows its strip number ("no. 1")
+  page?: SitePage;
+}
+const { title, href, more, page } = Astro.props;
+const mark = page && pageMark(page);
+---
+
+<div class="flex items-baseline justify-between gap-4 px-3 pb-3">
+  <h2 class="flex items-baseline gap-3">
+    {/* same column and style as Row numbers, so the title lines up with rows.
+        decorative: the heading's name is just its title */}
+    {mark && (
+      <span
+        class="w-[3.25rem] shrink-0 text-muted text-sm tabular-nums"
+        aria-hidden="true"
+      >
+        {mark}
+      </span>
+    )}
+    <span class="display text-3xl sm:text-4xl">{title}</span>
+  </h2>
+  {href && (
+    <a href={href} class="text-xs text-muted hover:text-fg">
+      {more ?? "all"} →
+    </a>
+  )}
+</div>

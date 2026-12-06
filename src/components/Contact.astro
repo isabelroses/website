@@ -1,0 +1,20 @@
+---
+import { Icon } from "astro-icon/components";
+import { LINKS } from "@data/site";
+---
+
+<ul class="flex flex-wrap gap-x-5 gap-y-2 text-sm">
+  {LINKS.filter((l) => l.label !== "email").map((l) => (
+    <li>
+      <a
+        href={l.href}
+        target={l.href.startsWith("mailto:") ? undefined : "_blank"}
+        rel="noopener noreferrer"
+        class="inline-flex items-center gap-2 text-muted hover:text-fg"
+      >
+        <Icon name={l.icon} class="size-4" aria-hidden="true" />
+        <span>{l.handle}</span>
+      </a>
+    </li>
+  ))}
+</ul>

@@ -1,131 +1,200 @@
 ---
 import { render } from "astro:content";
-
 import Base from "@layouts/Base.astro";
-import SharePost from "@components/SharePost.astro";
-import Label from "@components/Label.astro";
+import Tags from "@components/Tags.astro";
 import TableOfContents from "@components/TableOfContents.astro";
-import Tag from "@components/Tag.astro";
-
+import SharePost from "@components/SharePost.astro";
+import CareLabel from "@components/CareLabel.astro";
+import Row from "@components/Row.astro";
+import SectionHead from "@components/SectionHead.astro";
+import { ordinal, pageMark } from "@lib/identity";
+import { PAGES } from "@data/pages";
 import { formatDate, formatReadTime } from "@lib/format";
-import { pageTitle } from "@lib/pages";
-import { getCatalogue, type PostPage } from "@lib/posts";
+import {
+  getNumberedPosts,
+  listed,
+  postPath,
+  readTime,
+  type Post,
+} from "@lib/posts";
+import { postNeighbours, relatedPosts, type Neighbour } from "@lib/post-nav";
+import { hasToc } from "@lib/prose";
 
 export async function getStaticPaths() {
-  return (await getCatalogue()).pages.map((props) => ({
-    params: { slug: props.post.id },
-    props,
-  }));
+  const numbered = await getNumberedPosts();
+  return numbered.map(({ post, n }) => {
+    // "keep reading" only offers listed posts; an archived post still finds
+    // the listed ones either side of it
+    const shelf = numbered.filter(
+      (entry) => listed(entry.post) || entry.post.id === post.id,
+    );
+    const { previous, next } = postNeighbours(shelf, post.id);
+    const related = relatedPosts(shelf, post.id, {
+      top: 2,
+      exclude: [previous, next].flatMap((entry) => entry?.post.id ?? []),
+    });
+    return {
+      params: { slug: post.id },
+      props: { post, n, total: numbered.length, previous, next, related },
+    };
+  });
 }
 
-type Props = PostPage;
+interface Props {
+  post: Post;
+  n: number;
+  total: number;
+  previous: Neighbour<Post> | null;
+  next: Neighbour<Post> | null;
+  related: Neighbour<Post>[];
+}
 
-const { post, href, image, minutes, prev, next, tags } = Astro.props;
+const { post, n, total, previous, next, related } = Astro.props;
 const { Content, headings } = await render(post);
-const postUrl = new URL(href, Astro.site).href;
+const { title, description, date, updated, tags, archived, atUri } = post.data;
+const postUrl = new URL(postPath(post), Astro.site).href;
+const showToc = hasToc(headings);
+const neighbours = [
+  { entry: previous, label: "← older" },
+  { entry: next, label: "newer →" },
+]
+  .filter(
+    (item): item is { entry: Neighbour<Post>; label: string } =>
+      item.entry !== null,
+  )
+  .concat(related.map((entry) => ({ entry, label: "related" })));
 ---
 
 <Base
-  title={pageTitle(post.data.title)}
-  description={post.data.description}
-  image={image}
-  aturi={post.data.atUri}
-  published={post.data.date}
-  updated={post.data.updated}
+  page={PAGES.blog}
+  title={title}
+  description={description}
+  aturi={atUri}
+  published={date}
+  updated={updated}
+  image={`${postPath(post)}.png`}
 >
-  <article class="grid gap-y-10 pt-10 lg:pt-14 lg:grid-cols-[11rem_minmax(0,72ch)] lg:justify-center lg:gap-x-16 lg:gap-y-12">
-    <div class="lg:col-start-2 flex flex-col gap-6">
-      <Label text="grimoire.log" />
-      <h1 class="text-[clamp(2.25rem,4vw,3.25rem)] font-semibold leading-[1.1] text-balance">
-        {post.data.title}
+  <article
+    data-pagefind-body={archived ? undefined : ""}
+    class:list={[
+      "pt-12 sm:pt-20",
+      showToc &&
+        "lg:grid lg:grid-cols-[13rem_minmax(0,68ch)] lg:justify-center lg:gap-x-12",
+    ]}
+  >
+    <header
+      class:list={[
+        "flex flex-col gap-5 pb-10 border-b border-rule max-w-[68ch]",
+        showToc && "lg:col-start-2",
+      ]}
+    >
+      <p class="care">
+        {/* the same "no. N" mark as every other page's kicker */}
+        <a
+          href={PAGES.blog.path}
+          aria-label={`writing, ${pageMark(PAGES.blog)}`}
+          class="hover:text-fg"
+        >
+          {pageMark(PAGES.blog)}
+        </a>{" "}
+        · piece {ordinal(n)}
+      </p>
+      <h1
+        class="display text-5xl sm:text-6xl text-balance"
+        style="view-transition-name: page-title"
+      >
+        {title}
       </h1>
-    </div>
-
-    {/* below lg this dissolves so share can be ordered after the post */}
-    <div class="max-lg:contents lg:flex flex-col gap-3 lg:col-start-1 lg:row-start-2 lg:row-span-2 lg:text-meta">
-      <dl class="flex flex-wrap gap-x-3 gap-y-1 text-meta max-lg:text-fg-lighter lg:flex-col lg:gap-3">
+      <p class="text-muted">{description}</p>
+      <dl class="flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted">
         <div>
-          <dt class="max-lg:sr-only caption">published</dt>
+          <dt class="sr-only">published</dt>
           <dd>
-            <time datetime={post.data.date.toISOString()}>
-              {formatDate(post.data.date, "long")}
+            <time datetime={date.toISOString()}>
+              {formatDate(date, "long")}
             </time>
           </dd>
         </div>
-        {post.data.updated && (
-          <div class="max-lg:order-1 max-lg:basis-full">
-            <dt class="max-lg:sr-only caption">updated</dt>
-            <dd>
-              <span class="lg:hidden" aria-hidden="true">
-                updated{" "}
-              </span>
-              <time datetime={post.data.updated.toISOString()}>
-                {formatDate(post.data.updated, "long")}
+        {updated && (
+          <div>
+            <dt class="inline mr-1.5">updated</dt>
+            <dd class="inline">
+              <time datetime={updated.toISOString()}>
+                {formatDate(updated)}
               </time>
             </dd>
           </div>
         )}
-        <div class="max-lg:before:content-['·'] max-lg:before:mr-3 max-lg:flex">
-          <dt class="max-lg:sr-only caption">reading</dt>
-          <dd>
-            {formatReadTime(minutes)}
-            <span class="lg:hidden"> read</span>
-          </dd>
+        <div>
+          <dt class="sr-only">reading time</dt>
+          <dd>{formatReadTime(readTime(post))}</dd>
         </div>
         {tags.length > 0 && (
-          <div class="max-lg:hidden">
-            <dt class="max-lg:sr-only caption">tags</dt>
-            {tags.map((tag) => (
-              <dd>
-                <Tag tag={tag} class="lg:py-0 lg:text-fg" />
-              </dd>
-            ))}
+          <div>
+            <dt class="sr-only">tags</dt>
+            <dd>
+              <Tags tags={tags} />
+            </dd>
           </div>
         )}
       </dl>
-      <div class="max-lg:contents lg:sticky lg:top-10 lg:mt-6 lg:flex lg:flex-col lg:gap-6">
-        <TableOfContents headings={headings} class="max-lg:hidden" />
-        <SharePost
-          title={post.data.title}
-          url={postUrl}
-          class="max-lg:order-1"
-        />
+      {archived && (
+        <p class="text-xs border border-rule px-3 py-2 text-muted">
+          archived: this piece is kept for the record and may be out of date.
+        </p>
+      )}
+    </header>
+
+    {showToc && (
+      <div class="hidden lg:col-start-1 lg:row-start-2 lg:block lg:pt-10">
+        <TableOfContents headings={headings} class="lg:sticky lg:top-10" />
       </div>
+    )}
+
+    <div class:list={["min-w-0", showToc && "lg:col-start-2 lg:row-start-2"]}>
+      {showToc && (
+        <TableOfContents
+          headings={headings}
+          variant="inline"
+          class="lg:hidden"
+        />
+      )}
+      <div class="prose pt-10">
+        <Content />
+      </div>
+      <SharePost title={title} url={postUrl} class="mt-12 max-w-[68ch]" />
+      <CareLabel post={post} n={n} total={total} class="mt-12" />
     </div>
 
-    <div class="prose min-w-0 lg:col-start-2 lg:row-start-2">
-      <Content />
-    </div>
-
-    <nav
-      aria-label="more posts"
-      class:list={[
-        "grid gap-x-8 gap-y-2 max-lg:order-2 lg:col-start-2 lg:row-start-3",
-        prev && next && "sm:grid-cols-2",
-      ]}
-    >
-      {prev && (
-        <a
-          href={prev.href}
-          class="row-link group flex flex-col gap-1 py-4"
-        >
-          <span class="caption">← previous</span>
-          <span class="item-title group-hover-special">
-            {prev.title}
-          </span>
-        </a>
-      )}
-      {next && (
-        <a
-          href={next.href}
-          class="row-link group flex flex-col gap-1 py-4 sm:text-right"
-        >
-          <span class="caption">next →</span>
-          <span class="item-title group-hover-special">
-            {next.title}
-          </span>
-        </a>
-      )}
-    </nav>
+    {neighbours.length > 0 && (
+      <nav
+        aria-label="more writing"
+        data-pagefind-ignore
+        class:list={[
+          "mt-16 sm:mt-20",
+          showToc && "lg:col-start-2 lg:row-start-3",
+        ]}
+      >
+        <SectionHead
+          title="keep reading"
+          href={PAGES.blog.path}
+          more="all writing"
+        />
+        <ol>
+          {neighbours.map(({ entry, label }) => (
+            <li>
+              <Row n={entry.n} href={postPath(entry.post)}>
+                <span class="block underline-offset-4 group-hover:underline">
+                  {entry.post.data.title}
+                </span>
+                <span slot="aside" class="text-xs">
+                  {label}
+                </span>
+              </Row>
+            </li>
+          ))}
+        </ol>
+      </nav>
+    )}
   </article>
 </Base>

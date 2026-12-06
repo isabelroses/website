@@ -1,21 +1,65 @@
 ---
+import { Icon } from "astro-icon/components";
+
 interface Props {
-  // the text placed on the clipboard
   text: string;
   label?: string;
+  ariaLabel?: string;
+  failLabel?: string;
+  variant?: "inline" | "btn";
+  icon?: string;
   class?: string;
 }
 
-// the only place that sets data-copy: clipboard.ts listens for it globally and
-// flips data-copied, which CopyIcons and CopyLabel style through group-data-copied
-const { text, label, class: className } = Astro.props;
+const {
+  text,
+  label = "copy",
+  ariaLabel,
+  failLabel = "copy failed",
+  variant = "inline",
+  icon,
+  class: className,
+} = Astro.props;
 ---
 
 <button
   type="button"
   data-copy={text}
-  aria-label={label}
-  class:list={["group cursor-pointer", className]}
+  data-copy-fail={failLabel}
+  aria-label={ariaLabel}
+  class:list={[
+    variant === "btn"
+      ? "btn cursor-pointer"
+      : "inline-flex cursor-pointer items-center gap-1.5 hover:text-fg",
+    className,
+  ]}
+  hidden
 >
-  <slot />
+  {icon && <Icon name={icon} class="size-4" aria-hidden="true" />}
+  <span data-copy-label aria-live="polite">
+    {label}
+  </span>
 </button>
+
+<script>
+  for (const button of document.querySelectorAll<HTMLButtonElement>(
+    "[data-copy]",
+  )) {
+    const label = button.querySelector<HTMLElement>("[data-copy-label]");
+    if (!label || !navigator.clipboard) continue;
+    const idle = label.textContent?.trim() || "copy";
+    const fail = button.dataset.copyFail!;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    button.hidden = false;
+    button.addEventListener("click", async () => {
+      clearTimeout(timer);
+      try {
+        await navigator.clipboard.writeText(button.dataset.copy ?? "");
+        label.textContent = "copied";
+      } catch {
+        label.textContent = fail;
+      }
+      timer = setTimeout(() => (label.textContent = idle), 2000);
+    });
+  }
+</script>

@@ -1,0 +1,134 @@
+---
+import ExternalLink from "@components/ExternalLink.astro";
+import HireLine from "@components/HireLine.astro";
+import { Image } from "astro:assets";
+import Base from "@layouts/Base.astro";
+import PageHeader from "@components/PageHeader.astro";
+import SectionHead from "@components/SectionHead.astro";
+import { PAGES } from "@data/pages";
+import { PROJECTS } from "@data/work";
+import screenshot from "../../assets/work/chessdle.png";
+
+const project = PROJECTS.find((p) => p.name === "chessdle")!;
+// each weekday has its own kind of puzzle
+const week = [
+  ["mon", "mate in one", "one move ends the game."],
+  ["tue", "the fork", "one piece attacks two targets at once."],
+  [
+    "wed",
+    "pins and skewers",
+    "attack along a line so a piece can't move, or must uncover something worth more.",
+  ],
+  [
+    "thu",
+    "mate in two",
+    "the first move forces mate next turn, whatever the reply.",
+  ],
+  [
+    "fri",
+    "loose pieces",
+    "something is left unprotected. take it, or set up taking it.",
+  ],
+  ["sat", "endgame", "few pieces left; one precise move decides it."],
+  ["sun", "mate in one", "one move ends the game."],
+];
+---
+
+<Base
+  page={PAGES.work}
+  title="chessdle"
+  description="chessdle: a daily chess puzzle, found in six attempts. my final-year project."
+>
+  <PageHeader page={PAGES.work} title="chessdle" crumb="chessdle">
+    <p>
+      a daily chess puzzle in the spirit of wordle, and my final-year project: a
+      go api with a react native app in front of it.
+    </p>
+  </PageHeader>
+
+  <section class="pb-16">
+    <SectionHead title="the idea" />
+    <div class="panel copy">
+      <p>
+        wordle works because everyone gets the same puzzle, a wrong guess still
+        teaches you something, and it's over in a few minutes. chess puzzles
+        usually have the first two backwards: you either find the move or you
+        don't, and a miss tells you nothing.
+      </p>
+      <p>
+        chessdle gives everyone the same position each day, with one move that
+        wins it, and six attempts to find it. you only ever play that first
+        move; the rest of the line is shown when you finish.
+      </p>
+    </div>
+  </section>
+
+  <section class="pb-16">
+    <SectionHead title="the scoresheet" />
+    <figure class="panel flex flex-col gap-3">
+      <Image
+        src={screenshot}
+        alt="a chessdle practice puzzle: the board seen from black's side, with black to play and win, beside an empty scoresheet of six numbered rows with piece, from and to columns, a box to type a move, and four hints left"
+        widths={[480, 1016]}
+        sizes="(min-width: 640px) 1016px, 100vw"
+        class="w-full h-auto border border-rule"
+      />
+      <figcaption class="text-xs text-muted">
+        a practice puzzle, before the first guess.
+      </figcaption>
+    </figure>
+    <div class="panel copy">
+      <p>
+        each guess is marked on three things: the piece, the square it left and
+        the square it landed on. if only the piece is right, you've found the
+        attacker but not its route; if the destination is right, that's where
+        the blow lands. so even a wrong move narrows things down.
+      </p>
+      <p>
+        the clock starts when you reveal the board, not when the page loads.
+        there are four hints, each more specific than the last: the piece, its
+        file, its square, then the tactical theme. every hint adds five seconds
+        to your time on the leaderboard.
+      </p>
+    </div>
+  </section>
+
+  <section class="pb-16">
+    <SectionHead title="the week" />
+    <p class="px-3 pb-3 text-sm text-muted">
+      each weekday has its own kind of puzzle, so the week has a shape to it.
+    </p>
+    <ol>
+      {week.map(([day, kind, note]) => (
+        <li class="grid grid-cols-[3rem_minmax(0,1fr)] gap-3 border-t border-rule px-3 py-3 text-sm sm:grid-cols-[3rem_10rem_minmax(0,1fr)]">
+          <span class="care">{day}</span>
+          <span>{kind}</span>
+          <span class="col-start-2 text-xs text-muted sm:col-start-auto sm:text-sm">
+            {note}
+          </span>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <section class="pb-16">
+    <SectionHead title="beyond today" />
+    <div class="panel copy">
+      <p>
+        signing in puts you on the daily leaderboard and keeps your streak
+        across devices. practice serves unlimited puzzles of whichever kind you
+        pick, with no leaderboard, and the archive holds every daily puzzle
+        since no. 1.
+      </p>
+    </div>
+  </section>
+
+  <p class="flex flex-wrap items-center gap-x-5 gap-y-2 px-3 text-sm">
+    {project.href && (
+      <ExternalLink href={project.href}>play today's puzzle →</ExternalLink>
+    )}
+    <span class="text-muted text-xs">{project.lang} api · react native</span>
+  </p>
+
+  <HireLine />
+</Base>

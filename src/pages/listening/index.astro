@@ -1,0 +1,101 @@
+---
+import ExternalLink from "@components/ExternalLink.astro";
+import PageHeader from "@components/PageHeader.astro";
+import Base from "@layouts/Base.astro";
+import NowPlaying from "@components/NowPlaying.astro";
+import RecentPlays from "@components/RecentPlays.astro";
+import TopArtists from "@components/TopArtists.astro";
+import AlbumWall from "@components/AlbumWall.astro";
+import Rhythm from "@components/Rhythm.astro";
+import Stats from "@components/Stats.astro";
+import Row from "@components/Row.astro";
+import SectionHead from "@components/SectionHead.astro";
+import { PAGES } from "@data/pages";
+import { formatDate } from "@lib/format";
+import { onRepeat, TEAL } from "@lib/on-repeat";
+import { WRAPPED } from "@lib/wrapped";
+
+// live up top (now playing, recently), then the month from the weekly
+// snapshot; once that's stale, only the teal.fm link stands in for it
+const month = onRepeat();
+// the same length side by side
+const TOP = 5;
+---
+
+<Base page={PAGES.listening}>
+  <PageHeader page={PAGES.listening}>
+    <p>what's in my headphones, straight from my own pds via teal.fm.</p>
+  </PageHeader>
+
+  <NowPlaying size="large" />
+
+  <div class="flex flex-col gap-16 pt-16">
+    <section>
+      <SectionHead title="recently" />
+      <RecentPlays />
+    </section>
+    <section>
+      <SectionHead title="on repeat" />
+      {month ? (
+        <TopArtists
+          artists={month.artists.slice(0, TOP)}
+          tracks={month.tracks.slice(0, TOP)}
+        />
+      ) : (
+        <p class="border-t border-rule px-3 py-3 text-sm text-muted">
+          <ExternalLink href={TEAL}>
+            see what's on repeat on teal.fm →
+          </ExternalLink>
+        </p>
+      )}
+    </section>
+    {month && month.albums.length > 0 && (
+      <section>
+        <SectionHead title="records" />
+        <AlbumWall albums={month.albums} />
+      </section>
+    )}
+    {month?.rhythm && (
+      <section>
+        <SectionHead title="around the clock" />
+        <div class="flex flex-col gap-8 panel">
+          <Stats
+            items={[
+              { n: month.rhythm.plays, label: "plays" },
+              { n: month.rhythm.artists, label: "artists" },
+              { n: month.rhythm.albums, label: "albums" },
+            ]}
+          />
+          <Rhythm hours={month.rhythm.hours} />
+        </div>
+      </section>
+    )}
+    {month && (
+      <p class="px-3 -mt-10 text-xs text-muted">
+        the month: the past {month.days} days, as of{" "}
+        {formatDate(new Date(month.until))}.
+      </p>
+    )}
+    {WRAPPED.length > 0 && (
+      <section>
+        <SectionHead title="wrapped" />
+        <ol>
+          {WRAPPED.map((year) => (
+            <li>
+              <Row href={`${PAGES.listening.path}/${year.year}`}>
+                <span class="block display text-2xl">{year.year}</span>
+                <span class="block text-muted text-xs mt-1">
+                  {year.totals.plays.toLocaleString("en-GB")} plays ·{" "}
+                  {year.artists[0]?.artist ?? "nothing yet"} on top
+                </span>
+                <span slot="aside" class="text-xs">
+                  {year.complete ? "→" : "so far →"}
+                </span>
+              </Row>
+            </li>
+          ))}
+        </ol>
+      </section>
+    )}
+  </div>
+</Base>

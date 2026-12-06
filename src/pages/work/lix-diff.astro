@@ -1,0 +1,86 @@
+---
+import ExternalLink from "@components/ExternalLink.astro";
+import HireLine from "@components/HireLine.astro";
+import { Image } from "astro:assets";
+import Base from "@layouts/Base.astro";
+import PageHeader from "@components/PageHeader.astro";
+import SectionHead from "@components/SectionHead.astro";
+import Stars from "@components/Stars.astro";
+import { PAGES } from "@data/pages";
+import { PROJECTS } from "@data/work";
+import screenshot from "../../assets/work/lix-diff.png";
+
+const project = PROJECTS.find((p) => p.name === "lix-diff")!;
+---
+
+<Base
+  page={PAGES.work}
+  title="lix-diff"
+  description="lix-diff: a readable summary of what a nix system update changes."
+>
+  <PageHeader page={PAGES.work} title="lix-diff" crumb="lix-diff">
+    <p>
+      a small rust tool that turns two system generations into a readable list
+      of what changed between them.
+    </p>
+  </PageHeader>
+
+  <section class="pb-16">
+    <SectionHead title="the problem" />
+    <div class="panel copy">
+      <p>
+        before switching to a new nixos or nix-darwin generation, you want to
+        know what you're about to change. nix can tell you with{" "}
+        <code>nix store diff-closures</code>, but its output is one long run of
+        store paths and version strings; the change you care about is in there
+        somewhere.
+      </p>
+      <p>
+        the question is simple: which packages changed version, what's new,
+        what's gone, and is the system getting bigger.
+      </p>
+    </div>
+  </section>
+
+  <section class="pb-16">
+    <SectionHead title="what it does" />
+    <figure class="panel flex flex-col gap-3">
+      <Image
+        src={screenshot}
+        alt="lix-diff comparing two system generations: changed packages brew, lix and ruby with their old and new versions, added hm_shell and lix-diff, removed nh and nvd, and a size diff of -3.49 MB"
+        widths={[480, 882]}
+        sizes="(min-width: 640px) 882px, 100vw"
+        class="w-full h-auto border border-rule"
+      />
+      <figcaption class="text-xs text-muted">
+        comparing the previous generation with the running one.
+      </figcaption>
+    </figure>
+  </section>
+
+  <section class="pb-16">
+    <SectionHead title="using it" />
+    <div class="panel copy">
+      <p>
+        it's built for lix, where the experimental{" "}
+        <code>lix-custom-sub-commands</code> feature lets it run as a
+        subcommand. without that feature it works just as well on its own:
+      </p>
+      <pre class="overflow-x-auto border border-rule px-4 py-3 text-xs"><code>lix diff /nix/var/nix/profiles/system-95-link/ /run/current-system
+lix-diff /nix/var/nix/profiles/system-95-link/ /run/current-system</code></pre>
+      <p>
+        it's packaged in nixpkgs, which i maintain too:{" "}
+        <code>nix profile install nixpkgs#lix-diff</code>.
+      </p>
+    </div>
+  </section>
+
+  <p class="flex flex-wrap items-center gap-x-5 gap-y-2 px-3 text-sm">
+    <ExternalLink href={project.repo}>source on github →</ExternalLink>
+    <span class="text-muted text-xs">
+      {project.lang} · <Stars n={project.stars} />
+    </span>
+  </p>
+
+  <HireLine />
+</Base>

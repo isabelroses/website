@@ -1,0 +1,143 @@
+---
+import { Icon } from "astro-icon/components";
+import ThemeToggle from "@components/ThemeToggle.astro";
+import type { SitePage } from "@data/pages";
+import { PAGES } from "@data/pages";
+import { navPages, stripGroups } from "@lib/label";
+
+interface Props {
+  page: SitePage;
+}
+const { page } = Astro.props;
+const pages = navPages();
+// home, then each group, then support, with a dot between
+const groups = [[PAGES.home], ...stripGroups(), [PAGES.support]];
+---
+
+{/* on wide screens the strip of page names is the way around, and the eye
+    is just the mark. narrower, there's no room for the strip beside the eye
+    and the toggle, so the eye opens a named index of pages instead */}
+<nav
+  aria-label="site"
+  class="relative flex items-center gap-3 lg:gap-4 py-3 lg:py-6"
+>
+  <Icon
+    name="evil-eye"
+    class="hidden lg:block size-[26px] shrink-0 text-fg"
+    aria-hidden="true"
+  />
+  <details class="shrink-0 group/index lg:hidden" data-nav-index>
+    <summary class="flex items-center gap-2 list-none cursor-pointer text-fg p-2.5 -m-2.5 [&::-webkit-details-marker]:hidden">
+      <Icon
+        name="evil-eye"
+        class="size-[26px] transition-transform group-open/index:rotate-180"
+        aria-hidden="true"
+      />
+      <span class="text-xs">{page.title}</span>
+      <span class="text-xs text-muted">pages</span>
+      <span class="sr-only">, open page index</span>
+    </summary>
+    <div class="absolute -left-4 -right-4 top-full z-20 bg-bg border-b border-rule shadow-[0_12px_24px_-12px_color-mix(in_srgb,var(--color-fg)_35%,transparent)]">
+      <ol>
+        {pages.map((p) => (
+          <li>
+            <a
+              href={p.path}
+              aria-current={p.num === page.num ? "page" : undefined}
+              class="row-hover grid grid-cols-[3.25rem_1fr] items-center border-t border-rule px-7 py-3 text-sm"
+            >
+              <span
+                class:list={[
+                  "justify-self-start inline-grid place-items-center min-w-[24px] h-[24px] px-1 rounded-full text-xs tabular-nums",
+                  p.num === page.num ? "text-fg ring-1 ring-fg" : "text-muted",
+                ]}
+              >
+                {p.num}
+              </span>
+              <span>{p.title}</span>
+            </a>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </details>
+
+  <ol class="hidden lg:flex flex-1 min-w-0 items-center gap-x-4 text-xs">
+    {groups.map((group, g) => (
+      <>
+        {g > 0 && (
+          <li class="text-rule" aria-hidden="true">
+            ·
+          </li>
+        )}
+        {group.map((p) => (
+          <li>
+            <a
+              href={p.path}
+              aria-current={p.num === page.num ? "page" : undefined}
+              class:list={[
+                "whitespace-nowrap underline-offset-[6px] decoration-1 transition-colors hover:text-fg",
+                p.num === page.num ? "text-fg underline" : "text-muted",
+              ]}
+            >
+              {p.title}
+            </a>
+          </li>
+        ))}
+      </>
+    ))}
+  </ol>
+
+  <div class="ml-auto flex items-center gap-4">
+    {/* the night's moon, when it's one worth naming; the head script in Base
+        decides, and css shows the matching note */}
+    {[
+      {
+        moon: "full",
+        label: "full moon",
+        title: "a full moon tonight: the site's a little brighter for it",
+      },
+      {
+        moon: "new",
+        label: "new moon",
+        title: "a new moon tonight: the site's a little darker for it",
+      },
+    ].map(({ moon, label, title }) => (
+      <a
+        href="/craft"
+        data-sky-note={moon}
+        title={title}
+        class="items-center gap-2 text-xs text-muted hover:text-fg"
+      >
+        <svg viewBox="-6 -6 12 12" class="size-3" aria-hidden="true">
+          <circle
+            r="5"
+            fill={moon === "full" ? "currentColor" : "none"}
+            stroke="currentColor"
+            stroke-width="1"
+          />
+        </svg>
+        <span class="hidden sm:inline">{label}</span>
+        <span class="sr-only sm:hidden">{label}</span>
+      </a>
+    ))}
+    <ThemeToggle />
+  </div>
+</nav>
+
+<script>
+  for (const menu of document.querySelectorAll<HTMLDetailsElement>(
+    "[data-nav-index]",
+  )) {
+    const summary = menu.querySelector("summary");
+    document.addEventListener("keydown", (event) => {
+      if (event.key !== "Escape" || !menu.open) return;
+      menu.open = false;
+      summary?.focus();
+    });
+    document.addEventListener("click", (event) => {
+      if (!menu.open || menu.contains(event.target as Node)) return;
+      menu.open = false;
+    });
+  }
+</script>

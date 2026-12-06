@@ -1,57 +1,17 @@
-export const THEME_KEY = "theme-choice";
+import { PALETTE } from "@data/brand";
 
-export type Theme = "dark" | "light";
+export type Theme = "system" | "light" | "dark";
 
-// inlined into <head> by BaseHead so it runs before first paint: it must stay
-// self-contained and never close over anything else in this module
-export function initTheme(key: string) {
-  const doc = document;
-  const lightQuery = matchMedia("(prefers-color-scheme: light)");
+export const THEME_KEY = "theme";
 
-  const stored = (): Theme | null => {
-    try {
-      const theme = localStorage.getItem(key);
-      if (theme === "light" || theme === "dark") return theme;
-    } catch {
-      // storage blocked (private mode); fall back to the os
-    }
-    return null;
-  };
-  const resolve = (): Theme =>
-    stored() ?? (lightQuery.matches ? "light" : "dark");
-  // transitions are paused for the swap, otherwise anything with
-  // transition-colors fades in late and sits dark-on-dark for a moment
-  const apply = (theme: Theme) => {
-    const root = doc.documentElement;
-    root.setAttribute("data-theme-swap", "");
-    root.setAttribute("data-theme", theme);
-    void getComputedStyle(root).color; // flush styles while transitions are off
-    requestAnimationFrame(() => root.removeAttribute("data-theme-swap"));
-  };
+const ORDER: Theme[] = ["system", "light", "dark"];
 
-  apply(resolve());
+export const nextTheme = (theme: Theme): Theme =>
+  ORDER[(ORDER.indexOf(theme) + 1) % ORDER.length];
 
-  // the client router replaces <html>'s attributes on navigation; after-swap runs before paint
-  doc.addEventListener("astro:after-swap", () => apply(resolve()));
+export const parseTheme = (value: string | null): Theme =>
+  value === "light" || value === "dark" ? value : "system";
 
-  lightQuery.addEventListener("change", () => {
-    if (!stored()) apply(resolve());
-  });
-
-  // delegated so toggles keep working after the header is swapped; only an
-  // explicit toggle is remembered, so untouched visitors keep following the os
-  doc.addEventListener("click", (event) => {
-    const target = event.target as Element | null;
-    if (!target?.closest?.("[data-theme-toggle]")) return;
-    const next: Theme =
-      doc.documentElement.getAttribute("data-theme") === "dark"
-        ? "light"
-        : "dark";
-    try {
-      localStorage.setItem(key, next);
-    } catch {
-      // storage blocked (private mode); the choice just won't persist
-    }
-    apply(next);
-  });
-}
+// the colour a theme-color meta for `scheme` should show: a pinned theme wins
+export const themeColor = (theme: Theme, scheme: "light" | "dark") =>
+  PALETTE[theme === "system" ? scheme : theme].bg;

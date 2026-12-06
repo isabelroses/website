@@ -1,0 +1,48 @@
+---
+import ExternalLink from "@components/ExternalLink.astro";
+import Row from "@components/Row.astro";
+import { LASTFM_PROFILE } from "@data/site";
+
+// filled by NowPlaying's script, which makes the page's one listening()
+// call; without js (or without plays) the last.fm link stays
+---
+
+<ol data-recent>
+  <li class="border-t border-rule px-3 py-3 text-sm text-muted">
+    <ExternalLink href={LASTFM_PROFILE}>
+      see my history on last.fm →
+    </ExternalLink>
+  </li>
+</ol>
+
+{/* rendered from Row itself so client rows can't drift from server rows */}
+<template data-recent-row>
+  <li>
+    <Row href={LASTFM_PROFILE} external>
+      <span class="flex items-center gap-3">
+        <span class="size-10 shrink-0 bg-rule/60">
+          {/* transparent, not hidden, until it loads: the browser never
+              fetches a lazy image that isn't rendered */}
+          <img
+            data-cover
+            alt=""
+            width="40"
+            height="40"
+            loading="lazy"
+            decoding="async"
+            class="size-full object-cover opacity-0 transition-opacity"
+          />
+        </span>
+        <span class="min-w-0">
+          <span class="block truncate" data-title></span>
+          <span class="block truncate text-muted text-xs mt-1">
+            <span data-artist></span>
+            <span aria-hidden="true"> · </span>
+            <span data-album></span>
+          </span>
+        </span>
+      </span>
+      <time slot="aside" data-recent-played class="text-xs"></time>
+    </Row>
+  </li>
+</template>

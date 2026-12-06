@@ -1,36 +1,226 @@
 ---
-import BaseHead from "@components/BaseHead.astro";
-import Header from "@components/Header.astro";
+import "@styles/global.css";
+import type { SitePage } from "@data/pages";
+import LabelStrip from "@components/LabelStrip.astro";
 import Footer from "@components/Footer.astro";
-import type { ComponentProps } from "astro/types";
+import { publicationUri } from "../../sequoia.json";
+import { THEME_KEY } from "@lib/theme";
+import { PALETTE } from "@data/brand";
+import { ATPROTO, LINKS } from "@data/site";
+import bodoniItalic from "@fontsource/bodoni-moda/files/bodoni-moda-latin-400-italic.woff2?url";
+import ibmPlexMono from "@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff2?url";
+import { documentTitle } from "@lib/identity";
+import { KNOWN_NEW_MOON, SYNODIC_DAYS } from "@lib/moon";
+import { SEASON_BY_MONTH, sky } from "@lib/sky";
 
-type Props = ComponentProps<typeof BaseHead>;
+interface Props {
+  page: SitePage;
+  title?: string;
+  description?: string;
+  aturi?: string;
+  published?: Date;
+  updated?: Date;
+  // link preview image; defaults to the page's generated card
+  image?: string;
+}
 
-const props = Astro.props;
+const {
+  page,
+  title,
+  description = page.description,
+  aturi,
+  published,
+  updated,
+  image = `/og/${page.key}.png`,
+} = Astro.props;
+const imageUrl = new URL(image, Astro.site);
+const fullTitle = documentTitle(page, title);
+const canonical = new URL(
+  Astro.url.pathname.replace(/\.html$/, ""),
+  Astro.site,
+);
+const paletteStyles = Object.entries(PALETTE)
+  .flatMap(([scheme, colors]) =>
+    Object.entries(colors).map(
+      ([name, value]) => `--palette-${scheme}-${name}: ${value}`,
+    ),
+  )
+  .join("; ");
+const siteOrigin = Astro.site!.origin;
+// the build day's sky, for anyone without scripts; the head script redoes it
+const builtSky = sky(new Date());
+const structuredData = published
+  ? {
+      "@context": "https://schema.org",
+      "@type": "BlogPosting",
+      headline: title ?? page.title,
+      description,
+      url: canonical.href,
+      image: imageUrl.href,
+      datePublished: published.toISOString(),
+      ...(updated ? { dateModified: updated.toISOString() } : {}),
+      author: {
+        "@type": "Person",
+        name: "isabel roses",
+        url: siteOrigin,
+      },
+    }
+  : page.key === "home"
+    ? {
+        "@context": "https://schema.org",
+        "@type": "Person",
+        name: "isabel roses",
+        url: siteOrigin,
+        description,
+        sameAs: LINKS.filter((l) => !l.href.startsWith("mailto:")).map(
+          (l) => l.href,
+        ),
+      }
+    : null;
 ---
 
 <!doctype html>
-<html lang="en">
+<html
+  lang="en"
+  style={paletteStyles}
+  data-season={builtSky.season}
+  data-moon={builtSky.moon || undefined}
+>
   <head>
-    <BaseHead {...props} />
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta
+      name="theme-color"
+      content={PALETTE.light.bg}
+      data-scheme="light"
+      media="(prefers-color-scheme: light)"
+    />
+    <meta
+      name="theme-color"
+      content={PALETTE.dark.bg}
+      data-scheme="dark"
+      media="(prefers-color-scheme: dark)"
+    />
+    {/* apply a pinned theme before first paint so there's no flash */}
+    <script
+      is:inline
+      define:vars={{
+        key: THEME_KEY,
+        bg: { light: PALETTE.light.bg, dark: PALETTE.dark.bg },
+      }}
+    >
+      try {
+        const theme = localStorage.getItem(key);
+        if (theme === "light" || theme === "dark") {
+          document.documentElement.dataset.theme = theme;
+          for (const meta of document.querySelectorAll(
+            'meta[name="theme-color"]',
+          ))
+            meta.content = bg[theme];
+        }
+      } catch {
+        /* storage may be blocked */
+      }
+    </script>
+    {/* dress for the visitor's sky before first paint: the season tints the
+        paper, a full or new moon changes the light. the moon sum is
+        moonPhase's in lib/moon, which an inline script can't import */}
+    <script
+      is:inline
+      define:vars={{
+        seasons: SEASON_BY_MONTH,
+        synodic: SYNODIC_DAYS,
+        knownNew: KNOWN_NEW_MOON,
+      }}
+    >
+      const html = document.documentElement;
+      const now = new Date();
+      html.dataset.season = seasons[now.getMonth()];
+      const age =
+        ((((now.getTime() - knownNew) / 86400000) % synodic) + synodic) %
+        synodic;
+      const step = Math.round((age / synodic) * 8) % 8;
+      if (step === 4) html.dataset.moon = "full";
+      else if (step === 0) html.dataset.moon = "new";
+      else delete html.dataset.moon;
+    </script>
+    {/* preload the display and primary body faces so first paint doesn't swap */}
+    <link
+      rel="preload"
+      href={bodoniItalic}
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href={ibmPlexMono}
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link rel="dns-prefetch" href={ATPROTO.pds} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <link
+      rel="alternate"
+      type="application/atom+xml"
+      title="isabel"
+      href={new URL("feed.xml", Astro.site)}
+    />
+    <link rel="canonical" href={canonical} />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="author" content="isabel roses" />
+    <meta property="og:type" content={published ? "article" : "website"} />
+    {published && (
+      <meta
+        property="article:published_time"
+        content={published.toISOString()}
+      />
+    )}
+    <meta property="og:url" content={canonical} />
+    <meta property="og:site_name" content="isabel" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    {updated && (
+      <meta property="article:modified_time" content={updated.toISOString()} />
+    )}
+    <meta property="og:image" content={imageUrl} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={fullTitle} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={imageUrl} />
+    {aturi && <link rel="site.standard.document" href={aturi} />}
+    <link rel="site.standard.publication" href={publicationUri} />
+    <meta name="generator" content={Astro.generator} />
+    {structuredData && (
+      <script
+        is:inline
+        type="application/ld+json"
+        set:html={JSON.stringify(structuredData)}
+      />
+    )}
   </head>
-
-  <body class="min-h-svh flex flex-col">
+  <body class="min-h-dvh">
     <a
       href="#main"
-      class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-4 focus:py-2 focus:bg-blood focus:text-on-blood"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 btn btn-solid"
     >
       skip to content
     </a>
-    {Astro.slots.has("portal") ? <slot name="portal" /> : <Header />}
-    <main id="main" tabindex="-1" class="page-width flex-1 focus:outline-none">
-      <slot />
-    </main>
-    <Footer />
-    <span data-copy-status class="sr-only" role="status"></span>
-
-    <script>
-      import "@lib/clipboard";
-    </script>
+    <div class="mx-auto max-w-5xl px-4 sm:px-8">
+      <LabelStrip page={page} />
+      {/* only posts are searched (from /blog): each post's article marks
+          itself for pagefind, and nothing else does */}
+      <main id="main">
+        <slot />
+      </main>
+      <Footer />
+    </div>
   </body>
 </html>

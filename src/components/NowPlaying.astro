@@ -1,114 +1,89 @@
 ---
-import { Icon } from "astro-icon/components";
-import { ATPROTO, LASTFM_PROFILE } from "@lib/consts";
+import { placeholderCopy } from "@lib/listening";
+
+interface Props {
+  size?: "small" | "large";
+}
+const { size = "small" } = Astro.props;
+const large = size === "large";
+const copy = placeholderCopy;
 ---
 
-<link rel="preconnect" href={ATPROTO.pds} crossorigin />
+{/* every cover hops coverartarchive → archive.org → a mirror; opening the
+    first two connections while the pds answers saves a round trip each */}
 <link rel="preconnect" href="https://coverartarchive.org" />
 <link rel="preconnect" href="https://archive.org" />
-<link rel="dns-prefetch" href="https://itunes.apple.com" />
-<link rel="dns-prefetch" href="https://is1-ssl.mzstatic.com" />
-
 <a
-  class="group grid grid-cols-[7rem_1fr] sm:grid-cols-[9rem_1fr] gap-5 items-end lg:grid-cols-1 lg:items-start lg:w-56 lg:justify-self-end"
-  data-nowplaying
-  href={LASTFM_PROFILE}
+  href={copy.href}
   target="_blank"
   rel="noopener noreferrer"
+  data-nowplaying
+  class:list={[
+    "group flex items-center max-w-full",
+    // the small one is the inverted garment tag; at full width that much
+    // inverted ground would outshine the page, so the large one is outlined
+    large
+      ? "gap-5 p-5 w-full sm:w-auto border border-fg shadow-[0_0_0_3px_var(--color-bg),0_0_0_4px_var(--color-fg)]"
+      : "tag gap-3 p-3 w-fit",
+  ]}
 >
-  <div class="relative aspect-square bg-card overflow-hidden">
-    <div
-      class="absolute inset-0 grid place-items-center text-fg-lighter"
-      data-np-art-fallback
-    >
-      <Icon aria-hidden="true" name="fa7-solid:music" class="w-8 h-8" />
-    </div>
+  <div
+    class:list={[
+      "relative shrink-0 grid place-items-center",
+      // a dark window for the cover either way: the small card sits on the
+      // inverted tag, where "fg" is the dark ink
+      large
+        ? "size-28 sm:size-36 bg-bg/90 text-fg"
+        : "size-12 bg-fg/90 text-bg",
+    ]}
+  >
     <img
       data-np-art
       alt=""
-      width="500"
-      height="500"
-      class="absolute inset-0 w-full h-full object-cover"
       hidden
+      class="absolute inset-0 size-full object-cover"
     />
+    <span data-np-art-fallback class="text-xl" aria-hidden="true">
+      ♪
+    </span>
   </div>
-
-  <div class="min-w-0 flex flex-col gap-1 pb-1">
-    <p data-np-state class="text-meta text-fg-lighter">
-      on last.fm
-    </p>
-    <p data-np-title class="item-title break-words group-hover-special">
-      loading…
-    </p>
-    <p data-np-artist class="text-meta text-fg-lighter truncate">
-      connecting…
-    </p>
+  <div class="flex flex-col min-w-0 gap-0.5">
+    <span
+      data-np-label
+      class="text-[0.78rem] tracking-[0.3em] uppercase opacity-85"
+    >
+      {copy.label}
+    </span>
+    <span
+      data-np-title
+      class:list={[
+        "truncate",
+        large ? "display text-3xl sm:text-4xl py-1" : "text-sm font-bold",
+      ]}
+    >
+      {copy.title}
+    </span>
+    {/* both lines hold their height while empty, so the card is the same
+        size before and after the script fills it */}
+    <span data-np-detail class="truncate min-h-lh text-xs opacity-90"></span>
+    <time data-np-played class="min-h-lh text-xs opacity-70"></time>
+    {large && (
+      <span class="text-[0.78rem] tracking-[0.25em] uppercase opacity-80 mt-2">
+        play loud · do not skip
+      </span>
+    )}
   </div>
 </a>
 
 <script>
-  import { LASTFM_PROFILE } from "@lib/consts";
-  import { currentTrack, itunesArt } from "@lib/now-playing";
+  import { listening } from "@lib/listening";
+  import { renderListening } from "@lib/listening-view";
 
-  async function updateNowPlaying() {
-    const root = document.querySelector<HTMLAnchorElement>("[data-nowplaying]");
-    if (!root) return;
-
-    const titleEl = root.querySelector<HTMLElement>("[data-np-title]")!;
-    const artistEl = root.querySelector<HTMLElement>("[data-np-artist]")!;
-    const stateEl = root.querySelector<HTMLElement>("[data-np-state]")!;
-    const artEl = root.querySelector<HTMLImageElement>("[data-np-art]")!;
-    const fallbackEl = root.querySelector<HTMLElement>(
-      "[data-np-art-fallback]",
-    )!;
-
-    const showFallback = (msg: string) => {
-      titleEl.textContent = "not scrobbling";
-      artistEl.textContent = msg;
-      stateEl.textContent = "on last.fm";
-      root.href = LASTFM_PROFILE;
-      artEl.hidden = true;
-      fallbackEl.hidden = false;
-    };
-
-    try {
-      const track = await currentTrack(fetch);
-      if (!track) {
-        showFallback("nothing playing right now");
-        return;
-      }
-
-      titleEl.textContent = track.title;
-      artistEl.textContent = track.artist;
-      stateEl.textContent = track.live
-        ? "listening to, right now"
-        : "last listened to";
-      root.href = track.href;
-
-      artEl.hidden = true;
-      fallbackEl.hidden = false;
-      artEl.alt = `cover of ${track.album}`;
-      artEl.onload = () => {
-        artEl.hidden = false;
-        fallbackEl.hidden = true;
-      };
-
-      const loadItunes = async () => {
-        artEl.onerror = null;
-        const art = await itunesArt(fetch, track);
-        if (art) artEl.src = art;
-      };
-
-      if (track.coverArt) {
-        artEl.onerror = loadItunes;
-        artEl.src = track.coverArt;
-      } else {
-        await loadItunes();
-      }
-    } catch {
-      showFallback("couldn't reach last.fm");
-    }
-  }
-
-  document.addEventListener("astro:page-load", updateNowPlaying);
+  // the page's one listening() call: every now-playing card, plus the recent
+  // list when the page has one. 30 plays, since an album played through
+  // folds into a single row of the ten shown
+  const result = await listening(fetch, {
+    recent: document.querySelector("[data-recent]") ? 30 : 0,
+  });
+  renderListening(document, result);
 </script>

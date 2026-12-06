@@ -1,0 +1,178 @@
+{
+  "until": "2026-12-05T16:43:29.215Z",
+  "packages": [
+    "anda",
+    "atproto-goat",
+    "biome",
+    "blink-pairs",
+    "bluesky-pds",
+    "bsky-cli",
+    "catppuccin-grub",
+    "catppuccin-gtk",
+    "catppuccin-whiskers",
+    "catppuccinifier-cli",
+    "catppuccinifier-gui",
+    "cocoon",
+    "forgejo-cli",
+    "fork-cleaner",
+    "gitprompt-rs",
+    "go-toml",
+    "goflow2",
+    "gotestsum",
+    "hyfetch",
+    "izrss",
+    "kittysay",
+    "lix-diff",
+    "locker",
+    "manga-tui",
+    "moonlight",
+    "mullvad-compass",
+    "nixpkgs-track",
+    "pace",
+    "step-cli",
+    "toml-sort",
+    "wakapi",
+    "wiper"
+  ],
+  "modules": ["cocoon", "snips-sh", "wakapi"],
+  "recent": [
+    {
+      "title": "discord: only add libstdc++ to the fhsenv, not all of gcc",
+      "url": "https://github.com/NixOS/nixpkgs/pull/588991",
+      "merged": "2026-11-20T17:22:15Z"
+    },
+    {
+      "title": "bluesky-pds: use nodejs_24",
+      "url": "https://github.com/NixOS/nixpkgs/pull/589455",
+      "merged": "2026-11-18T14:02:30Z"
+    },
+    {
+      "title": "nixos/mtprotoproxy: use rfc-042 style settings",
+      "url": "https://github.com/NixOS/nixpkgs/pull/530320",
+      "merged": "2026-11-16T13:07:51Z"
+    },
+    {
+      "title": "nixosTests.wakapi: migrate to systemd-nspawn",
+      "url": "https://github.com/NixOS/nixpkgs/pull/534189",
+      "merged": "2026-11-10T22:10:36Z"
+    },
+    {
+      "title": "moonlight: 2026.9.1 -> 2026.10.0",
+      "url": "https://github.com/NixOS/nixpkgs/pull/570545",
+      "merged": "2026-10-05T17:31:33Z"
+    },
+    {
+      "title": "wakapi: 2.18.0 -> 2.18.1",
+      "url": "https://github.com/NixOS/nixpkgs/pull/570548",
+      "merged": "2026-10-05T15:53:28Z"
+    },
+    {
+      "title": "nixos/bluesky-pds: increase upload limit",
+      "url": "https://github.com/NixOS/nixpkgs/pull/558799",
+      "merged": "2026-09-01T19:15:03Z"
+    },
+    {
+      "title": "moonlight: 2026.8.0 -> 2026.8.1",
+      "url": "https://github.com/NixOS/nixpkgs/pull/556979",
+      "merged": "2026-08-29T11:12:33Z"
+    }
+  ],
+  "months": [
+    {
+      "month": "2025-01",
+      "merged": 0
+    },
+    {
+      "month": "2025-02",
+      "merged": 4
+    },
+    {
+      "month": "2025-03",
+      "merged": 21
+    },
+    {
+      "month": "2025-04",
+      "merged": 3
+    },
+    {
+      "month": "2025-05",
+      "merged": 2
+    },
+    {
+      "month": "2025-06",
+      "merged": 3
+    },
+    {
+      "month": "2025-07",
+      "merged": 10
+    },
+    {
+      "month": "2025-08",
+      "merged": 7
+    },
+    {
+      "month": "2025-09",
+      "merged": 4
+    },
+    {
+      "month": "2025-10",
+      "merged": 1
+    },
+    {
+      "month": "2025-11",
+      "merged": 6
+    },
+    {
+      "month": "2025-12",
+      "merged": 5
+    },
+    {
+      "month": "2026-01",
+      "merged": 12
+    },
+    {
+      "month": "2026-02",
+      "merged": 5
+    },
+    {
+      "month": "2026-03",
+      "merged": 9
+    },
+    {
+      "month": "2026-04",
+      "merged": 4
+    },
+    {
+      "month": "2026-05",
+      "merged": 9
+    },
+    {
+      "month": "2026-06",
+      "merged": 3
+    },
+    {
+      "month": "2026-07",
+      "merged": 5
+    },
+    {
+      "month": "2026-08",
+      "merged": 8
+    },
+    {
+      "month": "2026-09",
+      "merged": 1
+    },
+    {
+      "month": "2026-10",
+      "merged": 2
+    },
+    {
+      "month": "2026-11",
+      "merged": 4
+    },
+    {
+      "month": "2026-12",
+      "merged": 0
+    }
+  ]
+}

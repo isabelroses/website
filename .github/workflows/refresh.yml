@@ -1,0 +1,67 @@
+name: refresh the weekly snapshots
+
+on:
+  schedule:
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: cachix/install-nix-action@75c75c31ebece974e48ebc36b4ad125bd97bd97b # v31.11.3
+
+      # finished months of this year's plays, so `just wrapped` only reads the
+      # current month instead of the whole year (scripts/update-wrapped.ts)
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .cache/wrapped
+          key: wrapped-${{ github.run_id }}
+          restore-keys: wrapped-
+
+      # the dev shell's node runs the typescript scripts directly, with the
+      # project's packages (smol-toml for the fleet, the feed parser for the
+      # coven, sharp for the look palettes). `just refresh` keeps going past a
+      # script that fails, so one flaky source costs only its snapshot; its
+      # output is kept so the pr can say what went wrong
+      - run: nix develop -c pnpm install --frozen-lockfile
+      - run: nix develop -c just refresh 2>&1 | tee refresh.log
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+      # snapshots are data only, so the pr merges itself once it can. auto-merge
+      # has to be allowed in the repo's settings; without it the pr just waits
+      - name: open a pr if anything changed, set to merge itself
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          paths=(src/data src/content/looks)
+          [ -z "$(git status --porcelain -- "${paths[@]}")" ] && exit 0
+          branch=chore/refresh-snapshots
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -C "$branch"
+          git add -- "${paths[@]}"
+          git commit -m "chore: refresh weekly snapshots"
+          # checkout keeps no credentials, so the push is given the token itself
+          git push --force "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "$branch"
+          # the warnings and failures from the run (a service gatus checks that
+          # isn't on /fleet, a feed that didn't answer), so they're seen
+          notes=$(grep -iE "^(warning|error)|failed" refresh.log || true)
+          body="weekly refresh from \`just refresh\`: stars, counts, fleet, nixpkgs, listening, wrapped, uptime, the coven and look palettes."
+          fence=$(printf '\140\140\140')
+          [ -n "$notes" ] && body=$(printf '%s\n\n**from this run:**\n\n%s\n%s\n%s' "$body" "$fence" "$notes" "$fence")
+          if gh pr view "$branch" > /dev/null 2>&1; then
+            gh pr edit "$branch" --body "$body"
+          else
+            gh pr create --title "chore: refresh weekly snapshots" --body "$body"
+          fi
+          gh pr merge "$branch" --auto --squash || echo "auto-merge isn't enabled; the pr waits for a review"
