@@ -1,0 +1,201 @@
+---
+import Base from "@layouts/Base.astro";
+import PageHeader from "@components/PageHeader.astro";
+import Row from "@components/Row.astro";
+import SectionHead from "@components/SectionHead.astro";
+import FilterNav from "@components/FilterNav.astro";
+import Topology from "@components/Topology.astro";
+import { PAGES } from "@data/pages";
+import { serviceRowLabel } from "@data/fleet-labels";
+import fleetJson from "@data/fleet.json";
+import type { Fleet } from "@lib/fleet";
+import { STATUS_PAGE } from "@lib/status";
+import { DOTFILES } from "@data/site";
+import { USES } from "@data/uses";
+import uptimeSnapshot from "@data/uptime.json";
+import { formatDate } from "@lib/format";
+import { fresh } from "@lib/snapshot";
+import { formatUptime, meanUptime, type Uptimes } from "@lib/uptime";
+
+const { machines, services } = fleetJson as Fleet;
+const groups = [...new Set(services.map((s) => s.group))];
+const roles = [...new Set(machines.map((machine) => machine.role))].sort();
+
+// the weekly gatus snapshot; once the job stops, uptime isn't shown at all
+// rather than passed off as the last 30 days
+const uptime: Uptimes | null = fresh(uptimeSnapshot)?.services ?? null;
+const fleetUptime = uptime ? meanUptime(uptime) : undefined;
+const serviceFacts = (name: string, url?: string) => {
+  const u = uptime?.[name];
+  return [
+    url && new URL(url).host,
+    u && `${formatUptime(u.uptime)} up`,
+    u && `${u.ms} ms`,
+  ].filter(Boolean);
+};
+---
+
+<Base page={PAGES.fleet}>
+  <PageHeader page={PAGES.fleet} meta={`${machines.length} machines`}>
+    <!-- prettier-ignore -->
+    <p>nearly everything below is built from one nix flake: <a href={DOTFILES} class="link">isabelroses/dotfiles</a>.</p>
+  </PageHeader>
+
+  <section class="pb-20">
+    <Topology machines={machines} />
+  </section>
+
+  <section class="pb-16" data-facets="machines">
+    <SectionHead title="machines" />
+    <FilterNav
+      facet="machine-role"
+      label="role"
+      ariaLabel="filter machines by role"
+      allAria="show all machine roles"
+      total={machines.length}
+      options={roles.map((value) => ({
+        value,
+        count: machines.filter((m) => m.role === value).length,
+      }))}
+      optionAria={(role) => `show ${role} machines`}
+    />
+    <ol>
+      {machines.map((m) => (
+        <li data-facet-item data-machine-role={m.role}>
+          <Row href={`${PAGES.fleet.path}/${m.name}`}>
+            <span class="block">
+              <span class="display text-lg">{m.name}</span>
+              <span class="text-muted"> · {m.description.toLowerCase()}</span>
+            </span>
+            <span class="block text-muted text-xs mt-1">
+              {[m.os, m.arch, m.zone].join(" · ")}
+              {m.relayVia && ` · relayed via ${m.relayVia}`}
+            </span>
+            <span slot="aside" class="text-xs">
+              {m.role}
+            </span>
+          </Row>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <section class="pb-16">
+    <SectionHead title="services" />
+    {fleetUptime !== undefined && (
+      <p class="px-3 pb-4 text-xs text-muted">
+        {formatUptime(fleetUptime)} uptime across {Object.keys(uptime!).length}{" "}
+        services over the past 30 days, as of{" "}
+        {formatDate(new Date(uptimeSnapshot.until))}.
+      </p>
+    )}
+    <p
+      data-status-summary
+      hidden
+      aria-live="polite"
+      class="px-3 pb-4 text-xs text-muted tabular-nums"
+    ></p>
+    <p data-status-checked hidden class="px-3 -mt-3 pb-4 text-xs text-muted">
+      last checked <time data-status-checked-at></time>
+    </p>
+    {groups.map((group) => (
+      <div class="pb-6">
+        <p class="care px-3 pb-2">{group}</p>
+        <ol>
+          {services
+            .filter((s) => s.group === group)
+            .map((s) => (
+              <li>
+                <Row href={s.url} external>
+                  <span class="block">{serviceRowLabel(s.name)}</span>
+                  {serviceFacts(s.name, s.url).length > 0 && (
+                    <span class="block text-muted text-xs mt-1">
+                      {serviceFacts(s.name, s.url).join(" · ")}
+                    </span>
+                  )}
+                  <span
+                    slot="aside"
+                    class="inline-flex items-center gap-2 text-xs"
+                  >
+                    {s.host}
+                    <span
+                      data-status={s.name}
+                      role="img"
+                      hidden
+                      class="inline-block size-2 rounded-full border border-current data-[state=up]:bg-current data-[state=down]:border-alert data-[state=down]:bg-alert"
+                    />
+                  </span>
+                </Row>
+              </li>
+            ))}
+        </ol>
+      </div>
+    ))}
+    <!-- prettier-ignore -->
+    <p class="px-3 text-xs text-muted" data-status-fallback hidden>live status is on{" "} <a href={STATUS_PAGE} class="link">status.isabelroses.com</a>.</p>
+  </section>
+
+  {/* what was /uses: the setup on the machines above, each line linking to
+      the file in the dotfiles that sets it up */}
+  <section class="pb-16" id="uses">
+    <SectionHead title="what i use" />
+    <p class="px-3 pb-4 text-xs text-muted">
+      day to day, on the desktop and the laptop. each line links to the file
+      that sets it up.
+    </p>
+    {USES.map(({ group, items }) => (
+      <div class="pb-6">
+        <p class="care px-3 pb-2">{group}</p>
+        <ol>
+          {items.map((item) => (
+            <li>
+              <Row href={item.href} external>
+                <span class="block">{item.name}</span>
+                <span class="block text-muted text-xs mt-1">{item.note}</span>
+              </Row>
+            </li>
+          ))}
+        </ol>
+      </div>
+    ))}
+  </section>
+</Base>
+
+<script>
+  import "@lib/facets";
+</script>
+
+<script>
+  import {
+    STATUS_URL,
+    applyStatus,
+    latestStatusAt,
+    shouldFetchStatus,
+    statusByName,
+  } from "@lib/status";
+
+  // live dots from gatus when the browser is on the real site; otherwise, or
+  // if gatus fails or hangs, the status-page link shows instead
+  const data = shouldFetchStatus(location.origin)
+    ? await fetch(STATUS_URL, { signal: AbortSignal.timeout(5000) })
+        .then((res) => (res.ok ? res.json() : null))
+        .catch(() => null)
+    : null;
+  const shown = applyStatus(document, statusByName(data));
+  if (shown === 0) {
+    document.querySelector("[data-status-fallback]")?.removeAttribute("hidden");
+  } else {
+    const checkedAt = latestStatusAt(data);
+    const time = document.querySelector<HTMLTimeElement>(
+      "[data-status-checked-at]",
+    );
+    if (checkedAt && time) {
+      time.dateTime = checkedAt.toISOString();
+      time.textContent = new Intl.DateTimeFormat(undefined, {
+        dateStyle: "medium",
+        timeStyle: "short",
+      }).format(checkedAt);
+      time.parentElement?.removeAttribute("hidden");
+    }
+  }
+</script>

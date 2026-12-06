@@ -1,0 +1,38 @@
+---
+import type { SitePage } from "@data/pages";
+import { kicker, pageMark } from "@lib/identity";
+
+interface Props {
+  page: SitePage;
+  title?: string;
+  // replaces the page title in the kicker, e.g. "14 pieces"
+  meta?: string;
+  // a page inside `page` (a machine, a card, a year): the kicker becomes a
+  // trail back up, "no. 6 · fleet / minerva", with the parent linked
+  crumb?: string;
+}
+const { page, title = page.title, meta, crumb } = Astro.props;
+---
+
+<header class="pt-12 sm:pt-20 pb-12 flex flex-col gap-4">
+  {crumb ? (
+    <nav aria-label="breadcrumb" class="care rise relative z-10">
+      {/* z-10: the h1 below has a tall line box that reaches up over this */}
+      {pageMark(page)} ·{" "}
+      {/* set:text, so formatting can never put a space inside the link */}
+      <a href={page.path} class="link" set:text={page.title} /> /{" "}
+      <span aria-current="page">{crumb}</span>
+    </nav>
+  ) : (
+    <p class="care rise">{kicker(page, { meta })}</p>
+  )}
+  <h1
+    class="display text-6xl sm:text-8xl"
+    style="view-transition-name: page-title"
+  >
+    {title}
+  </h1>
+  <div class="text-muted max-w-prose rise [--rise-delay:120ms]">
+    <slot />
+  </div>
+</header>

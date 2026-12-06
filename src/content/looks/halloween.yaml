@@ -1,0 +1,11 @@
+theme: "halloween"
+text: "happy halloween"
+date: 2026-11-01T00:00:00Z
+url: https://www.instagram.com/p/DfLjZZ4sLYH/
+source: instagram
+credits:
+  - brand: Drop Dead
+photos:
+  - src: ./halloween.jpg
+    alt: "mirror selfie in a black velvet high-neck mini dress with a tonal tribal print, a cross earring and silver rings"
+colours: ["#161414", "#c4b7ab", "#968878", "#785644", "#483528"]

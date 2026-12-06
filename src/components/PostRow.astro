@@ -1,0 +1,39 @@
+---
+import Row from "@components/Row.astro";
+import { formatDate, formatReadTime } from "@lib/format";
+import { postPath, readTime, type Post } from "@lib/posts";
+
+interface Props {
+  post: Post;
+  n: number;
+  withYear?: boolean;
+}
+
+const { post, n, withYear = true } = Astro.props;
+const { title, description, tags, archived } = post.data;
+---
+
+<Row n={n} href={postPath(post)}>
+  <span class="block underline-offset-4 group-hover:underline">
+    {title}
+    {archived && (
+      <span class="care ml-2 border border-rule px-1.5 py-0.5 tracking-[0.2em]">
+        archived
+      </span>
+    )}
+  </span>
+  <span class="mt-1 block text-xs text-muted line-clamp-2">{description}</span>
+  {tags.length > 0 && (
+    <span class="mt-1 flex flex-wrap gap-x-3 text-xs text-muted">
+      {tags.map((tag) => (
+        <span>#{tag}</span>
+      ))}
+    </span>
+  )}
+  <span slot="aside" class="inline-flex flex-col items-end gap-0.5">
+    <time datetime={post.data.date.toISOString()}>
+      {formatDate(post.data.date, "short", withYear)}
+    </time>
+    <span class="text-xs">{formatReadTime(readTime(post))}</span>
+  </span>
+</Row>

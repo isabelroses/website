@@ -1,19 +1,20 @@
 ---
+// a row of big numbers with their care labels, read label-after-number
 interface Props {
-  items: { label: string; value: string | number }[];
+  items: { n: number; label: string }[];
 }
-
 const { items } = Astro.props;
+const count = (n: number) => n.toLocaleString("en-GB");
 ---
 
-<dl class="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-meta text-fg-lighter">
-  {items.map((item, index) => (
-    <div class="inline-flex items-baseline gap-1">
-      <dt class="order-2">{item.label}</dt>
-      <dd class="font-semibold tabular-nums text-fg">
-        {typeof item.value === "number" ? item.value.toLocaleString("en-GB") : item.value}
-      </dd>
-      {index < items.length - 1 && <span class="order-3" aria-hidden="true">·</span>}
+<dl
+  class="grid gap-4"
+  style={`grid-template-columns: repeat(${items.length}, minmax(0, 1fr))`}
+>
+  {items.map(({ n, label }) => (
+    <div class="flex flex-col-reverse gap-1 min-w-0">
+      <dt class="care">{label}</dt>
+      <dd class="display text-3xl sm:text-5xl tabular-nums">{count(n)}</dd>
     </div>
   ))}
 </dl>

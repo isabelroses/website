@@ -1,0 +1,26 @@
+---
+import { getBlogIndex } from "@lib/posts";
+import { tagPath } from "@lib/tags";
+
+interface Props {
+  tags: string[];
+}
+const { tags } = Astro.props;
+// a tag only has a page while a listed post carries it; one that only an
+// archived post has is shown, but not linked to a page that isn't there
+const { tags: withPages } = await getBlogIndex();
+---
+
+<ul class="flex flex-wrap gap-x-3 gap-y-1">
+  {tags.map((tag) => (
+    <li>
+      {withPages.includes(tag) ? (
+        <a href={tagPath(tag)} class="hover:text-fg">
+          #{tag}
+        </a>
+      ) : (
+        <span>#{tag}</span>
+      )}
+    </li>
+  ))}
+</ul>

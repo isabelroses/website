@@ -1,0 +1,150 @@
+---
+import HireLine from "@components/HireLine.astro";
+import Base from "@layouts/Base.astro";
+import PageHeader from "@components/PageHeader.astro";
+import SectionHead from "@components/SectionHead.astro";
+import Row from "@components/Row.astro";
+import Stats from "@components/Stats.astro";
+import Bars from "@components/Bars.astro";
+import { PAGES } from "@data/pages";
+import countsSnapshot from "@data/counts.json";
+import snapshot from "@data/nixpkgs.json";
+import { formatDate, monthName } from "@lib/format";
+import { peaks } from "@lib/on-repeat";
+import { fresh } from "@lib/snapshot";
+
+// refreshed weekly from github (scripts/update-nixpkgs.ts). once the job
+// stops, the lists give way to a link to the live search rather than show
+// numbers that no longer hold
+const data = fresh(snapshot);
+// lifetime totals: an old count is still true, just a little low
+const { counts } = countsSnapshot;
+const PRS =
+  "https://github.com/NixOS/nixpkgs/pulls?q=is%3Apr+author%3Aisabelroses+is%3Amerged";
+const startOf = (month: string) => new Date(`${month}-01T00:00:00Z`);
+// a month's initial, except january, which shows its year ('25) so two
+// years of bars don't read as one
+const monthLabel = (month: string) =>
+  month.endsWith("-01")
+    ? `'${month.slice(2, 4)}`
+    : monthName(startOf(month), "short").slice(0, 1);
+const merged = data?.months.map((m) => m.merged) ?? [];
+const busiest = peaks(merged).busiest;
+const totalMerged = merged.reduce((sum, n) => sum + n, 0);
+---
+
+<Base
+  page={PAGES.work}
+  title="nixpkgs"
+  description="isabel's work in nixpkgs: maintained packages and modules, reviews and merged prs."
+>
+  <PageHeader page={PAGES.work} title="nixpkgs" crumb="nixpkgs">
+    <p>
+      i've been a nixpkgs committer since april 2024 and sit on the darwin
+      maintainers team. most of the job is review: reading other people's
+      changes, building them, and merging what's ready. the rest is keeping my
+      own packages and modules current.
+    </p>
+  </PageHeader>
+
+  <section class="pb-16">
+    <div class="panel">
+      <Stats
+        items={[
+          { n: counts.nixpkgsReviews ?? 0, label: "reviews" },
+          { n: counts.nixpkgsMerged ?? 0, label: "merged prs" },
+          ...(data
+            ? [
+                { n: data.packages.length, label: "packages" },
+                { n: data.modules.length, label: "modules" },
+              ]
+            : []),
+        ]}
+      />
+    </div>
+  </section>
+
+  {data ? (
+    <>
+      <section class="pb-16">
+        <SectionHead title="merged, month by month" />
+        <div class="panel">
+          <Bars
+            values={merged}
+            labels={data.months.map((m) => monthLabel(m.month))}
+            mark={busiest}
+            every={3}
+          >
+            {totalMerged} prs merged over the past two years; the most in{" "}
+            {monthName(startOf(data.months[busiest].month), "long", true)}, with{" "}
+            {merged[busiest]}.
+          </Bars>
+        </div>
+      </section>
+
+      <section class="pb-16">
+        <SectionHead title="recently merged" />
+        <ol>
+          {data.recent.map((pr) => (
+            <li>
+              <Row href={pr.url} external>
+                <span class="block">{pr.title}</span>
+                <time slot="aside" datetime={pr.merged} class="text-xs">
+                  {formatDate(new Date(pr.merged))}
+                </time>
+              </Row>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section class="pb-16">
+        <SectionHead title="maintained" />
+        <div class="flex flex-col gap-6 panel">
+          <div class="flex flex-col gap-2">
+            <p class="care">packages</p>
+            <ul class="flex flex-wrap gap-x-4 gap-y-1 text-sm">
+              {data.packages.map((name) => (
+                <li>
+                  <a
+                    href={`https://search.nixos.org/packages?channel=unstable&query=${encodeURIComponent(name)}`}
+                    class="link"
+                  >
+                    {name}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div class="flex flex-col gap-2">
+            <p class="care">nixos modules</p>
+            <ul class="flex flex-wrap gap-x-4 gap-y-1 text-sm">
+              {data.modules.map((name) => (
+                <li>
+                  <a
+                    href={`https://search.nixos.org/options?channel=unstable&query=services.${encodeURIComponent(name)}`}
+                    class="link"
+                  >
+                    services.{name}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <p class="px-3 text-xs text-muted">
+        from github, as of {formatDate(new Date(data.until))}.
+      </p>
+    </>
+  ) : (
+    <p class="border-t border-rule px-3 py-3 text-sm text-muted">
+      <a href={PRS} class="link">
+        see my merged prs on github →
+      </a>
+    </p>
+  )}
+
+  <HireLine />
+</Base>

@@ -47,6 +47,7 @@
 
             buildPhase = ''
               runHook preBuild
+              pnpm run fmt:check
               pnpm run check
               pnpm run lint
               runHook postBuild

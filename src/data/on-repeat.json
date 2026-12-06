@@ -1,0 +1,159 @@
+{
+  "days": 30,
+  "until": "2026-12-05T15:30:27.850Z",
+  "artists": [
+    {
+      "artist": "Destroy Boys",
+      "plays": 162
+    },
+    {
+      "artist": "Aberdeen is Dead",
+      "plays": 115
+    },
+    {
+      "artist": "HAARPER",
+      "plays": 101
+    },
+    {
+      "artist": "Deftones",
+      "plays": 93
+    },
+    {
+      "artist": "Sap",
+      "plays": 88
+    },
+    {
+      "artist": "Nirvana",
+      "plays": 87
+    },
+    {
+      "artist": "Tool",
+      "plays": 75
+    },
+    {
+      "artist": "Lambrini Girls",
+      "plays": 67
+    },
+    {
+      "artist": "Soundgarden",
+      "plays": 66
+    },
+    {
+      "artist": "The Rat Utopia Experiment",
+      "plays": 64
+    }
+  ],
+  "tracks": [
+    {
+      "track": "Drink",
+      "artist": "Destroy Boys",
+      "plays": 17
+    },
+    {
+      "track": "We're All Mad Here",
+      "artist": "Aberdeen is Dead",
+      "plays": 14
+    },
+    {
+      "track": "How Soon Is Now? - 2011 Remaster",
+      "artist": "The Smiths",
+      "plays": 14
+    },
+    {
+      "track": "Black Hole Sun",
+      "artist": "Soundgarden",
+      "plays": 13
+    },
+    {
+      "track": "Smells Like Teen Spirit",
+      "artist": "Nirvana",
+      "plays": 13
+    }
+  ],
+  "albums": [
+    {
+      "album": "Erasure",
+      "artist": "SAP",
+      "plays": 55,
+      "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/e6/12/82/e6128211-3d3b-a7e1-06e4-fbca041cbb26/823000039555.png/250x250bb.jpg"
+    },
+    {
+      "album": "Open Mouth, Open Heart",
+      "artist": "Destroy Boys",
+      "plays": 51,
+      "mbid": "0ea82f12-513a-4ffc-b6b6-26d8ce0c0e47",
+      "cover": "https://coverartarchive.org/release/0ea82f12-513a-4ffc-b6b6-26d8ce0c0e47/front-250"
+    },
+    {
+      "album": "Bliss",
+      "artist": "Aberdeen is Dead",
+      "plays": 43,
+      "mbid": "5a15341d-c423-4a2e-a7ab-88dabf2fa0a2",
+      "cover": "https://coverartarchive.org/release/5a15341d-c423-4a2e-a7ab-88dabf2fa0a2/front-250"
+    },
+    {
+      "album": "Nevermind",
+      "artist": "Nirvana",
+      "plays": 39,
+      "mbid": "347666eb-86f7-488a-a427-895f6f7ac203",
+      "cover": "https://coverartarchive.org/release/347666eb-86f7-488a-a427-895f6f7ac203/front-250"
+    },
+    {
+      "album": "Lamb",
+      "artist": "Aberdeen is Dead",
+      "plays": 39,
+      "mbid": "b7e510f0-54cf-4981-a828-e0d44122c18d",
+      "cover": "https://coverartarchive.org/release/b7e510f0-54cf-4981-a828-e0d44122c18d/front-250"
+    },
+    {
+      "album": "Who Let The Dogs Out",
+      "artist": "Lambrini Girls",
+      "plays": 38
+    },
+    {
+      "album": "Make Room",
+      "artist": "Destroy Boys",
+      "plays": 36,
+      "mbid": "d0fd0cce-1803-4829-94ab-26b0768a885c",
+      "cover": "https://coverartarchive.org/release/d0fd0cce-1803-4829-94ab-26b0768a885c/front-250"
+    },
+    {
+      "album": "No Hit Wonders.",
+      "artist": "The Rat Utopia Experiment",
+      "plays": 33,
+      "mbid": "d0a2a5e9-d126-4d4e-803e-764ed8f2ce16",
+      "cover": "https://coverartarchive.org/release/d0a2a5e9-d126-4d4e-803e-764ed8f2ce16/front-250"
+    }
+  ],
+  "rhythm": {
+    "hours": [
+      151,
+      143,
+      89,
+      76,
+      61,
+      38,
+      24,
+      86,
+      172,
+      332,
+      388,
+      327,
+      395,
+      435,
+      458,
+      348,
+      353,
+      409,
+      385,
+      287,
+      260,
+      283,
+      294,
+      191
+    ],
+    "plays": 5985,
+    "artists": 772,
+    "albums": 1691
+  }
+}

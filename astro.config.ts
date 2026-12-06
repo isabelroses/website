@@ -1,18 +1,17 @@
 import { defineConfig } from "astro/config";
 import sitemap from "@astrojs/sitemap";
+import { REDIRECTS } from "./src/data/redirects";
+import { atelierDark, atelierLight } from "./src/data/code-themes";
 import tailwindcss from "@tailwindcss/vite";
 import expressiveCode from "satteri-expressive-code";
 import umami from "@yeskunall/astro-umami";
 import icon from "astro-icon";
-import mailObfuscation from "astro-mail-obfuscation";
 import compress from "astro-compress";
 import { satteri, satteriHeadingIdsPlugin } from "@astrojs/markdown-satteri";
 import { readingTime } from "@xsynaptic/satteri-reading-time";
 import satteriExternalLinks from "satteri-external-links";
 import { satteriHeadingLink } from "satteri-heading-link";
-import { darkCode, lightCode } from "./src/lib/code-themes";
-import { codeBlockLabels } from "./src/lib/code-labels";
-import { copyIcon } from "./src/lib/copy-icon";
+import sirv from "sirv";
 
 // https://astro.build/config
 export default defineConfig({
@@ -31,25 +30,11 @@ export default defineConfig({
       endpointUrl: "https://analytics.isabelroses.com/script.js",
       id: "be210218-aad1-4b3a-a6a3-366952e22d8e",
     }),
-    mailObfuscation(),
     // kept for png/html/svg; vite already minifies css and js
     compress({ CSS: false, JavaScript: false }),
   ],
 
-  redirects: {
-    // legacy self healing urls
-    "/blog/custom-lib-nixossystem-11": "/blog/custom-lib-nixossystem",
-    "/blog/im-not-mad-im-disappointed-10": "/blog/im-not-mad-im-disappointed",
-    "/blog/2024-wrapped-9": "/blog/2024-wrapped",
-    "/blog/nix-shells-8": "/blog/nix-shells",
-    "/blog/experimenting-with-nix-7": "/blog/experimenting-with-nix",
-    "/blog/writing-a-neovim-plugin-6": "/blog/writing-a-neovim-plugin",
-    "/blog/my-journey-so-far-5": "/blog/my-journey-so-far",
-    "/blog/2023-wrapped-4": "/blog/2023-wrapped",
-    "/blog/my-workflow-3": "/blog/my-workflow",
-    "/blog/self-healing-urls-2": "/blog/self-healing-urls",
-    "/blog/nixos-and-postgresql-1": "/blog/nixos-and-postgresql",
-  },
+  redirects: REDIRECTS,
 
   // faster markdown processing
   markdown: {
@@ -57,44 +42,80 @@ export default defineConfig({
     // which would otherwise highlight them first and leave EC nothing to do
     syntaxHighlight: false,
     processor: satteri({
-      features: { directive: true },
       mdastPlugins: [readingTime({ countCodeBlocks: true })],
       hastPlugins: [
         () => satteriHeadingIdsPlugin(),
-        satteriHeadingLink({ levels: [2, 3, 4], icon: copyIcon() }),
+        satteriHeadingLink({
+          levels: [2, 3, 4],
+          accessibleName: (info) => `link to "${info.text}"`,
+        }),
         satteriExternalLinks({
           target: "_blank",
           rel: ["noopener", "noreferrer"],
         }),
         expressiveCode({
-          themes: [lightCode, darkCode],
+          // light first: the dark one applies via prefers-color-scheme, and
+          // [data-theme] (set by the toggle) overrides either way
+          themes: [atelierLight, atelierDark],
+          themeCssSelector: (theme) => `[data-theme="${theme.type}"]`,
+          // plain editor frames: no fake terminal window dots. long lines
+          // wrap (keeping their indent) rather than scroll out of a narrow
+          // column with nothing to say they go on
+          defaultProps: { frame: "code", wrap: true, preserveIndent: true },
           styleOverrides: {
+            borderRadius: "0",
+            borderColor: "var(--color-rule)",
+            // the page's own ground, faintly inked like inline code, rather
+            // than the theme's beige paper
+            codeBackground:
+              "color-mix(in srgb, var(--color-fg) 4%, var(--color-bg))",
+            // a step under the 15px body, not two (the default 0.85rem)
+            codeFontSize: "0.9rem",
+            codeFontFamily: "var(--font-mono)",
+            uiFontFamily: "var(--font-mono)",
             frames: {
-              inlineButtonBackground: "var(--color-card)",
-              inlineButtonForeground: "var(--color-fg-lighter)",
+              shadowColor: "transparent",
+              // a titled block's filename tab is part of the block, on a bar
+              // of plain page
+              editorTabBarBackground: "var(--color-bg)",
+              editorTabBarBorderBottomColor: "var(--color-rule)",
+              editorActiveTabBackground:
+                "color-mix(in srgb, var(--color-fg) 4%, var(--color-bg))",
+              editorActiveTabForeground: "var(--color-fg)",
+              editorActiveTabBorderColor: "transparent",
+              editorActiveTabIndicatorTopColor: "var(--color-fg)",
+              editorActiveTabIndicatorBottomColor: "transparent",
+              inlineButtonBackground: "var(--color-rule)",
+              inlineButtonForeground: "var(--color-fg)",
               inlineButtonBorder: "transparent",
-              tooltipSuccessBackground: "var(--color-blood)",
-              tooltipSuccessForeground: "var(--color-on-blood)",
+              tooltipSuccessBackground: "var(--color-fg)",
+              tooltipSuccessForeground: "var(--color-bg)",
             },
           },
         }),
-        codeBlockLabels,
       ],
     }),
   },
 
   vite: {
-    plugins: [tailwindcss()],
-
-    // opengraph.tsx uses satori's React JSX. astro has no react integration,
-    // so tell vite/oxc to transform the jsx itself.
-    oxc: {
-      jsx: {
-        runtime: "automatic",
-        importSource: "react",
+    plugins: [
+      tailwindcss(),
+      {
+        // pagefind's index is only written to dist/ by `pnpm run build`; serve
+        // it from there so search works under `astro dev` (build first)
+        name: "dev-pagefind",
+        apply: "serve",
+        configureServer(server) {
+          // dev: true re-reads the folder, so a rebuild shows without a restart
+          server.middlewares.use(
+            "/pagefind",
+            sirv("dist/pagefind", { dev: true }),
+          );
+        },
       },
-    },
+    ],
 
+    // resvg (og images) ships a native binary that vite mustn't bundle
     // https://github.com/thx/resvg-js/issues/175#issuecomment-1577291297
     ssr: { external: ["@resvg/resvg-js"] },
     optimizeDeps: { exclude: ["@resvg/resvg-js"] },

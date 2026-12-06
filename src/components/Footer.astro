@@ -1,30 +1,41 @@
 ---
-import { LINKS } from "@lib/consts";
-
-const email = LINKS.find((link) => link.label === "email")!;
+import ExternalLink from "@components/ExternalLink.astro";
+import { Icon } from "astro-icon/components";
+import { EMAIL, LINKS } from "@data/site";
+import { TAG } from "@data/brand";
 ---
 
-<footer class="mt-24 bg-card">
-  <div class="page-width flex flex-wrap items-center justify-between gap-x-8 gap-y-3 py-8 text-meta text-fg-lighter">
-    <p>
-      <!-- grenze draws © raised like a superscript; drop it onto the baseline -->
-      <span class="relative top-[0.14em]">©</span> isabel roses
-    </p>
-
-    <ul class="flex flex-wrap gap-x-6 gap-y-1">
-      <li>
-        <a href={email.href} class="inline-block py-2 -my-2 hover-special">
-          {email.handle}
-        </a>
-      </li>
-      <li>
-        <a
-          href="/feed.xml"
-          class="inline-block py-2 -my-2 px-2 -mx-2 hover-special"
-        >
-          rss
-        </a>
-      </li>
+<footer class="mt-32 border-t border-rule py-10 flex flex-wrap items-end justify-between gap-8 text-sm">
+  <div class="flex flex-col gap-3">
+    <ul class="flex gap-4 text-muted">
+      {LINKS.filter((l) => l.label !== "email").map((l) => (
+        <li>
+          <ExternalLink
+            href={l.href}
+            class="hover:text-fg"
+            aria-label={`${l.label}: ${l.handle}`}
+          >
+            <Icon name={l.icon} class="size-4" />
+          </ExternalLink>
+        </li>
+      ))}
     </ul>
+    <a href={`mailto:${EMAIL}`} class="link text-muted">
+      {EMAIL}
+    </a>
+    <p class="text-muted text-xs">
+      © isabel roses ·
+      <a href="/craft#draw" class="link">
+        lost? draw a card
+      </a>
+    </p>
+  </div>
+
+  <div class="tag px-4 py-3 text-[0.78rem] tracking-[0.25em] uppercase flex items-center gap-2">
+    <span
+      class="inline-block border-x-[6px] border-x-transparent border-t-[10px] border-t-current"
+      aria-hidden="true"
+    ></span>
+    {TAG}
   </div>
 </footer>

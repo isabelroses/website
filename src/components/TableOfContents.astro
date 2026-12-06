@@ -1,75 +1,118 @@
 ---
 import type { MarkdownHeading } from "astro";
-import { CONTENTS_DEPTH, CONTENTS_MIN_SECTIONS } from "@lib/prose";
+import { hasToc, tocSections } from "@lib/prose";
 
 interface Props {
   headings: MarkdownHeading[];
+  variant?: "rail" | "inline";
   class?: string;
 }
 
-const { headings, class: className } = Astro.props;
-const sections = headings.filter((heading) => heading.depth === CONTENTS_DEPTH);
+const { headings, variant = "rail", class: className } = Astro.props;
+const sections = tocSections(headings);
+const shown = hasToc(headings);
+const rail = variant === "rail";
+const Wrapper = rail ? "div" : "details";
+const count = String(sections.length).padStart(2, "0");
+const label = (index: number) => String(index + 1).padStart(2, "0");
 ---
 
-{sections.length >= CONTENTS_MIN_SECTIONS && (
-  <nav
-    aria-labelledby="toc-label"
-    data-toc
-    class:list={["flex flex-col", className]}
+{shown && (
+  <Wrapper
+    class:list={[
+      rail ? "flex flex-col" : "group border-b border-rule py-3",
+      className,
+    ]}
   >
-    <span id="toc-label" class="caption pb-1">
-      contents
-    </span>
-    <ol class="flex flex-col">
-      {sections.map((heading) => (
-        <li>
-          <a
-            href={`#${heading.slug}`}
-            class="block py-0.5 hover-special aria-[current]:text-special"
+    {rail ? (
+      <div class="flex items-baseline justify-between border-b border-rule pb-2">
+        <span class="care">contents</span>
+        <span class="text-xs text-muted tabular-nums">{count}</span>
+      </div>
+    ) : (
+      <summary class="flex cursor-pointer list-none items-center justify-between [&::-webkit-details-marker]:hidden">
+        <span class="care">contents</span>
+        <span class="flex items-center gap-3">
+          <span class="text-xs text-muted tabular-nums">{count}</span>
+          <span
+            aria-hidden="true"
+            class="text-base leading-none text-muted transition-transform group-open:rotate-45"
           >
-            {heading.text}
-          </a>
-        </li>
-      ))}
-    </ol>
-  </nav>
+            +
+          </span>
+        </span>
+      </summary>
+    )}
+    <nav aria-label="contents" data-toc class={rail ? "mt-2" : "pt-3"}>
+      <ol class:list={["flex flex-col", rail && "border-l border-rule"]}>
+        {sections.map((heading, index) => (
+          <li>
+            <a
+              href={`#${heading.slug}`}
+              class:list={[
+                "grid grid-cols-[1.5rem_minmax(0,1fr)] gap-x-2 text-[0.8125rem] leading-snug text-muted hover:text-fg aria-[current]:text-fg",
+                rail
+                  ? "-ml-px border-l border-transparent py-1.5 pl-3 transition-colors aria-[current]:border-fg"
+                  : "py-1",
+              ]}
+            >
+              <span class="tabular-nums" aria-hidden="true">
+                {label(index)}
+              </span>
+              <span>{heading.text}</span>
+            </a>
+          </li>
+        ))}
+      </ol>
+    </nav>
+  </Wrapper>
 )}
 
 <script>
   import { currentSection } from "@lib/prose";
 
-  let entries: { link: HTMLAnchorElement; target: HTMLElement }[] = [];
+  let sections: { target: HTMLElement; links: HTMLAnchorElement[] }[] = [];
   let queued = false;
 
   function update() {
     queued = false;
-    const current =
-      entries[
+    const active =
+      sections[
         currentSection(
-          entries.map(({ target }) => target.getBoundingClientRect().top),
+          sections.map(({ target }) => target.getBoundingClientRect().top),
         )
-      ];
-    entries.forEach((entry) =>
-      entry === current
-        ? entry.link.setAttribute("aria-current", "location")
-        : entry.link.removeAttribute("aria-current"),
-    );
+      ]?.target;
+    for (const { target, links } of sections) {
+      for (const link of links) {
+        if (target === active) link.setAttribute("aria-current", "location");
+        else link.removeAttribute("aria-current");
+      }
+    }
   }
 
-  document.addEventListener("astro:page-load", () => {
-    entries = [
-      ...document.querySelectorAll<HTMLAnchorElement>("[data-toc] a"),
-    ].flatMap((link) => {
-      const target = document.getElementById(link.hash.slice(1));
-      return target ? [{ link, target }] : [];
-    });
+  function init() {
+    const byTarget = new Map<HTMLElement, HTMLAnchorElement[]>();
+    for (const link of document.querySelectorAll<HTMLAnchorElement>(
+      "[data-toc] a",
+    )) {
+      const target = document.getElementById(
+        decodeURIComponent(link.hash.slice(1)),
+      );
+      if (!target) continue;
+      const list = byTarget.get(target);
+      if (list) list.push(link);
+      else byTarget.set(target, [link]);
+    }
+    sections = [...byTarget].map(([target, links]) => ({ target, links }));
     update();
-  });
+  }
+
+  init();
 
   addEventListener(
     "scroll",
     () => {
-      if (queued || !entries.length) return;
+      if (queued || !sections.length) return;
       queued = true;
       requestAnimationFrame(update);
     },

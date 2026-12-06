@@ -1,0 +1,74 @@
+---
+import { Icon } from "astro-icon/components";
+import Base from "@layouts/Base.astro";
+import CopyButton from "@components/CopyButton.astro";
+import ExternalLink from "@components/ExternalLink.astro";
+import PageHeader from "@components/PageHeader.astro";
+import SectionHead from "@components/SectionHead.astro";
+import { PAGES } from "@data/pages";
+import { CRYPTO_OPTIONS, SUPPORT_LINKS } from "@data/support";
+
+const ways = SUPPORT_LINKS.length + CRYPTO_OPTIONS.length;
+---
+
+<Base page={PAGES.support}>
+  <PageHeader page={PAGES.support} meta={`${ways} ways`}>
+    <p>
+      everything here is made in my free time, and it covers the hosting and
+      upkeep of this site and my self-hosted services. if any of it helped you,
+      an offering keeps the lights on. the work stays free either way.
+    </p>
+  </PageHeader>
+
+  {/* each way to give is a swing tag on a rail, like clothes on a rack */}
+  <section class="pb-16">
+    <SectionHead title="offerings" />
+    <ul class="grid gap-y-10 sm:grid-cols-2">
+      {SUPPORT_LINKS.map((link) => (
+        <li class="rack">
+          <div class="swing-tag inverted">
+            <ExternalLink
+              href={link.href}
+              class="display text-4xl leading-none after:absolute after:inset-0"
+            >
+              {link.name}
+            </ExternalLink>
+            <p class="text-xs">{link.description}</p>
+            <p class="mt-auto flex justify-between border-t border-dashed border-current pt-3 text-xs">
+              <span class="opacity-80">price</span>
+              <span>what you like</span>
+            </p>
+          </div>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section>
+    <SectionHead title="crypto" />
+    <ul class="grid gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+      {CRYPTO_OPTIONS.map((option) => (
+        <li class="rack">
+          <div class="swing-tag swing-tag-faint">
+            <p class="display flex items-center gap-2 text-3xl leading-none">
+              <Icon
+                name={option.icon}
+                class="size-5 shrink-0 text-muted"
+                aria-hidden="true"
+              />
+              {option.name}
+            </p>
+            <code class="break-all text-xs text-muted">{option.address}</code>
+            <p class="mt-auto flex justify-end border-t border-dashed border-rule pt-3 text-xs">
+              <CopyButton
+                text={option.address}
+                label="copy address"
+                ariaLabel={`copy ${option.name} address`}
+              />
+            </p>
+          </div>
+        </li>
+      ))}
+    </ul>
+  </section>
+</Base>

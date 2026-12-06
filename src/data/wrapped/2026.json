@@ -1,0 +1,197 @@
+{
+  "until": "2026-12-05T21:46:02.632Z",
+  "year": 2026,
+  "from": "2026-01-01T00:00:03.000Z",
+  "complete": false,
+  "totals": {
+    "plays": 54850,
+    "artists": 2336,
+    "albums": 5426
+  },
+  "hours": [
+    1933, 1323, 861, 638, 491, 308, 254, 371, 750, 1747, 2995, 3665, 3993, 4063,
+    3754, 3599, 3590, 3484, 3446, 3256, 3028, 2947, 2378, 1976
+  ],
+  "months": [
+    3948, 5192, 4912, 4098, 3979, 5615, 6528, 4040, 2870, 5547, 7100, 1021
+  ],
+  "artists": [
+    {
+      "artist": "Destroy Boys",
+      "plays": 1284
+    },
+    {
+      "artist": "Nirvana",
+      "plays": 1238
+    },
+    {
+      "artist": "Deftones",
+      "plays": 846
+    },
+    {
+      "artist": "HAARPER",
+      "plays": 648
+    },
+    {
+      "artist": "VIOLENT VIRA",
+      "plays": 621
+    },
+    {
+      "artist": "The Smiths",
+      "plays": 540
+    },
+    {
+      "artist": "Aberdeen is Dead",
+      "plays": 537
+    },
+    {
+      "artist": "Linkin Park",
+      "plays": 533
+    },
+    {
+      "artist": "The Cure",
+      "plays": 526
+    },
+    {
+      "artist": "Weezer",
+      "plays": 518
+    }
+  ],
+  "tracks": [
+    {
+      "track": "Smells Like Teen Spirit",
+      "artist": "Nirvana",
+      "plays": 141
+    },
+    {
+      "track": "Drink",
+      "artist": "Destroy Boys",
+      "plays": 123
+    },
+    {
+      "track": "There Is a Light That Never Goes Out - 2011 Remaster",
+      "artist": "The Smiths",
+      "plays": 99
+    },
+    {
+      "track": "Heart-Shaped Box",
+      "artist": "Nirvana",
+      "plays": 94
+    },
+    {
+      "track": "Come As You Are",
+      "artist": "Nirvana",
+      "plays": 91
+    },
+    {
+      "track": "In Bloom",
+      "artist": "Nirvana",
+      "plays": 90
+    },
+    {
+      "track": "Black Hole Sun",
+      "artist": "Soundgarden",
+      "plays": 89
+    },
+    {
+      "track": "Everlong",
+      "artist": "Foo Fighters",
+      "plays": 89
+    },
+    {
+      "track": "Cherry Waves",
+      "artist": "Deftones",
+      "plays": 89
+    },
+    {
+      "track": "Loser",
+      "artist": "Beck",
+      "plays": 89
+    }
+  ],
+  "albums": [
+    {
+      "album": "Nevermind",
+      "artist": "Nirvana",
+      "plays": 611,
+      "mbid": "347666eb-86f7-488a-a427-895f6f7ac203",
+      "cover": "https://coverartarchive.org/release/347666eb-86f7-488a-a427-895f6f7ac203/front-250"
+    },
+    {
+      "album": "Open Mouth, Open Heart",
+      "artist": "Destroy Boys",
+      "plays": 428,
+      "mbid": "0ea82f12-513a-4ffc-b6b6-26d8ce0c0e47",
+      "cover": "https://coverartarchive.org/release/0ea82f12-513a-4ffc-b6b6-26d8ce0c0e47/front-250"
+    },
+    {
+      "album": "Maggot",
+      "artist": "Dazey and the Scouts",
+      "plays": 358,
+      "mbid": "3d014a5a-bbdd-4634-b5ee-870e969924fb",
+      "cover": "https://coverartarchive.org/release/3d014a5a-bbdd-4634-b5ee-870e969924fb/front-250"
+    },
+    {
+      "album": "Funeral Soundtrack #4",
+      "artist": "Destroy Boys",
+      "plays": 277,
+      "mbid": "b1908c17-0f8b-4ffd-b117-25ce98949f91"
+    },
+    {
+      "album": "In Utero",
+      "artist": "Nirvana",
+      "plays": 276,
+      "mbid": "0647cb4d-c39a-4e1f-9c2b-b0c671b26c91",
+      "cover": "https://coverartarchive.org/release/0647cb4d-c39a-4e1f-9c2b-b0c671b26c91/front-250"
+    },
+    {
+      "album": "Make Room",
+      "artist": "Destroy Boys",
+      "plays": 267,
+      "mbid": "d0fd0cce-1803-4829-94ab-26b0768a885c",
+      "cover": "https://coverartarchive.org/release/d0fd0cce-1803-4829-94ab-26b0768a885c/front-250"
+    },
+    {
+      "album": "Lover of a Ghost",
+      "artist": "VIOLENT VIRA",
+      "plays": 253,
+      "mbid": "594563b5-0fc0-4a2f-92b6-9508e274c14d",
+      "cover": "https://coverartarchive.org/release/594563b5-0fc0-4a2f-92b6-9508e274c14d/front-250"
+    },
+    {
+      "album": "The Queen Is Dead",
+      "artist": "The Smiths",
+      "plays": 238,
+      "mbid": "5656604d-c3c2-47c9-846f-7c8b1197acdc",
+      "cover": "https://coverartarchive.org/release/5656604d-c3c2-47c9-846f-7c8b1197acdc/front-250"
+    },
+    {
+      "album": "Around the Fur",
+      "artist": "Deftones",
+      "plays": 219,
+      "mbid": "2148735a-d5d1-437b-b184-643bdf20656f",
+      "cover": "https://coverartarchive.org/release/2148735a-d5d1-437b-b184-643bdf20656f/front-250"
+    },
+    {
+      "album": "Mellon Collie and the Infinite Sadness",
+      "artist": "The Smashing Pumpkins",
+      "plays": 214,
+      "mbid": "37b2e3a2-5747-406c-9ed0-edb7eb0aad2a",
+      "cover": "https://coverartarchive.org/release/37b2e3a2-5747-406c-9ed0-edb7eb0aad2a/front-250"
+    },
+    {
+      "album": "AM",
+      "artist": "Arctic Monkeys",
+      "plays": 209,
+      "mbid": "5a430edc-857f-4af6-a31b-8523d690c49c",
+      "cover": "https://coverartarchive.org/release/5a430edc-857f-4af6-a31b-8523d690c49c/front-250"
+    },
+    {
+      "album": "Collide With the Sky",
+      "artist": "Pierce the Veil",
+      "plays": 209,
+      "mbid": "8ea81451-10e6-414a-9294-587c1e5b97fc",
+      "cover": "https://coverartarchive.org/release/8ea81451-10e6-414a-9294-587c1e5b97fc/front-250"
+    }
+  ]
+}

@@ -1,0 +1,179 @@
+---
+import ExternalLink from "@components/ExternalLink.astro";
+import Base from "@layouts/Base.astro";
+import PageHeader from "@components/PageHeader.astro";
+import SectionHead from "@components/SectionHead.astro";
+import Row from "@components/Row.astro";
+import { PAGES } from "@data/pages";
+import { DOTFILES } from "@data/site";
+import { serviceRowLabel } from "@data/fleet-labels";
+import fleetJson from "@data/fleet.json";
+import uptimeSnapshot from "@data/uptime.json";
+import { ALIASES, type Fleet, type Machine } from "@lib/fleet";
+import { fresh } from "@lib/snapshot";
+import { formatUptime, type Uptimes } from "@lib/uptime";
+
+// one machine: what it is, where it sits on the tailnet, and what it runs.
+// everything here comes from fleet.json, which `just fleet` reads out of the
+// dotfiles' fleet.toml
+export function getStaticPaths() {
+  const { machines } = fleetJson as Fleet;
+  return machines.map((machine) => ({
+    params: { name: machine.name },
+    props: { machine },
+  }));
+}
+
+interface Props {
+  machine: Machine;
+}
+const { machine } = Astro.props;
+const { machines, services } = fleetJson as Fleet;
+const uptime: Uptimes | null = fresh(uptimeSnapshot)?.services ?? null;
+
+const hosted = services.filter((s) => s.host === machine.name);
+// the rest of what it runs: databases, backups, monitoring
+// (public services go by their gatus names; the flake keys some differently)
+const publicKeys = new Set(hosted.map((s) => ALIASES[s.name] ?? s.name));
+const internal = machine.services.filter((key) => !publicKeys.has(key));
+const relaying = machines.filter((m) => m.relayVia === machine.name);
+// the flake builds every machine but the oracle box; the installer iso is
+// declared elsewhere, not as a system of its own
+const source =
+  machine.os !== "ubuntu" && machine.role !== "iso"
+    ? `${DOTFILES}/tree/HEAD/systems/${machine.name}`
+    : undefined;
+
+const facts = [
+  { label: "role", value: machine.role },
+  { label: "system", value: machine.os },
+  { label: "architecture", value: machine.arch },
+  { label: "lives", value: machine.zone },
+  ...(machine.relayVia
+    ? [
+        {
+          label: "reached via",
+          value: machine.relayVia,
+          href: machine.relayVia,
+        },
+      ]
+    : []),
+];
+const index = machines.findIndex((m) => m.name === machine.name);
+const prev = machines[(index - 1 + machines.length) % machines.length];
+const next = machines[(index + 1) % machines.length];
+---
+
+<Base
+  page={PAGES.fleet}
+  title={machine.name}
+  description={`${machine.name}: ${machine.description.toLowerCase()}.`}
+>
+  <PageHeader page={PAGES.fleet} title={machine.name} crumb={machine.name}>
+    <p>{machine.description.toLowerCase()}.</p>
+  </PageHeader>
+
+  <div class="flex flex-col gap-16">
+    <section>
+      <dl class="grid grid-cols-2 sm:grid-cols-5 gap-4 panel">
+        {facts.map((fact) => (
+          <div class="flex flex-col-reverse gap-1 min-w-0">
+            <dt class="care">{fact.label}</dt>
+            <dd class="display text-2xl">
+              {fact.href ? (
+                <a href={`${PAGES.fleet.path}/${fact.href}`} class="link">
+                  {fact.value}
+                </a>
+              ) : (
+                fact.value
+              )}
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+
+    {hosted.length > 0 && (
+      <section>
+        <SectionHead title="serves" />
+        <ol>
+          {hosted.map((s) => (
+            <li>
+              <Row href={s.url} external>
+                <span class="block">{serviceRowLabel(s.name)}</span>
+                <span class="block text-muted text-xs mt-1">
+                  {[
+                    s.url && new URL(s.url).host,
+                    uptime?.[s.name] &&
+                      `${formatUptime(uptime[s.name].uptime)} up`,
+                    uptime?.[s.name] && `${uptime[s.name].ms} ms`,
+                  ]
+                    .filter(Boolean)
+                    .join(" · ")}
+                </span>
+                <span slot="aside" class="text-xs">
+                  {s.group}
+                </span>
+              </Row>
+            </li>
+          ))}
+        </ol>
+      </section>
+    )}
+
+    {internal.length > 0 && (
+      <section>
+        <SectionHead title="also runs" />
+        <ul class="flex flex-wrap gap-x-4 gap-y-1 panel text-sm text-muted">
+          {internal.map((key) => (
+            <li>{serviceRowLabel(key)}</li>
+          ))}
+        </ul>
+      </section>
+    )}
+
+    {relaying.length > 0 && (
+      <section>
+        <SectionHead title="relays for" />
+        <ol>
+          {relaying.map((m) => (
+            <li>
+              <Row href={`${PAGES.fleet.path}/${m.name}`}>
+                <span class="block display text-lg">{m.name}</span>
+                <span class="block text-muted text-xs mt-1">
+                  {m.description.toLowerCase()}
+                </span>
+                <span slot="aside" class="text-xs">
+                  {m.role}
+                </span>
+              </Row>
+            </li>
+          ))}
+        </ol>
+      </section>
+    )}
+
+    {hosted.length === 0 && internal.length === 0 && (
+      <p class="panel text-sm text-muted">
+        {machine.role === "iso"
+          ? "an installer: it boots, sets up a new machine, and isn't left running."
+          : "a machine i use rather than one that serves; it runs no services of its own."}
+      </p>
+    )}
+
+    <p class="flex flex-wrap items-center gap-x-5 gap-y-2 px-3 text-sm">
+      {source && (
+        <ExternalLink href={source}>its config on github →</ExternalLink>
+      )}
+      <span class="text-muted text-xs">
+        <a href={`${PAGES.fleet.path}/${prev.name}`} class="link">
+          ← {prev.name}
+        </a>{" "}
+        ·{" "}
+        <a href={`${PAGES.fleet.path}/${next.name}`} class="link">
+          {next.name} →
+        </a>
+      </span>
+    </p>
+  </div>
+</Base>

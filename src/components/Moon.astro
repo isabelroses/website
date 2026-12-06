@@ -1,0 +1,34 @@
+---
+import { slotText, today } from "@lib/today";
+
+// the build day's moon; the craft page's today script swaps in the visitor's
+const t = today(new Date());
+const { moon } = t;
+const text = slotText(t);
+---
+
+<figure class="flex items-center gap-4">
+  <svg
+    viewBox="-12 -12 24 24"
+    class="size-14 shrink-0 text-fg"
+    aria-hidden="true"
+  >
+    <circle
+      r="10"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="0.6"
+      opacity="0.5"
+    ></circle>
+    <path d={moon.path} fill="currentColor" data-today-moon></path>
+  </svg>
+  <figcaption class="flex flex-col gap-1">
+    <span class="care">moon phase</span>
+    <span class="display text-3xl" data-today="moon.name">
+      {moon.name}
+    </span>
+    <span class="text-xs text-muted">
+      next: <span data-today="moon.next">{text["moon.next"]}</span>
+    </span>
+  </figcaption>
+</figure>

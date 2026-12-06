@@ -1,0 +1,52 @@
+---
+import Row from "@components/Row.astro";
+import { displayTitle } from "@lib/listening-stats";
+import type { ArtistStats, TrackStats } from "@lib/listening-stats";
+
+// most-played artists and tracks side by side, the same length so neither
+// column trails off alone
+interface Props {
+  artists: ArtistStats[];
+  tracks: TrackStats[];
+}
+const { artists, tracks } = Astro.props;
+const plays = (n: number) => `${n} ${n === 1 ? "play" : "plays"}`;
+---
+
+<div class="grid gap-10 sm:grid-cols-2">
+  {artists.length > 0 && (
+    <div>
+      <p class="care px-3 pb-2">artists</p>
+      <ol>
+        {artists.map((a) => (
+          <li>
+            <Row>
+              <span class="block display text-lg">{a.artist}</span>
+              <span slot="aside" class="text-xs">
+                {plays(a.plays)}
+              </span>
+            </Row>
+          </li>
+        ))}
+      </ol>
+    </div>
+  )}
+  {tracks.length > 0 && (
+    <div>
+      <p class="care px-3 pb-2">tracks</p>
+      <ol>
+        {tracks.map((track) => (
+          <li>
+            <Row>
+              <span class="block">{displayTitle(track.track)}</span>
+              <span class="block text-muted text-xs mt-1">{track.artist}</span>
+              <span slot="aside" class="text-xs">
+                {plays(track.plays)}
+              </span>
+            </Row>
+          </li>
+        ))}
+      </ol>
+    </div>
+  )}
+</div>

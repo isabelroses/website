@@ -1,7 +1,7 @@
 ---
+import ExternalLink from "@components/ExternalLink.astro";
 import { Icon } from "astro-icon/components";
 import CopyButton from "@components/CopyButton.astro";
-import CopyIcons from "@components/CopyIcons.astro";
 
 interface Props {
   title: string;
@@ -11,16 +11,11 @@ interface Props {
 
 const { title, url, class: className } = Astro.props;
 
-const SHARE = [
+const targets = [
   {
     label: "bluesky",
     icon: "fa7-brands:bluesky",
     href: `https://bsky.app/intent/compose?text=${encodeURIComponent(`${title} ${url}`)}`,
-  },
-  {
-    label: "twitter",
-    icon: "fa7-brands:x-twitter",
-    href: `https://x.com/intent/post?text=${encodeURIComponent(title)}&url=${encodeURIComponent(url)}`,
   },
   {
     label: "linkedin",
@@ -31,25 +26,22 @@ const SHARE = [
 ---
 
 <section
-  aria-label="share this post"
+  aria-label="share this piece"
+  data-pagefind-ignore
   class:list={[
-    "flex flex-wrap items-center gap-x-1 text-meta text-fg-lighter lg:-ml-3",
+    "flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-muted",
     className,
   ]}
 >
-  <span class="caption mr-1 lg:mr-0 lg:w-full lg:pl-3">share</span>
-  {SHARE.map((target) => (
-    <a
+  <span class="care">share</span>
+  {targets.map((target) => (
+    <ExternalLink
       href={target.href}
-      target="_blank"
-      rel="noopener noreferrer"
-      class="icon-btn"
-      aria-label={`share on ${target.label}`}
+      class="inline-flex items-center gap-1.5 hover:text-fg"
     >
-      <Icon aria-hidden="true" name={target.icon} class="w-5 h-5" />
-    </a>
+      <Icon name={target.icon} class="size-4" aria-hidden="true" />
+      {target.label}
+    </ExternalLink>
   ))}
-  <CopyButton text={url} label="copy link" class="icon-btn">
-    <CopyIcons icon="fa7-solid:link" size="w-5 h-5" />
-  </CopyButton>
+  <CopyButton text={url} label="copy link" icon="fa7-solid:link" />
 </section>

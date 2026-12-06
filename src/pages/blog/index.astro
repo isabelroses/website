@@ -1,45 +1,43 @@
 ---
-import PageLayout from "@layouts/PageLayout.astro";
-import Tag from "@components/Tag.astro";
-import PostCard from "@components/PostCard.astro";
+import PageHeader from "@components/PageHeader.astro";
+import Base from "@layouts/Base.astro";
+import BlogList from "@components/BlogList.astro";
+import { PAGES } from "@data/pages";
+import { getListedPosts } from "@lib/posts";
 
-import { PAGES } from "@lib/pages";
-import { getCatalogue } from "@lib/posts";
-
-const { posts, tags, years } = await getCatalogue();
+const posts = await getListedPosts();
 ---
 
-<PageLayout
-  page={PAGES.blog}
-  stats={[
-    { label: "entries", value: posts.length },
-    { label: "tags", value: tags.length },
-  ]}
->
-  <nav aria-label="tags" class="flex flex-wrap gap-x-5 gap-y-1 -mt-6">
-    {tags.map((tag) => (
-      <Tag tag={tag} />
-    ))}
-  </nav>
+<Base page={PAGES.blog}>
+  <PageHeader page={PAGES.blog} meta={`${posts.length} pieces`}>
+    <!-- prettier-ignore -->
+    <p>mostly nix: modules, shells, secrets, self-hosting. some years in review. <a href="/feed.xml" class="link">subscribe via atom</a>.</p>
+  </PageHeader>
 
-  {years.map(([year, yearPosts]) => (
-    <section
-      class="grid gap-x-12 gap-y-2 lg:grid-cols-[8rem_minmax(0,1fr)]"
-      aria-labelledby={`year-${year}`}
-    >
-      <h2
-        id={`year-${year}`}
-        class="heading tabular-nums lg:sticky lg:top-10 lg:self-start lg:py-5"
-      >
-        {year}
-      </h2>
-      <ul class="flex flex-col">
-        {yearPosts.map((post) => (
-          <li>
-            <PostCard post={post} withYear={false} showTags />
-          </li>
-        ))}
-      </ul>
-    </section>
-  ))}
-</PageLayout>
+  <link rel="stylesheet" href="/pagefind/pagefind-component-ui.css" />
+  <div id="blog-search" class="site-search px-3 pb-10">
+    <pagefind-searchbox
+      placeholder="search the writing…"
+      max-results="8"
+    ></pagefind-searchbox>
+    <p id="blog-search-unavailable" class="text-sm text-muted" hidden>
+      search is unavailable; browse the posts below.
+    </p>
+    <noscript>
+      <p class="text-sm text-muted">
+        search requires javascript; browse the posts below.
+      </p>
+    </noscript>
+  </div>
+
+  <BlogList />
+</Base>
+
+<script is:inline type="module">
+  try {
+    await import("/pagefind/pagefind-component-ui.js");
+  } catch (error) {
+    console.error("Could not load blog search:", error);
+    document.getElementById("blog-search-unavailable").hidden = false;
+  }
+</script>

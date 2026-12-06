@@ -1,0 +1,204 @@
+{
+  "machines": [
+    {
+      "name": "amaterasu",
+      "description": "A powerful desktop dual booting Windows 11",
+      "role": "desktop",
+      "zone": "home",
+      "arch": "x86_64",
+      "os": "nixos",
+      "services": []
+    },
+    {
+      "name": "amity",
+      "description": "An Oracle server the flake doesn't build; it runs docker services and joins the tailnet",
+      "role": "server",
+      "zone": "unmanaged",
+      "arch": "aarch64",
+      "os": "ubuntu",
+      "services": [
+        "cloudflared",
+        "fluent-bit",
+        "linkwarden",
+        "umami"
+      ]
+    },
+    {
+      "name": "freyja",
+      "description": "A small computer I picked up, now my media and monitoring server",
+      "role": "server",
+      "zone": "home",
+      "arch": "x86_64",
+      "os": "nixos",
+      "services": [
+        "borgbackup",
+        "grafana",
+        "immich",
+        "loki",
+        "postgresql",
+        "prometheus"
+      ],
+      "relayVia": "minerva"
+    },
+    {
+      "name": "lilith",
+      "description": "An ISO image of my NixOS configuration, used to install NixOS on new systems",
+      "role": "iso",
+      "zone": "offline",
+      "arch": "x86_64",
+      "os": "nixos",
+      "services": []
+    },
+    {
+      "name": "minerva",
+      "description": "The original server, hosting most of my personal services",
+      "role": "server",
+      "zone": "cloud",
+      "arch": "x86_64",
+      "os": "nixos",
+      "services": [
+        "atuin",
+        "blahaj",
+        "borgbackup",
+        "forgejo",
+        "isabelroses-website",
+        "kanidm",
+        "mailserver",
+        "matrix",
+        "nginx",
+        "nixpkgs-prs-bot",
+        "postgresql",
+        "quoteit",
+        "redis",
+        "snot",
+        "tranquil",
+        "vaultwarden",
+        "wakapi"
+      ]
+    },
+    {
+      "name": "skadi",
+      "description": "Oracle free server, mostly used for the PDS and aarch64 builds",
+      "role": "server",
+      "zone": "cloud",
+      "arch": "aarch64",
+      "os": "nixos",
+      "services": [
+        "gatus",
+        "nginx",
+        "pds"
+      ]
+    },
+    {
+      "name": "tatsumaki",
+      "description": "A MacBook Air",
+      "role": "laptop",
+      "zone": "roaming",
+      "arch": "aarch64",
+      "os": "darwin",
+      "services": []
+    }
+  ],
+  "services": [
+    {
+      "name": "website",
+      "group": "web",
+      "url": "https://isabelroses.com",
+      "host": "minerva"
+    },
+    {
+      "name": "forgejo",
+      "group": "dev",
+      "url": "https://git.isabelroses.com",
+      "host": "minerva"
+    },
+    {
+      "name": "atuin",
+      "group": "dev",
+      "url": "https://atuin.isabelroses.com",
+      "host": "minerva"
+    },
+    {
+      "name": "wakapi",
+      "group": "dev",
+      "url": "https://wakapi.isabelroses.com",
+      "host": "minerva"
+    },
+    {
+      "name": "knot",
+      "group": "dev",
+      "url": "https://knot.isabelroses.com",
+      "host": "minerva"
+    },
+    {
+      "name": "vaultwarden",
+      "group": "apps",
+      "url": "https://vault.isabelroses.com",
+      "host": "minerva"
+    },
+    {
+      "name": "kanidm",
+      "group": "apps",
+      "url": "https://sso.isabelroses.com",
+      "host": "minerva"
+    },
+    {
+      "name": "immich",
+      "group": "apps",
+      "url": "https://photos.isabelroses.com",
+      "host": "freyja"
+    },
+    {
+      "name": "bookmark",
+      "group": "apps",
+      "url": "https://bookmark.isabelroses.com",
+      "host": "amity"
+    },
+    {
+      "name": "analytics",
+      "group": "apps",
+      "url": "https://analytics.isabelroses.com",
+      "host": "amity"
+    },
+    {
+      "name": "quoteit",
+      "group": "apps",
+      "url": "https://evilbel.org",
+      "host": "minerva"
+    },
+    {
+      "name": "grafana",
+      "group": "monitoring",
+      "url": "https://grafana.isabelroses.com",
+      "host": "freyja"
+    },
+    {
+      "name": "matrix",
+      "group": "social",
+      "url": "https://matrix.isabelroses.com",
+      "host": "minerva"
+    },
+    {
+      "name": "tranquil pds",
+      "group": "social",
+      "url": "https://pds.isabelroses.com",
+      "host": "minerva"
+    },
+    {
+      "name": "webmail",
+      "group": "mail",
+      "url": "https://webmail.isabelroses.com",
+      "host": "minerva"
+    },
+    {
+      "name": "imap",
+      "group": "mail",
+      "host": "minerva"
+    },
+    {
+      "name": "smtp",
+      "group": "mail",
+      "host": "minerva"
+    }
+  ]
+}

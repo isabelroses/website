@@ -1,0 +1,16 @@
+---
+interface Props {
+  n: number;
+}
+const { n } = Astro.props;
+---
+
+{n > 0 ? (
+  <span class="inline-flex items-center gap-1.5 tabular-nums">
+    <span aria-hidden="true">★</span>
+    {n}
+    <span class="sr-only">stars</span>
+  </span>
+) : (
+  <span aria-label="no stars">—</span>
+)}

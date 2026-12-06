@@ -45,10 +45,10 @@ const emptyWidget = ({ tag, text, mediaChildren }: sanitizeHtml.IFrame) =>
 
 export const feedHtml = (html: string, postUrl: string) =>
   sanitizeHtml(flattenCodeBlocks(html), {
-      ...SANITIZE,
-      exclusiveFilter: emptyWidget,
-      transformTags: {
-        a: resolveAttr("href", postUrl),
-        img: resolveAttr("src", postUrl),
-      },
+    ...SANITIZE,
+    exclusiveFilter: emptyWidget,
+    transformTags: {
+      a: resolveAttr("href", postUrl),
+      img: resolveAttr("src", postUrl),
+    },
   });

@@ -1,0 +1,13 @@
+---
+import type { HTMLAttributes } from "astro/types";
+
+// a link off the site: opens in a new tab, without handing that tab a way
+// back to this one. styled as a text link unless given a class of its own.
+// kept on one line (prettier-ignore): a break around the slot would put a
+// space inside every link
+type Props = HTMLAttributes<"a">;
+const { class: className = "link", ...rest } = Astro.props;
+---
+
+<!-- prettier-ignore -->
+<a target="_blank" rel="noopener noreferrer" class={className} {...rest}><slot /></a>

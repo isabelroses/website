@@ -1,0 +1,80 @@
+---
+import { Icon } from "astro-icon/components";
+
+const ICONS = {
+  system: "hugeicons:computer",
+  light: "hugeicons:sun-03",
+  dark: "hugeicons:moon-02",
+};
+---
+
+{/* hidden until the script runs: without js the system setting applies */}
+<button
+  type="button"
+  class="grid place-items-center size-11 -m-2 text-muted hover:text-fg"
+  data-theme-toggle
+  hidden
+>
+  {Object.entries(ICONS).map(([theme, name]) => (
+    <span data-for={theme} hidden={theme !== "system"} aria-hidden="true">
+      <Icon name={name} class="size-4" />
+    </span>
+  ))}
+  <span class="sr-only" data-theme-label></span>
+</button>
+
+<script>
+  import {
+    nextTheme,
+    parseTheme,
+    themeColor,
+    THEME_KEY,
+    type Theme,
+  } from "@lib/theme";
+
+  const read = (): Theme => {
+    try {
+      return parseTheme(localStorage.getItem(THEME_KEY));
+    } catch {
+      return "system";
+    }
+  };
+
+  const apply = (theme: Theme) => {
+    const root = document.documentElement;
+    if (theme === "system") delete root.dataset.theme;
+    else root.dataset.theme = theme;
+    for (const meta of document.querySelectorAll<HTMLMetaElement>(
+      'meta[name="theme-color"]',
+    ))
+      meta.content = themeColor(
+        theme,
+        meta.dataset.scheme === "dark" ? "dark" : "light",
+      );
+    try {
+      if (theme === "system") localStorage.removeItem(THEME_KEY);
+      else localStorage.setItem(THEME_KEY, theme);
+    } catch {
+      /* storage may be blocked */
+    }
+  };
+
+  for (const btn of document.querySelectorAll<HTMLButtonElement>(
+    "[data-theme-toggle]",
+  )) {
+    const show = (theme: Theme) => {
+      for (const icon of btn.querySelectorAll<HTMLElement>("[data-for]"))
+        icon.toggleAttribute("hidden", icon.dataset.for !== theme);
+      const label = `theme: ${theme}, switch to ${nextTheme(theme)}`;
+      btn.title = label;
+      btn.querySelector("[data-theme-label]")!.textContent = label;
+    };
+    show(read());
+    btn.hidden = false;
+    btn.addEventListener("click", () => {
+      const theme = nextTheme(read());
+      apply(theme);
+      show(theme);
+    });
+  }
+</script>

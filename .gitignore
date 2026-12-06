@@ -4,6 +4,10 @@
 # project specific
 .sequoia-state.json
 
+# brainstorm mockups
+.superpowers/
+.playwright-mcp/
+
 # Build residue
 tmp
 result
@@ -32,3 +36,7 @@ pnpm-debug.log*
 
 # jetbrains setting folder
 .idea/
+
+# weekly-job caches (finished months of plays for `just wrapped`)
+.cache/
+refresh.log

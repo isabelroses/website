@@ -1,0 +1,93 @@
+---
+import Base from "@layouts/Base.astro";
+import PageHeader from "@components/PageHeader.astro";
+import SectionHead from "@components/SectionHead.astro";
+import CardOfDay from "@components/CardOfDay.astro";
+import Arcana from "@components/Arcana.astro";
+import Moon from "@components/Moon.astro";
+import DrawCard from "@components/DrawCard.astro";
+import { Icon } from "astro-icon/components";
+import { PAGES } from "@data/pages";
+import { SYMBOLS } from "@data/craft";
+import { today } from "@lib/today";
+
+const icons = {
+  eye: "evil-eye",
+  pentacle: "pentacle",
+  rose: "hugeicons:rose",
+};
+// the build day's card; the page script swaps in the visitor's
+const { card: todayCard } = today(new Date());
+---
+
+<Base page={PAGES.craft}>
+  <PageHeader page={PAGES.craft}>
+    <p>
+      tarot, the moon, and a lot of protective symbols. a practice, not a
+      costume.
+    </p>
+  </PageHeader>
+
+  <section class="pb-20 flex flex-col sm:flex-row gap-10 sm:items-center">
+    <CardOfDay />
+    <div class="flex flex-col gap-8">
+      <div class="flex flex-col gap-2 max-w-prose">
+        <p class="care">card of the day</p>
+        <p class="text-muted text-sm">
+          one shared card from the major arcana for each local day. the whole
+          deck is below; today's is lit.
+        </p>
+        <a
+          href={`/craft/tarot/${todayCard.slug}`}
+          data-today-card-link
+          class="link text-sm w-fit"
+        >
+          read today's card →
+        </a>
+      </div>
+      <Moon />
+    </div>
+  </section>
+
+  <section class="pb-20">
+    <SectionHead title="symbols" />
+    <ul class="grid sm:grid-cols-3 border-l border-t border-rule">
+      {SYMBOLS.map((s) => (
+        <li class="border-r border-b border-rule p-5 flex flex-col gap-4">
+          <Icon
+            name={icons[s.glyph]}
+            class="size-11 text-fg"
+            aria-hidden="true"
+          />
+          <h3 class="display text-3xl">{s.name}</h3>
+          <p class="text-muted text-sm">{s.line}</p>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section id="draw" class="pb-20 scroll-mt-8">
+    <SectionHead title="draw a card" />
+    <div class="panel">
+      <DrawCard />
+    </div>
+  </section>
+
+  <section id="the-deck" class="scroll-mt-8">
+    <SectionHead title="the deck" />
+    <p class="px-3 pb-5 text-sm text-muted max-w-prose">
+      the 22 cards of the major arcana, each with a word to start from. the
+      minor arcana isn't included here.
+    </p>
+    <Arcana />
+  </section>
+</Base>
+
+<script>
+  // the server rendered the build day; re-ask with the visitor's own date
+  import { today } from "@lib/today";
+  import { applyToday } from "@lib/today-view";
+
+  const now = new Date();
+  applyToday(document, today(now, now.getTimezoneOffset()));
+</script>

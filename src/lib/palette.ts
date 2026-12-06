@@ -1,35 +1,52 @@
-import { readFileSync } from "node:fs";
+import sharp from "sharp";
 
-// global.css is the only source of colours; build-time code reads them from it
-const CSS_PATH = "src/styles/global.css";
+// a look's colour story: the few colours its photo is mostly made of, read at
+// build time. the middle of the frame (where the outfit is) counts double, so
+// a bedroom wall doesn't outvote the clothes
 
-const block = (css: string, opener: string) => {
-  const start = css.indexOf(opener);
-  if (start === -1)
-    throw new Error(`palette: no "${opener}" block in ${CSS_PATH}`);
-  return css.slice(start, css.indexOf("}", start));
-};
+const SIZE = 48;
+// colours closer than this (0–441, straight-line rgb) are one colour
+const DISTINCT = 48;
 
-const colours = (source: string) =>
-  Object.fromEntries(
-    [...source.matchAll(/--color-([\w-]+):\s*(#[0-9a-f]{3,8})\s*;/gi)].map(
-      ([, name, value]) => [name, value.toLowerCase()],
-    ),
-  );
+const hex = (rgb: number[]) =>
+  `#${rgb.map((c) => c.toString(16).padStart(2, "0")).join("")}`;
 
-const css = readFileSync(CSS_PATH, "utf8");
-const dark = colours(block(css, "@theme {"));
-for (const name of ["fg", "fg-lighter", "bg", "card", "special", "blood"]) {
-  if (!dark[name])
-    throw new Error(`palette: --color-${name} missing from @theme`);
+export async function palette(
+  input: string | Buffer,
+  count: number,
+): Promise<string[]> {
+  const { data, info } = await sharp(input)
+    .resize(SIZE, SIZE, { fit: "cover" })
+    .removeAlpha()
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+
+  // 4 bits a channel: 4096 bins, each keeping the sum of its pixels
+  const bins = new Map<number, { weight: number; sum: number[] }>();
+  for (let y = 0; y < info.height; y++) {
+    for (let x = 0; x < info.width; x++) {
+      const i = (y * info.width + x) * 3;
+      const rgb = [data[i], data[i + 1], data[i + 2]];
+      const middle =
+        Math.abs(x - info.width / 2) < info.width / 4 &&
+        Math.abs(y - info.height / 2) < info.height * 0.4;
+      const weight = middle ? 2 : 1;
+      const key = (rgb[0] >> 4) * 256 + (rgb[1] >> 4) * 16 + (rgb[2] >> 4);
+      const bin = bins.get(key) ?? { weight: 0, sum: [0, 0, 0] };
+      bin.weight += weight;
+      for (let c = 0; c < 3; c++) bin.sum[c] += rgb[c] * weight;
+      bins.set(key, bin);
+    }
+  }
+
+  const picked: number[][] = [];
+  for (const bin of [...bins.values()].sort((a, b) => b.weight - a.weight)) {
+    const rgb = bin.sum.map((s) => Math.round(s / bin.weight));
+    const near = picked.some(
+      (p) => Math.hypot(p[0] - rgb[0], p[1] - rgb[1], p[2] - rgb[2]) < DISTINCT,
+    );
+    if (!near) picked.push(rgb);
+    if (picked.length === count) break;
+  }
+  return picked.map(hex);
 }
-
-export const PALETTE = {
-  dark,
-  light: { ...dark, ...colours(block(css, '[data-theme="light"] {')) },
-};
-
-export const FONTS = {
-  display: { family: "UnifrakturMaguntia", file: "unifraktur-maguntia" },
-  sans: { family: "Grenze", file: "grenze" },
-};

@@ -1,0 +1,9 @@
+---
+import CardFace from "@components/CardFace.astro";
+import { today } from "@lib/today";
+
+// the build day's card; the craft page's today script swaps in the visitor's day
+const { card } = today(new Date());
+---
+
+<CardFace card={card} live="today" />

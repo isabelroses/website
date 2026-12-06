@@ -7,7 +7,23 @@ export const formatDate = (
     day: "numeric",
     month,
     year: withYear ? "numeric" : undefined,
+    // utc, to match the year groups whatever zone builds the site
+    timeZone: "UTC",
   });
 
 export const formatReadTime = (minutes: number) =>
   `${minutes} ${minutes === 1 ? "min" : "mins"}`;
+
+// a month as the site writes it, lowercase: "january", "jan", "january 2026"
+export const monthName = (
+  date: Date,
+  month: "short" | "long" = "long",
+  withYear = false,
+) =>
+  date
+    .toLocaleDateString("en-GB", {
+      month,
+      year: withYear ? "numeric" : undefined,
+      timeZone: "UTC",
+    })
+    .toLowerCase();

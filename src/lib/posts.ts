@@ -1,11 +1,11 @@
 import { getCollection, type CollectionEntry } from "astro:content";
+import { sortPosts } from "@lib/sort-posts";
+import { numberPosts } from "@lib/identity";
+import { byTag } from "@lib/tags";
 
 export type Post = CollectionEntry<"blog">;
 
-// the only place that knows where posts and tags live
 export const postPath = (post: Post) => `/blog/${post.id}`;
-export const tagPath = (tag: string) => `/blog/tag/${tag}`;
-export const postImage = (post: Post) => `${postPath(post)}.png`;
 
 export const lastChanged = (post: Post) => post.data.updated ?? post.data.date;
 
@@ -16,70 +16,35 @@ export const readTime = (post: Post) =>
   (post.rendered?.metadata?.frontmatter as ReadingFrontmatter | undefined)
     ?.minutesRead ?? 1;
 
-export interface PostLink {
-  title: string;
-  href: string;
+export const getPosts = async () => sortPosts(await getCollection("blog"));
+
+// an archived post keeps its page, its url and its number, but drops out of
+// every list: the blog index and tags, the homepage, the feed, search, the
+// card draw and other posts' "keep reading"
+export const listed = (post: Post) => !post.data.archived;
+
+export const getListedPosts = async () => (await getPosts()).filter(listed);
+
+// each post with its stable number (oldest = 1), newest first
+export async function getNumberedPosts() {
+  const posts = await getPosts();
+  const numbers = numberPosts(posts);
+  return posts.map((post) => ({ post, n: numbers.get(post.id)! }));
 }
 
-export interface PostPage {
-  post: Post;
-  href: string;
-  image: string;
-  minutes: number;
-  prev: PostLink | null;
-  next: PostLink | null;
-  tags: string[];
+// the listed posts, still numbered among all of them
+export const getListedNumbered = async () =>
+  (await getNumberedPosts()).filter(({ post }) => listed(post));
+
+// everything the blog index and tag pages filter over
+export async function getBlogIndex() {
+  const all = await getPosts();
+  const posts = all.filter(listed);
+  const groups = byTag(posts);
+  return {
+    posts,
+    numbers: numberPosts(all),
+    tags: groups.map((g) => g.tag),
+    counts: new Map(groups.map((g) => [g.tag, g.posts.length])),
+  };
 }
-
-export interface TagPage {
-  tag: string;
-  href: string;
-  posts: Post[];
-}
-
-export function catalogue(entries: Post[]) {
-  const published = entries
-    .filter((post) => !post.data.draft)
-    .sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
-  const posts = published.filter((post) => !post.data.archived);
-  const tags = [...new Set(posts.flatMap((post) => post.data.tags))];
-  const linkable = new Set(tags);
-
-  const link = (post: Post): PostLink => ({
-    title: post.data.title,
-    href: postPath(post),
-  });
-
-  const pages: PostPage[] = published.map((post) => {
-    const i = posts.indexOf(post);
-    const prev = i === -1 ? undefined : posts[i + 1];
-    const next = i === -1 ? undefined : posts[i - 1];
-    return {
-      post,
-      href: postPath(post),
-      image: postImage(post),
-      minutes: readTime(post),
-      prev: prev ? link(prev) : null,
-      next: next ? link(next) : null,
-      tags: post.data.tags.filter((tag) => linkable.has(tag)),
-    };
-  });
-
-  const tagPages: TagPage[] = tags.map((tag) => ({
-    tag,
-    href: tagPath(tag),
-    posts: posts.filter((post) => post.data.tags.includes(tag)),
-  }));
-
-  const years = [...Map.groupBy(posts, (post) => post.data.date.getFullYear())];
-
-  return { posts, pages, tags, tagPages, years };
-}
-
-let built: Promise<ReturnType<typeof catalogue>> | undefined;
-
-// dev re-reads content on every call so edited posts show up without a restart
-export const getCatalogue = () =>
-  import.meta.env.PROD
-    ? (built ??= getCollection("blog").then(catalogue))
-    : getCollection("blog").then(catalogue);

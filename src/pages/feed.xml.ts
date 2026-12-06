@@ -1,21 +1,21 @@
 import type { APIRoute } from "astro";
 import { Feed } from "feed";
-import { SITE_NAME } from "@lib/consts";
+
 import { feedHtml } from "@lib/feed";
-import { PAGES } from "@lib/pages";
-import { getCatalogue, lastChanged, postPath } from "@lib/posts";
+import { PAGES } from "@data/pages";
+import { getListedPosts, lastChanged, postPath } from "@lib/posts";
 
 export const GET: APIRoute = async ({ site }) => {
-  const { posts } = await getCatalogue();
+  const posts = await getListedPosts();
   const siteUrl = site!.origin;
 
   const feed = new Feed({
-    title: SITE_NAME,
-    description: PAGES.index.description,
+    title: "isabel",
+    description: PAGES.blog.description,
     id: siteUrl,
     link: siteUrl,
     language: "en",
-    favicon: `${siteUrl}/favicon.ico`,
+    favicon: `${siteUrl}/favicon.svg`,
     copyright: "content licensed under CC BY-NC-SA 4.0",
     feedLinks: {
       atom: `${siteUrl}/feed.xml`,

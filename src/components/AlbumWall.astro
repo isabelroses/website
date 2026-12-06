@@ -1,0 +1,46 @@
+---
+import type { AlbumStats } from "@lib/listening-stats";
+
+// the month's most-played records, hung like a lookbook: cover, then a care
+// label. covers were checked by the weekly script, so none of them 404; an
+// album with no cover anywhere gets its name set as the sleeve instead
+interface Props {
+  albums: AlbumStats[];
+}
+const { albums } = Astro.props;
+const rank = (i: number) => String(i + 1).padStart(2, "0");
+---
+
+<ol class="grid grid-cols-2 sm:grid-cols-4 gap-x-4 gap-y-8 panel">
+  {albums.map((album, i) => (
+    <li>
+      <figure class="flex flex-col gap-2">
+        {album.cover ? (
+          <img
+            src={album.cover}
+            alt=""
+            width="250"
+            height="250"
+            loading="lazy"
+            decoding="async"
+            class="aspect-square w-full object-cover border border-rule"
+          />
+        ) : (
+          <div
+            aria-hidden="true"
+            class="aspect-square w-full border border-rule grid place-items-center p-4 text-center display text-2xl text-balance"
+          >
+            {album.album}
+          </div>
+        )}
+        <figcaption class="flex flex-col gap-0.5 min-w-0">
+          <span class="care tabular-nums">
+            {rank(i)} · {album.plays} plays
+          </span>
+          <span class="display text-lg leading-tight">{album.album}</span>
+          <span class="text-xs text-muted truncate">{album.artist}</span>
+        </figcaption>
+      </figure>
+    </li>
+  ))}
+</ol>

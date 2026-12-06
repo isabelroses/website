@@ -1,0 +1,61 @@
+{
+  "until": "2026-12-05T21:45:58.565Z",
+  "services": {
+    "analytics": {
+      "uptime": 0.97,
+      "ms": 49
+    },
+    "bookmark": {
+      "uptime": 0.9996,
+      "ms": 44
+    },
+    "immich": {
+      "uptime": 0.9912,
+      "ms": 262
+    },
+    "kanidm": {
+      "uptime": 0.9987,
+      "ms": 275
+    },
+    "vaultwarden": {
+      "uptime": 0.9987,
+      "ms": 108
+    },
+    "atuin": {
+      "uptime": 0.9988,
+      "ms": 104
+    },
+    "forgejo": {
+      "uptime": 0.9986,
+      "ms": 113
+    },
+    "wakapi": {
+      "uptime": 0.9966,
+      "ms": 272
+    },
+    "imap": {
+      "uptime": 1,
+      "ms": 27
+    },
+    "smtp": {
+      "uptime": 0.9993,
+      "ms": 173
+    },
+    "webmail": {
+      "uptime": 0.9988,
+      "ms": 122
+    },
+    "matrix": {
+      "uptime": 0.9988,
+      "ms": 106
+    },
+    "tranquil pds": {
+      "uptime": 0.999,
+      "ms": 102
+    },
+    "website": {
+      "uptime": 0.9993,
+      "ms": 111
+    }
+  }
+}

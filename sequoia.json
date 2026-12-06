@@ -1,7 +1,7 @@
 {
   "$schema": "https://tangled.org/stevedylan.dev/sequoia/raw/main/sequoia.schema.json",
   "siteUrl": "https://isabelroses.com",
-  "contentDir": "./src/content",
+  "contentDir": "./src/content/blog",
   "imagesDir": "./dist/blog",
   "outputDir": "./dist",
   "pathPrefix": "/blog",

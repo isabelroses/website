@@ -1,0 +1,145 @@
+---
+import CardFace from "@components/CardFace.astro";
+import { MAJOR_ARCANA } from "@data/tarot";
+import { FRIENDS } from "@data/friends";
+import { formatDate } from "@lib/format";
+import { getLooks, lookPath } from "@lib/looks";
+import { getListedPosts, postPath } from "@lib/posts";
+
+// a card drawn at random, and somewhere it sends you: a piece of writing, a
+// look from the collection, or a coven member's corner of the web. a way to
+// wander the site rather than search it. `auto` draws as the page opens (the
+// 404 does, so a dead link leads somewhere)
+interface Props {
+  auto?: boolean;
+}
+const { auto = false } = Astro.props;
+
+const pool = [
+  ...(await getListedPosts()).map((post) => ({
+    kind: "a piece of writing",
+    title: post.data.title,
+    href: postPath(post),
+  })),
+  ...(await getLooks()).map((look) => ({
+    kind: "a look from the collection",
+    title: look.data.theme ?? `untitled, ${formatDate(look.data.date)}`,
+    href: lookPath(look),
+  })),
+  ...FRIENDS.map((friend) => ({
+    kind: "a corner of the coven",
+    title: `${friend.name}, ${new URL(friend.link).hostname}`,
+    href: friend.link,
+    external: true,
+  })),
+];
+const deck = MAJOR_ARCANA.map(({ numeral, name, keyword, slug }) => ({
+  numeral,
+  name,
+  keyword,
+  slug,
+}));
+---
+
+<div
+  class="flex flex-col gap-8 sm:flex-row sm:items-center"
+  data-draw-root
+  data-auto={auto ? "" : undefined}
+  data-pool={JSON.stringify(pool)}
+  data-deck={JSON.stringify(deck)}
+>
+  <CardFace card={MAJOR_ARCANA[0]} live="draw" />
+  <div class="flex max-w-prose flex-col items-start gap-4">
+    <p class="text-sm text-muted" data-draw-prompt>
+      shuffle the deck and turn one over; it'll point you somewhere on the site,
+      or out to a friend's.
+    </p>
+    <div class="flex flex-col gap-2" aria-live="polite" data-draw-result hidden>
+      <p class="care">
+        <a href="/craft" class="hover:text-fg" data-draw-card-link>
+          <span data-draw="card.name"></span>
+        </a>
+        · <span data-draw="card.keyword"></span>
+      </p>
+      <p class="text-sm">
+        points you to <span data-draw-kind></span>:
+      </p>
+      <a href="/" class="display text-3xl link" data-draw-place>
+        somewhere →
+      </a>
+    </div>
+    <button type="button" class="btn" data-draw-button>
+      draw a card
+    </button>
+  </div>
+</div>
+
+<script>
+  interface Place {
+    kind: string;
+    title: string;
+    href: string;
+    external?: boolean;
+  }
+  interface Drawn {
+    numeral: string;
+    name: string;
+    keyword: string;
+    slug: string;
+  }
+
+  const pick = <T,>(list: T[], not?: T): T => {
+    const choices =
+      list.length > 1 ? list.filter((item) => item !== not) : list;
+    return choices[Math.floor(Math.random() * choices.length)];
+  };
+
+  for (const root of document.querySelectorAll<HTMLElement>(
+    "[data-draw-root]",
+  )) {
+    const pool: Place[] = JSON.parse(root.dataset.pool ?? "[]");
+    const deck: Drawn[] = JSON.parse(root.dataset.deck ?? "[]");
+    const figure = root.querySelector<HTMLElement>("[data-draw-card]")!;
+    const button = root.querySelector<HTMLButtonElement>("[data-draw-button]")!;
+    const result = root.querySelector<HTMLElement>("[data-draw-result]")!;
+    const place = root.querySelector<HTMLAnchorElement>("[data-draw-place]")!;
+    let last: { card?: Drawn; place?: Place } = {};
+
+    const draw = () => {
+      const card = pick(deck, last.card);
+      const to = pick(pool, last.place);
+      last = { card, place: to };
+      const text: Record<string, string> = {
+        "card.numeral": card.numeral,
+        "card.name": card.name,
+        "card.keyword": card.keyword,
+      };
+      for (const el of root.querySelectorAll<HTMLElement>("[data-draw]"))
+        el.textContent = text[el.dataset.draw ?? ""] ?? el.textContent;
+      root
+        .querySelector("[data-draw-card-link]")
+        ?.setAttribute("href", `/craft/tarot/${card.slug}`);
+      root.querySelector("[data-draw-kind]")!.textContent = to.kind;
+      place.textContent = `${to.title} →`;
+      place.href = to.href;
+      if (to.external) {
+        place.target = "_blank";
+        place.rel = "noopener noreferrer";
+      } else {
+        place.removeAttribute("target");
+        place.removeAttribute("rel");
+      }
+      // turn the card over again: drop the mark, let the browser see it
+      // gone, then set it so the animation replays
+      figure.removeAttribute("data-drawn");
+      void figure.offsetWidth;
+      figure.setAttribute("data-drawn", "");
+      result.hidden = false;
+      root.querySelector("[data-draw-prompt]")?.remove();
+      button.textContent = "draw again";
+    };
+
+    button.addEventListener("click", draw);
+    if (root.dataset.auto !== undefined) draw();
+  }
+</script>

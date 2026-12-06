@@ -1,0 +1,192 @@
+{
+  "until": "2026-01-01T00:00:00.000Z",
+  "year": 2025,
+  "from": "2025-04-25T19:59:47.000Z",
+  "complete": true,
+  "totals": {
+    "plays": 28653,
+    "artists": 3633,
+    "albums": 5773
+  },
+  "hours": [
+    877, 359, 115, 59, 37, 22, 22, 50, 409, 1162, 1952, 2271, 2072, 2003, 1793,
+    1747, 1911, 1798, 1827, 2088, 1996, 1706, 1232, 1145
+  ],
+  "months": [0, 0, 0, 484, 2373, 2797, 4328, 4157, 2930, 2114, 5687, 3783],
+  "artists": [
+    {
+      "artist": "Destroy Boys",
+      "plays": 1286
+    },
+    {
+      "artist": "Nirvana",
+      "plays": 1107
+    },
+    {
+      "artist": "Mannequin Pussy",
+      "plays": 612
+    },
+    {
+      "artist": "Wet Leg",
+      "plays": 445
+    },
+    {
+      "artist": "Dazey and the Scouts",
+      "plays": 400
+    },
+    {
+      "artist": "Mother Mother",
+      "plays": 376
+    },
+    {
+      "artist": "Julie",
+      "plays": 314
+    },
+    {
+      "artist": "Deftones",
+      "plays": 281
+    },
+    {
+      "artist": "L.A. Witch",
+      "plays": 267
+    },
+    {
+      "artist": "Weezer",
+      "plays": 266
+    }
+  ],
+  "tracks": [
+    {
+      "track": "Drink",
+      "artist": "Destroy Boys",
+      "plays": 121
+    },
+    {
+      "track": "Come As You Are",
+      "artist": "Nirvana",
+      "plays": 90
+    },
+    {
+      "track": "Wet",
+      "artist": "Dazey and the Scouts",
+      "plays": 84
+    },
+    {
+      "track": "Heart-Shaped Box",
+      "artist": "Nirvana",
+      "plays": 79
+    },
+    {
+      "track": "Nice Nice",
+      "artist": "Dazey and the Scouts",
+      "plays": 75
+    },
+    {
+      "track": "In Bloom",
+      "artist": "Nirvana",
+      "plays": 70
+    },
+    {
+      "track": "Hello Juliet",
+      "artist": "Clarion",
+      "plays": 70
+    },
+    {
+      "track": "I wish I was a Riot Grrrl",
+      "artist": "Destructo Disk",
+      "plays": 70
+    },
+    {
+      "track": "Groan",
+      "artist": "Dazey and the Scouts",
+      "plays": 69
+    },
+    {
+      "track": "Smells Like Teen Spirit",
+      "artist": "Nirvana",
+      "plays": 68
+    }
+  ],
+  "albums": [
+    {
+      "album": "I Got Heaven",
+      "artist": "Mannequin Pussy",
+      "plays": 440,
+      "mbid": "e24d5871-4f6c-4137-9cc0-29c55ee32738",
+      "cover": "https://coverartarchive.org/release/e24d5871-4f6c-4137-9cc0-29c55ee32738/front-250"
+    },
+    {
+      "album": "Nevermind",
+      "artist": "Nirvana",
+      "plays": 417,
+      "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/7b/58/c2/7b58c21a-2b51-2bb2-e59a-9bb9b96ad8c3/00602567924166.rgb.jpg/250x250bb.jpg"
+    },
+    {
+      "album": "Maggot",
+      "artist": "Dazey and the Scouts",
+      "plays": 369,
+      "mbid": "3d014a5a-bbdd-4634-b5ee-870e969924fb",
+      "cover": "https://coverartarchive.org/release/3d014a5a-bbdd-4634-b5ee-870e969924fb/front-250"
+    },
+    {
+      "album": "In Utero",
+      "artist": "Nirvana",
+      "plays": 298,
+      "mbid": "054d2a63-97a8-4e68-ace0-519d6dea7551",
+      "cover": "https://coverartarchive.org/release/054d2a63-97a8-4e68-ace0-519d6dea7551/front-250"
+    },
+    {
+      "album": "Make Room",
+      "artist": "Destroy Boys",
+      "plays": 277,
+      "mbid": "d0fd0cce-1803-4829-94ab-26b0768a885c",
+      "cover": "https://coverartarchive.org/release/d0fd0cce-1803-4829-94ab-26b0768a885c/front-250"
+    },
+    {
+      "album": "Open Mouth, Open Heart",
+      "artist": "Destroy Boys",
+      "plays": 244,
+      "mbid": "0ea82f12-513a-4ffc-b6b6-26d8ce0c0e47",
+      "cover": "https://coverartarchive.org/release/0ea82f12-513a-4ffc-b6b6-26d8ce0c0e47/front-250"
+    },
+    {
+      "album": "Clarion",
+      "artist": "Clarion",
+      "plays": 203,
+      "mbid": "69f6949b-08cb-45d4-af62-b39dae8a0d62",
+      "cover": "https://coverartarchive.org/release/69f6949b-08cb-45d4-af62-b39dae8a0d62/front-250"
+    },
+    {
+      "album": "Funeral Soundtrack #4",
+      "artist": "Destroy Boys",
+      "plays": 199,
+      "mbid": "f48e0306-1a61-468e-a597-72a30349e2bf",
+      "cover": "https://coverartarchive.org/release/f48e0306-1a61-468e-a597-72a30349e2bf/front-250"
+    },
+    {
+      "album": "Punk Rocks For Kids Who Can’t Skate",
+      "artist": "Destructo Disk",
+      "plays": 195
+    },
+    {
+      "album": "moisturizer",
+      "artist": "Wet Leg",
+      "plays": 160,
+      "mbid": "9509d2d8-986f-4b67-8b2e-4768fa4cbef7",
+      "cover": "https://coverartarchive.org/release/9509d2d8-986f-4b67-8b2e-4768fa4cbef7/front-250"
+    },
+    {
+      "album": "pushing daisies",
+      "artist": "julie",
+      "plays": 153,
+      "mbid": "50321e19-13fe-427c-babd-f380ba3aa545",
+      "cover": "https://coverartarchive.org/release/50321e19-13fe-427c-babd-f380ba3aa545/front-250"
+    },
+    {
+      "album": "Weezer",
+      "artist": "Weezer",
+      "plays": 139,
+      "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/7b/4f/c6/7b4fc6dc-bb2a-4b73-0c58-fb1bd3e21102/093624819394.jpg/250x250bb.jpg"
+    }
+  ]
+}

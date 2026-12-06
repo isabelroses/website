@@ -1,0 +1,129 @@
+---
+import type { Machine } from "@lib/fleet";
+import { layoutTopology, NODE, relayPath, topologyLabel } from "@lib/topology";
+
+interface Props {
+  machines: Machine[];
+}
+const { machines } = Astro.props;
+const shapes = [
+  { layout: layoutTopology(machines, "wide"), class: "hidden sm:block" },
+  { layout: layoutTopology(machines, "tall"), class: "sm:hidden" },
+];
+const label = topologyLabel(machines);
+---
+
+{shapes.map(({ layout, class: cls }) => (
+  <svg
+    viewBox={`-2 -2 ${layout.width + 4} ${layout.height + 4}`}
+    class:list={["w-full h-auto mx-auto text-fg", cls]}
+    aria-label={label}
+    font-family="var(--font-mono)"
+  >
+    {/* tailnet: a trunk from the hub into each zone */}
+    <g stroke="currentColor" stroke-opacity="0.35" stroke-width="1">
+      {layout.trunks.map((z) => (
+        <line x1={layout.hub.x} y1={layout.hub.y} x2={z.x + z.w / 2} y2={z.y} />
+      ))}
+    </g>
+
+    {layout.zones.map((z) => (
+      <g>
+        <rect
+          x={z.x}
+          y={z.y}
+          width={z.w}
+          height={z.h}
+          fill="var(--color-bg)"
+          stroke="var(--color-rule)"
+          stroke-dasharray="4 4"
+        />
+        <text
+          x={z.x + 12}
+          y={z.y + 18}
+          font-size="9"
+          letter-spacing="2.5"
+          fill="var(--color-muted)"
+        >
+          {z.zone.toUpperCase()}
+        </text>
+      </g>
+    ))}
+
+    {/* relays: freyja sits behind home nat, so minerva carries its traffic */}
+    <g
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.25"
+      stroke-dasharray="3 3"
+    >
+      {layout.links
+        .filter((l) => l.kind === "relay")
+        .map((l) => (
+          <path d={relayPath(layout, l.from, l.to)} />
+        ))}
+    </g>
+
+    {layout.nodes.map((n) => (
+      <a
+        href={`/fleet/${n.name}`}
+        aria-label={`${n.name} (${n.role}, ${n.zone})`}
+        class="group outline-none"
+      >
+        <rect
+          x={n.x - NODE.w / 2}
+          y={n.y - NODE.h / 2}
+          width={NODE.w}
+          height={NODE.h}
+          fill="var(--color-bg)"
+          stroke="currentColor"
+          stroke-width={n.role === "iso" ? 1 : 1.25}
+          stroke-dasharray={n.role === "iso" ? "2 3" : undefined}
+          class="group-hover:stroke-[2] group-focus-visible:stroke-[2]"
+        />
+        <text
+          x={n.x}
+          y={n.y - 2}
+          text-anchor="middle"
+          font-family="var(--font-serif)"
+          font-style="italic"
+          font-size="15"
+          fill="currentColor"
+        >
+          {n.name}
+        </text>
+        <text
+          x={n.x}
+          y={n.y + 12}
+          text-anchor="middle"
+          font-size="8"
+          letter-spacing="1.5"
+          fill="var(--color-muted)"
+        >
+          {n.role.toUpperCase()}
+        </text>
+      </a>
+    ))}
+
+    <g>
+      <circle
+        cx={layout.hub.x}
+        cy={layout.hub.y}
+        r="16"
+        fill="var(--color-bg)"
+        stroke="currentColor"
+        stroke-width="1.25"
+      />
+      <circle cx={layout.hub.x} cy={layout.hub.y} r="3" fill="currentColor" />
+      <text
+        x={layout.hub.x + 24}
+        y={layout.hub.y + 3}
+        font-size="9"
+        letter-spacing="2.5"
+        fill="var(--color-muted)"
+      >
+        TAILNET
+      </text>
+    </g>
+  </svg>
+))}

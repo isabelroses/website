@@ -1,0 +1,195 @@
+---
+import ExternalLink from "@components/ExternalLink.astro";
+import PageHeader from "@components/PageHeader.astro";
+import Base from "@layouts/Base.astro";
+import Row from "@components/Row.astro";
+import Stars from "@components/Stars.astro";
+import SectionHead from "@components/SectionHead.astro";
+import FilterNav from "@components/FilterNav.astro";
+import { PAGES } from "@data/pages";
+import { CV_PATH, DOTFILES, JOBS_EMAIL } from "@data/site";
+import { PROJECTS, SKILLS } from "@data/work";
+import countsSnapshot from "@data/counts.json";
+import nixpkgs from "@data/nixpkgs.json";
+
+const featuredNames = ["dotfiles", "chessdle"];
+const otherProjects = PROJECTS.filter((p) => !featuredNames.includes(p.name));
+const projectLanguages = [
+  ...new Set(otherProjects.map((project) => project.lang.toLowerCase())),
+].sort();
+const dotfiles = PROJECTS.find((p) => p.name === "dotfiles");
+const chessdle = PROJECTS.find((p) => p.name === "chessdle");
+// nixpkgs' numbers, from the weekly snapshots; one the job couldn't fetch
+// is left out rather than guessed
+const { nixpkgsReviews: reviews, nixpkgsMerged: merged } =
+  countsSnapshot.counts;
+const nixpkgsFacts = [
+  reviews !== undefined && `${reviews} reviews`,
+  merged !== undefined && `${merged} merged prs`,
+  `${nixpkgs.packages.length} packages`,
+].filter(Boolean);
+---
+
+<Base page={PAGES.work}>
+  <PageHeader page={PAGES.work} meta={`${PROJECTS.length} projects`}>
+    <!-- prettier-ignore -->
+    <p>open source, mostly nix. the full story is in my <a href={CV_PATH} class="link">cv</a>.</p>
+  </PageHeader>
+
+  <section class="pb-16">
+    <SectionHead title="selected work" />
+    <div>
+      <article class="grid gap-3 border-t border-rule px-3 py-5 sm:grid-cols-[minmax(0,1fr)_2fr] sm:gap-8">
+        <div class="flex flex-col gap-2">
+          <p class="care">001 · infrastructure</p>
+          <h3 class="display text-3xl">one flake, a whole fleet</h3>
+          {dotfiles && (
+            <p class="text-xs text-muted">
+              {dotfiles.name} · {dotfiles.lang} · <Stars n={dotfiles.stars} />
+            </p>
+          )}
+        </div>
+        <div class="flex flex-col items-start gap-3">
+          <p class="text-sm">
+            i maintain one flake for my nixos servers, desktop, and nix-darwin
+            macbook. a shared fleet.toml keeps hosts and services described in
+            one place without making machines evaluate one another; that same
+            inventory powers the live fleet map and service list here.
+          </p>
+          <span class="flex flex-wrap gap-x-5 gap-y-1 text-sm">
+            <a href="/fleet" class="link">
+              explore the fleet →
+            </a>
+            <ExternalLink href={DOTFILES}>see the dotfiles →</ExternalLink>
+          </span>
+        </div>
+      </article>
+      <article class="grid gap-3 border-t border-rule px-3 py-5 sm:grid-cols-[minmax(0,1fr)_2fr] sm:gap-8">
+        <div class="flex flex-col gap-2">
+          <p class="care">002 · final-year project</p>
+          <h3 class="display text-3xl">a chess puzzle a day</h3>
+          {chessdle && (
+            <p class="text-xs text-muted">
+              {chessdle.name} · {chessdle.lang} api · react native
+            </p>
+          )}
+        </div>
+        <div class="flex flex-col items-start gap-3">
+          <p class="text-sm">
+            chessdle is a daily chess puzzle in the spirit of wordle. everyone
+            gets the same position with one move that wins it, and six attempts
+            to find it. the scoresheet marks each guess on three things: the
+            piece, the square it left and the square it landed on, so even a
+            wrong move narrows things down.
+          </p>
+          <p class="text-sm">
+            it's my final-year project: a go api with a react native app in
+            front of it.
+          </p>
+          <span class="flex flex-wrap gap-x-5 gap-y-1 text-sm">
+            <a href="/work/chessdle" class="link">
+              read more →
+            </a>
+            {chessdle?.href && (
+              <ExternalLink href={chessdle.href}>
+                play today's puzzle →
+              </ExternalLink>
+            )}
+          </span>
+        </div>
+      </article>
+      <article class="grid gap-3 border-t border-rule px-3 py-5 sm:grid-cols-[minmax(0,1fr)_2fr] sm:gap-8">
+        <div class="flex flex-col gap-2">
+          <p class="care">003 · open source</p>
+          <h3 class="display text-3xl">keeping nixpkgs moving</h3>
+          <p class="text-xs text-muted">{nixpkgsFacts.join(" · ")}</p>
+        </div>
+        <div class="flex flex-col items-start gap-3">
+          <p class="text-sm">
+            i've been a nixpkgs committer since april 2024 and sit on the darwin
+            maintainers team. most of the job is review: reading other people's
+            changes, building them, and merging what's ready. the rest is
+            keeping my own packages and modules current.
+          </p>
+          <a href="/work/nixpkgs" class="link text-sm">
+            read more →
+          </a>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="pb-16" data-facets="projects">
+    <SectionHead title="other projects" />
+    <FilterNav
+      facet="project-lang"
+      label="language"
+      ariaLabel="filter projects by language"
+      allAria="show all projects"
+      total={otherProjects.length}
+      options={projectLanguages.map((value) => ({
+        value,
+        count: otherProjects.filter((p) => p.lang.toLowerCase() === value)
+          .length,
+      }))}
+      optionAria={(language) => `show ${language} projects`}
+    />
+    <ol>
+      {otherProjects.map((p) => (
+        <li data-facet-item data-project-lang={p.lang.toLowerCase()}>
+          <Row href={p.href ?? p.repo} external={!p.href?.startsWith("/")}>
+            <span class="block">
+              {p.name}
+              <span class="text-muted text-xs ml-2">{p.lang}</span>
+            </span>
+            <span class="block text-muted text-xs mt-1">{p.description}</span>
+            <span slot="aside">
+              <Stars n={p.stars} />
+            </span>
+          </Row>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <section class="pb-16">
+    <SectionHead title="skills" />
+    <p class="px-3 pb-3 text-xs text-muted">
+      <span class="font-bold text-fg">bold</span> marks where i'm strongest.
+    </p>
+    <dl>
+      {SKILLS.map((s) => (
+        <div class="grid grid-cols-[7rem_minmax(0,1fr)] gap-3 border-t border-rule px-3 py-3 text-sm">
+          <dt class="text-muted">{s.group}</dt>
+          <dd>
+            {s.items.map((item, i) => (
+              <>
+                <span
+                  class:list={[
+                    s.lead.includes(item) ? "font-bold text-fg" : "text-muted",
+                  ]}
+                >
+                  {item}
+                </span>
+                {i < s.items.length - 1 && <span class="text-rule">, </span>}
+              </>
+            ))}
+          </dd>
+        </div>
+      ))}
+    </dl>
+  </section>
+
+  <div class="flex flex-wrap gap-3">
+    <a href={CV_PATH} class="btn btn-solid" download>
+      download cv
+    </a>
+    <a href={`mailto:${JOBS_EMAIL}`} class="btn">
+      {JOBS_EMAIL}
+    </a>
+  </div>
+</Base>
+
+<script>
+  import "@lib/facets";
+</script>

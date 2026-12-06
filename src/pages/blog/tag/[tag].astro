@@ -1,0 +1,31 @@
+---
+import Base from "@layouts/Base.astro";
+import PageHeader from "@components/PageHeader.astro";
+import BlogList from "@components/BlogList.astro";
+import { PAGES } from "@data/pages";
+import { getBlogIndex } from "@lib/posts";
+
+export async function getStaticPaths() {
+  const { tags, counts } = await getBlogIndex();
+  return tags.map((tag) => ({
+    params: { tag },
+    props: { tag, count: counts.get(tag)! },
+  }));
+}
+
+const { tag, count } = Astro.props;
+---
+
+<Base
+  page={PAGES.blog}
+  title={`#${tag}`}
+  description={`isabel's writing tagged #${tag}`}
+>
+  <PageHeader page={PAGES.blog} title={`#${tag}`} crumb={`#${tag}`}>
+    <p>
+      {count} {count === 1 ? "piece" : "pieces"} tagged #{tag}.
+    </p>
+  </PageHeader>
+
+  <BlogList active={tag} />
+</Base>
