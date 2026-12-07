@@ -59,7 +59,9 @@ jobs:
           body="weekly refresh from \`just refresh\`: stars, counts, fleet, nixpkgs, listening, wrapped, uptime, the coven and look palettes."
           fence=$(printf '\140\140\140')
           [ -n "$notes" ] && body=$(printf '%s\n\n**from this run:**\n\n%s\n%s\n%s' "$body" "$fence" "$notes" "$fence")
-          if gh pr view "$branch" > /dev/null 2>&1; then
+          # `gh pr view <branch>` also matches last week's merged pr, so only
+          # an open one counts as already there
+          if [ -n "$(gh pr list --head "$branch" --state open --json number --jq '.[]')" ]; then
             gh pr edit "$branch" --body "$body"
           else
             gh pr create --title "chore: refresh weekly snapshots" --body "$body"
