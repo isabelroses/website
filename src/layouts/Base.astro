@@ -35,6 +35,8 @@ const {
 } = Astro.props;
 const imageUrl = new URL(image, Astro.site);
 const fullTitle = documentTitle(page, title);
+// the 404 is served at every missing url: it mustn't claim one of its own
+const indexable = page.key !== "notFound";
 const canonical = new URL(
   Astro.url.pathname.replace(/\.html$/, ""),
   Astro.site,
@@ -169,7 +171,11 @@ const structuredData = published
       title="isabel"
       href={new URL("feed.xml", Astro.site)}
     />
-    <link rel="canonical" href={canonical} />
+    {indexable ? (
+      <link rel="canonical" href={canonical} />
+    ) : (
+      <meta name="robots" content="noindex" />
+    )}
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <meta name="author" content="isabel roses" />
@@ -180,7 +186,7 @@ const structuredData = published
         content={published.toISOString()}
       />
     )}
-    <meta property="og:url" content={canonical} />
+    {indexable && <meta property="og:url" content={canonical} />}
     <meta property="og:site_name" content="isabel" />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
