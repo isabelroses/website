@@ -1,9 +1,9 @@
 {
-  "isabelroses/dotfiles": 455,
+  "isabelroses/dotfiles": 454,
   "catppuccin/nix": 775,
   "isabelroses/lix-diff": 58,
   "isabelroses/izrss": 60,
-  "isabelroses/nixpkgs-prs-bot": 8,
+  "isabelroses/nixpkgs-prs-bot": 9,
   "charm-community/freeze.nvim": 89,
   "isabelroses/website": 30
 }
