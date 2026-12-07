@@ -1,46 +1,46 @@
 {
+  "until": "2026-12-07T18:03:07.233Z",
   "days": 30,
-  "until": "2026-12-05T15:30:27.850Z",
   "artists": [
     {
       "artist": "Destroy Boys",
-      "plays": 162
-    },
-    {
-      "artist": "Aberdeen is Dead",
-      "plays": 115
+      "plays": 164
     },
     {
       "artist": "HAARPER",
-      "plays": 101
+      "plays": 104
     },
     {
       "artist": "Deftones",
-      "plays": 93
-    },
-    {
-      "artist": "Sap",
-      "plays": 88
+      "plays": 98
     },
     {
       "artist": "Nirvana",
-      "plays": 87
+      "plays": 89
     },
     {
       "artist": "Tool",
-      "plays": 75
+      "plays": 78
+    },
+    {
+      "artist": "Aberdeen is Dead",
+      "plays": 73
     },
     {
       "artist": "Lambrini Girls",
-      "plays": 67
-    },
-    {
-      "artist": "Soundgarden",
-      "plays": 66
+      "plays": 70
     },
     {
       "artist": "The Rat Utopia Experiment",
-      "plays": 64
+      "plays": 65
+    },
+    {
+      "artist": "Cowboy Hunters",
+      "plays": 59
+    },
+    {
+      "artist": "Babe Haven",
+      "plays": 58
     }
   ],
   "tracks": [
@@ -50,65 +50,47 @@
       "plays": 17
     },
     {
-      "track": "We're All Mad Here",
-      "artist": "Aberdeen is Dead",
-      "plays": 14
-    },
-    {
       "track": "How Soon Is Now? - 2011 Remaster",
       "artist": "The Smiths",
-      "plays": 14
-    },
-    {
-      "track": "Black Hole Sun",
-      "artist": "Soundgarden",
-      "plays": 13
+      "plays": 16
     },
     {
       "track": "Smells Like Teen Spirit",
       "artist": "Nirvana",
+      "plays": 14
+    },
+    {
+      "track": "We're All Mad Here",
+      "artist": "Aberdeen is Dead",
+      "plays": 13
+    },
+    {
+      "track": "The Chain - 2004 Remaster",
+      "artist": "Fleetwood Mac",
       "plays": 13
     }
   ],
   "albums": [
     {
-      "album": "Erasure",
-      "artist": "SAP",
-      "plays": 55,
-      "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/e6/12/82/e6128211-3d3b-a7e1-06e4-fbca041cbb26/823000039555.png/250x250bb.jpg"
-    },
-    {
       "album": "Open Mouth, Open Heart",
       "artist": "Destroy Boys",
-      "plays": 51,
+      "plays": 52,
       "mbid": "0ea82f12-513a-4ffc-b6b6-26d8ce0c0e47",
       "cover": "https://coverartarchive.org/release/0ea82f12-513a-4ffc-b6b6-26d8ce0c0e47/front-250"
     },
     {
-      "album": "Bliss",
-      "artist": "Aberdeen is Dead",
-      "plays": 43,
-      "mbid": "5a15341d-c423-4a2e-a7ab-88dabf2fa0a2",
-      "cover": "https://coverartarchive.org/release/5a15341d-c423-4a2e-a7ab-88dabf2fa0a2/front-250"
-    },
-    {
       "album": "Nevermind",
       "artist": "Nirvana",
-      "plays": 39,
-      "mbid": "347666eb-86f7-488a-a427-895f6f7ac203",
-      "cover": "https://coverartarchive.org/release/347666eb-86f7-488a-a427-895f6f7ac203/front-250"
+      "plays": 42,
+      "mbid": "201d5e28-2de4-4e6f-830a-d55c98e57641",
+      "cover": "https://coverartarchive.org/release/201d5e28-2de4-4e6f-830a-d55c98e57641/front-250"
     },
     {
-      "album": "Lamb",
-      "artist": "Aberdeen is Dead",
-      "plays": 39,
-      "mbid": "b7e510f0-54cf-4981-a828-e0d44122c18d",
-      "cover": "https://coverartarchive.org/release/b7e510f0-54cf-4981-a828-e0d44122c18d/front-250"
-    },
-    {
-      "album": "Who Let The Dogs Out",
+      "album": "Who Let the Dogs Out",
       "artist": "Lambrini Girls",
-      "plays": 38
+      "plays": 38,
+      "mbid": "091e6f6a-cf0f-4d95-9985-0042bbc4a2d7",
+      "cover": "https://coverartarchive.org/release/091e6f6a-cf0f-4d95-9985-0042bbc4a2d7/front-250"
     },
     {
       "album": "Make Room",
@@ -118,42 +100,62 @@
       "cover": "https://coverartarchive.org/release/d0fd0cce-1803-4829-94ab-26b0768a885c/front-250"
     },
     {
-      "album": "No Hit Wonders.",
-      "artist": "The Rat Utopia Experiment",
+      "album": "A Million Knives",
+      "artist": "The Velveteers",
+      "plays": 35,
+      "mbid": "590a00e4-5506-4bee-9f98-db75781f5281",
+      "cover": "https://coverartarchive.org/release/590a00e4-5506-4bee-9f98-db75781f5281/front-250"
+    },
+    {
+      "album": "Superunknown",
+      "artist": "Soundgarden",
+      "plays": 34,
+      "mbid": "8fc75fbf-0651-4f13-8624-492bc84d2208",
+      "cover": "https://coverartarchive.org/release/8fc75fbf-0651-4f13-8624-492bc84d2208/front-250"
+    },
+    {
+      "album": "Erasure",
+      "artist": "SAP",
       "plays": 33,
-      "mbid": "d0a2a5e9-d126-4d4e-803e-764ed8f2ce16",
-      "cover": "https://coverartarchive.org/release/d0a2a5e9-d126-4d4e-803e-764ed8f2ce16/front-250"
+      "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/e6/12/82/e6128211-3d3b-a7e1-06e4-fbca041cbb26/823000039555.png/250x250bb.jpg"
+    },
+    {
+      "album": "Nuisance",
+      "artist": "Babe Haven",
+      "plays": 32,
+      "mbid": "f0f20a2a-60d8-4632-9021-802bfe94b867",
+      "cover": "https://coverartarchive.org/release/f0f20a2a-60d8-4632-9021-802bfe94b867/front-250"
     }
   ],
   "rhythm": {
     "hours": [
-      151,
+      158,
       143,
       89,
       76,
       61,
-      38,
-      24,
-      86,
-      172,
-      332,
-      388,
-      327,
-      395,
-      435,
-      458,
-      348,
-      353,
-      409,
-      385,
-      287,
-      260,
+      53,
+      47,
+      106,
+      195,
+      356,
+      382,
+      331,
+      390,
+      421,
+      441,
+      318,
+      361,
+      403,
+      351,
+      262,
+      259,
       283,
-      294,
-      191
+      283,
+      170
     ],
-    "plays": 5985,
-    "artists": 772,
-    "albums": 1691
+    "plays": 5939,
+    "artists": 767,
+    "albums": 1678
   }
 }
