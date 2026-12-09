@@ -21,7 +21,14 @@ export interface Link {
   icon: string;
 }
 
+// in order of where i'm most active; the hero and footer list them this way
 export const LINKS: Link[] = [
+  {
+    label: "instagram",
+    handle: "@isabel.roses",
+    href: INSTAGRAM,
+    icon: "fa7-brands:instagram",
+  },
   {
     label: "email",
     handle: JOBS_EMAIL,
@@ -39,12 +46,6 @@ export const LINKS: Link[] = [
     handle: "@isabelroses.com",
     href: `https://bsky.app/profile/${ATPROTO.did}`,
     icon: "fa7-brands:bluesky",
-  },
-  {
-    label: "instagram",
-    handle: "@isabel.roses",
-    href: INSTAGRAM,
-    icon: "fa7-brands:instagram",
   },
   {
     label: "twitter",
