@@ -8,6 +8,7 @@ export type PageKey =
   | "friends"
   | "fleet"
   | "support"
+  | "brand"
   | "notFound";
 
 export interface SitePage {
@@ -96,9 +97,16 @@ export const PAGES: Record<PageKey, SitePage> = {
     title: "support",
     description: "ways to support my work: ko-fi, github sponsors or crypto.",
   },
+  brand: {
+    key: "brand",
+    num: 9,
+    path: "/brand",
+    title: "brand",
+    description: "the mark, the type, the colours, and the pfp.",
+  },
   notFound: {
     key: "notFound",
-    num: 9,
+    num: 10,
     path: "/404",
     title: "lost",
     description: "this page doesn't exist.",

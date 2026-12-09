@@ -5,7 +5,7 @@ import LabelStrip from "@components/LabelStrip.astro";
 import Footer from "@components/Footer.astro";
 import { publicationUri } from "../../sequoia.json";
 import { THEME_KEY } from "@lib/theme";
-import { PALETTE } from "@data/brand";
+import { NEW_MOON_DARK, PALETTE, SKY } from "@data/brand";
 import { ATPROTO, LINKS } from "@data/site";
 import bodoniItalic from "@fontsource/bodoni-moda/files/bodoni-moda-latin-400-italic.woff2?url";
 import ibmPlexMono from "@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff2?url";
@@ -48,6 +48,15 @@ const paletteStyles = Object.entries(PALETTE)
     ),
   )
   .join("; ");
+// the sky's grounds, from SKY in data/brand. the head script sets
+// data-season and data-moon; the new moon comes last so it wins
+const skyStyles = [
+  ...Object.entries(SKY).map(
+    ([season, { light, dark }]) =>
+      `html[data-season="${season}"]{--sky-light:${light};--sky-dark:${dark}}`,
+  ),
+  `html[data-moon="new"]{--sky-dark:${NEW_MOON_DARK}}`,
+].join("");
 const siteOrigin = Astro.site!.origin;
 // the build day's sky, for anyone without scripts; the head script redoes it
 const builtSky = sky(new Date());
@@ -164,6 +173,7 @@ const structuredData = published
     />
     <link rel="dns-prefetch" href={ATPROTO.pds} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <style is:inline set:html={skyStyles} />
     <link rel="sitemap" href="/sitemap-index.xml" />
     <link
       rel="alternate"

@@ -3,6 +3,7 @@ import ExternalLink from "@components/ExternalLink.astro";
 import { Icon } from "astro-icon/components";
 import { EMAIL, LINKS } from "@data/site";
 import { TAG } from "@data/brand";
+import { PAGES } from "@data/pages";
 ---
 
 <footer class="mt-16 border-t border-rule py-10 flex flex-wrap items-end justify-between gap-8 text-sm">
@@ -25,6 +26,8 @@ import { TAG } from "@data/brand";
     </a>
     <p class="text-muted text-xs">
       © isabel roses ·
+      {/* set:text, so formatting can never put a space inside the link */}
+      <a href={PAGES.brand.path} class="link" set:text="brand" /> ·
       <a href="/craft#draw" class="link">
         lost? draw a card
       </a>

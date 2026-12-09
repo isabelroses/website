@@ -295,28 +295,8 @@ main > :nth-child(n + 2) {
 }
 
 /* the sky: Base's head script sets data-season and data-moon from the
-   visitor's own date. the season tints the paper only a touch, so the ink
-   keeps its contrast; it should read as a different day, not a new theme */
-html[data-season="spring"] {
-  --sky-light: #fafcf6;
-  --sky-dark: #090b09;
-}
-html[data-season="summer"] {
-  --sky-light: #fffcf4;
-  --sky-dark: #0c0b08;
-}
-html[data-season="autumn"] {
-  --sky-light: #fdf8f3;
-  --sky-dark: #0c0908;
-}
-html[data-season="winter"] {
-  --sky-light: #f7f9fc;
-  --sky-dark: #08090c;
-}
-/* a new moon: the dark ground goes a shade deeper */
-html[data-moon="new"] {
-  --sky-dark: #040404;
-}
+   visitor's own date. the season grounds (--sky-light, --sky-dark) and the
+   new moon's come from SKY in data/brand.ts, written out by Base */
 /* a full moon: a soft halo rises over the top of the page */
 html[data-moon="full"] body {
   background-image: radial-gradient(

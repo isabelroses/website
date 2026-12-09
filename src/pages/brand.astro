@@ -1,0 +1,196 @@
+---
+import { Image } from "astro:assets";
+import Base from "@layouts/Base.astro";
+import CopyButton from "@components/CopyButton.astro";
+import PageHeader from "@components/PageHeader.astro";
+import SectionHead from "@components/SectionHead.astro";
+import { PAGES } from "@data/pages";
+import { NEW_MOON_DARK, PALETTE, SKY } from "@data/brand";
+import pfp from "../assets/me.webp";
+
+// the mark sits on both grounds, since it is drawn on its own dark tile and
+// should hold up beside a light page as well as a dark one
+const grounds = [
+  { name: "dark", bg: PALETTE.dark.bg, fg: PALETTE.dark.fg },
+  { name: "light", bg: PALETTE.light.bg, fg: PALETTE.light.fg },
+] as const;
+---
+
+<Base page={PAGES.brand}>
+  <PageHeader page={PAGES.brand} meta="press kit">
+    <p>
+      the things that make something look like mine. use them to link to me,
+      write about me, or put me on a slide. just don't use them to make it look
+      like i made or vouch for something i didn't.
+    </p>
+  </PageHeader>
+
+  {/* the pfp leads: it's the picture people reach for most */}
+  <section id="pfp" class="pb-16 scroll-mt-8">
+    <SectionHead title="the pfp" />
+    <article class="panel grid gap-5 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] sm:gap-8">
+      <div class="flex flex-col gap-3 sm:order-2 sm:pt-2">
+        <p class="care">
+          {pfp.width} × {pfp.height}
+        </p>
+        <p class="text-muted text-sm max-w-prose">
+          half bleached, half black, and very tired of your nonsense. this is
+          the picture on my profiles; if you need one of me, use this one.
+        </p>
+        <a href={pfp.src} download="isabel-pfp.webp" class="btn w-fit">
+          full size ↓
+        </a>
+      </div>
+      <figure class="sm:order-1">
+        <Image
+          src={pfp}
+          alt="a drawing of isabel, hair split bleached blonde and black, looking unimpressed over a bare shoulder against a grey halftone ground"
+          widths={[400, 800, 1200]}
+          sizes="(min-width: 640px) 45vw, 100vw"
+          loading="eager"
+          class="w-full h-auto border border-rule"
+        />
+      </figure>
+    </article>
+  </section>
+
+  <section class="pb-16">
+    <SectionHead title="the mark" />
+    <div class="panel flex flex-col gap-5">
+      <ul class="grid gap-2 sm:grid-cols-2">
+        {grounds.map((g) => (
+          <li
+            class="flex aspect-[2/1] flex-col items-center justify-center gap-3 border border-rule"
+            style={`background-color: ${g.bg}; color: ${g.fg}`}
+          >
+            <img src="/favicon.svg" alt="" width="96" height="96" />
+            <span class="text-xs tracking-[0.2em] uppercase opacity-70">
+              on {g.name}
+            </span>
+          </li>
+        ))}
+      </ul>
+      <div class="flex flex-wrap items-baseline justify-between gap-4">
+        <p class="text-muted text-sm max-w-prose">
+          the evil eye: three rings in an almond, drawn in bone on black. it
+          keeps the tab bar safe. give it room to breathe and keep it on its own
+          tile.
+        </p>
+        <a href="/favicon.svg" download="isabel-mark.svg" class="btn">
+          svg ↓
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="pb-16">
+    <SectionHead title="the type" />
+    <ul class="panel flex flex-col gap-8">
+      <li class="flex flex-col gap-2">
+        <p class="display text-7xl sm:text-8xl">isabel</p>
+        <p class="care text-xs">bodoni moda · italic · names and titles</p>
+      </li>
+      <li class="flex flex-col gap-2">
+        <p class="text-lg">handmade · do not tumble dry</p>
+        <p class="care text-xs">
+          ibm plex mono · regular and bold · everything else
+        </p>
+      </li>
+      <li class="text-muted text-sm max-w-prose">
+        always lowercase, except where a name insists. small labels are spaced
+        out in caps, like the care text on a garment.
+      </li>
+    </ul>
+  </section>
+
+  <section class="pb-16">
+    <SectionHead title="the colours" />
+    <div class="panel grid gap-8 sm:grid-cols-2">
+      {Object.entries(PALETTE).map(([theme, tokens]) => (
+        <div class="flex flex-col gap-3">
+          <p class="care text-xs">{theme}</p>
+          <ul class="flex flex-col">
+            {Object.entries(tokens).map(([token, hex]) => (
+              <li class="flex items-center gap-3 border-t border-rule py-2">
+                <span
+                  class="size-8 shrink-0 border border-rule"
+                  style={`background-color: ${hex}`}
+                  aria-hidden="true"
+                />
+                <span class="w-14 text-sm">{token}</span>
+                <code class="flex-1 text-xs text-muted">{hex}</code>
+                <CopyButton
+                  text={hex}
+                  ariaLabel={`copy ${theme} ${token} ${hex}`}
+                />
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section id="sky" class="pb-16 scroll-mt-8">
+    <SectionHead title="the sky" />
+    <div class="panel flex flex-col gap-4">
+      <p class="text-muted text-sm max-w-prose">
+        the background shifts with the season by your own date, and a new moon
+        takes the dark one a shade deeper. it's meant to feel like a different
+        day, not a new theme.
+      </p>
+      <ul class="grid grid-cols-2 gap-2 sm:grid-cols-5">
+        {[
+          ...Object.entries(SKY).map(([season, { light, dark }]) => ({
+            name: season,
+            light,
+            dark,
+          })),
+          { name: "new moon", light: undefined, dark: NEW_MOON_DARK },
+        ].map((s) => (
+          <li class="flex flex-col gap-2">
+            <div class="grid h-20 grid-rows-2 border border-rule">
+              <span
+                class="flex items-center px-2 text-[0.7rem]"
+                style={
+                  s.light
+                    ? `background-color: ${s.light}; color: ${PALETTE.light.fg}`
+                    : `background-color: ${PALETTE.light.bg}; color: ${PALETTE.light.muted}`
+                }
+              >
+                {s.light ?? "no change"}
+              </span>
+              <span
+                class="flex items-center px-2 text-[0.7rem]"
+                style={`background-color: ${s.dark}; color: ${PALETTE.dark.fg}`}
+              >
+                {s.dark}
+              </span>
+            </div>
+            <span class="care text-xs">{s.name}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="pb-16">
+    <SectionHead title="the badge" />
+    <div class="panel flex flex-wrap items-center justify-between gap-4">
+      <img
+        src="/badges/me.gif"
+        alt="isabel roses"
+        width="88"
+        height="31"
+        class="w-[88px] h-[31px]"
+        style="image-rendering: pixelated"
+      />
+      <a
+        href={`${PAGES.friends.path}#badge`}
+        class="text-xs text-muted hover:text-fg"
+      >
+        embed code on the coven page →
+      </a>
+    </div>
+  </section>
+</Base>
