@@ -4,7 +4,6 @@ import Base from "@layouts/Base.astro";
 import Tags from "@components/Tags.astro";
 import TableOfContents from "@components/TableOfContents.astro";
 import SharePost from "@components/SharePost.astro";
-import CareLabel from "@components/CareLabel.astro";
 import Row from "@components/Row.astro";
 import SectionHead from "@components/SectionHead.astro";
 import { ordinal, pageMark } from "@lib/identity";
@@ -82,6 +81,17 @@ const neighbours = [
         "lg:grid lg:grid-cols-[13rem_minmax(0,68ch)] lg:justify-center lg:gap-x-12",
     ]}
   >
+    {/* printed, the post is a pattern sheet: this header and its cut line
+        only show on paper */}
+    <p
+      aria-hidden="true"
+      class="hidden print:flex justify-between gap-4 mb-8 pb-2 border-b border-dashed border-current text-[0.7rem] uppercase tracking-[0.2em]"
+    >
+      <span>
+        isabel roses · pattern {ordinal(n)} of {ordinal(total)}
+      </span>
+      <span>✂ cut along the line</span>
+    </p>
     <header
       class:list={[
         "flex flex-col gap-5 pb-10 border-b border-rule max-w-[68ch]",
@@ -156,14 +166,17 @@ const neighbours = [
         <TableOfContents
           headings={headings}
           variant="inline"
-          class="lg:hidden"
+          class="lg:hidden print:hidden"
         />
       )}
       <div class="prose pt-10">
         <Content />
       </div>
-      <SharePost title={title} url={postUrl} class="mt-12 max-w-[68ch]" />
-      <CareLabel post={post} n={n} total={total} class="mt-12" />
+      <SharePost
+        title={title}
+        url={postUrl}
+        class="mt-12 max-w-[68ch] print:hidden"
+      />
     </div>
 
     {neighbours.length > 0 && (
@@ -171,7 +184,7 @@ const neighbours = [
         aria-label="more writing"
         data-pagefind-ignore
         class:list={[
-          "mt-16 sm:mt-20",
+          "mt-16 sm:mt-20 print:hidden",
           showToc && "lg:col-start-2 lg:row-start-3",
         ]}
       >

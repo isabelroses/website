@@ -11,7 +11,8 @@ import bodoniItalic from "@fontsource/bodoni-moda/files/bodoni-moda-latin-400-it
 import ibmPlexMono from "@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff2?url";
 import { documentTitle } from "@lib/identity";
 import { KNOWN_NEW_MOON, SYNODIC_DAYS } from "@lib/moon";
-import { SEASON_BY_MONTH, sky } from "@lib/sky";
+import { SABBATS, SEASON_BY_MONTH, sabbatOn, sky } from "@lib/sky";
+import { MOON_ICONS } from "@lib/favicon";
 
 interface Props {
   page: SitePage;
@@ -56,10 +57,22 @@ const skyStyles = [
       `html[data-season="${season}"]{--sky-light:${light};--sky-dark:${dark}}`,
   ),
   `html[data-moon="new"]{--sky-dark:${NEW_MOON_DARK}}`,
+  // each sabbat's note in the nav shows only on its day
+  ...SABBATS.map(
+    (s) =>
+      `html[data-sabbat="${s.name}"] [data-sky-note="${s.name}"]{display:inline-flex}`,
+  ),
 ].join("");
+// what the head script needs of the wheel: just the dates
+const sabbatDates = SABBATS.map(({ name, month, day }) => ({
+  name,
+  month,
+  day,
+}));
 const siteOrigin = Astro.site!.origin;
 // the build day's sky, for anyone without scripts; the head script redoes it
 const builtSky = sky(new Date());
+const builtSabbat = sabbatOn(new Date())?.name;
 const structuredData = published
   ? {
       "@context": "https://schema.org",
@@ -96,6 +109,7 @@ const structuredData = published
   style={paletteStyles}
   data-season={builtSky.season}
   data-moon={builtSky.moon || undefined}
+  data-sabbat={builtSabbat}
 >
   <head>
     <meta charset="utf-8" />
@@ -136,13 +150,19 @@ const structuredData = published
     </script>
     {/* dress for the visitor's sky before first paint: the season tints the
         paper, a full or new moon changes the light. the moon sum is
-        moonPhase's in lib/moon, which an inline script can't import */}
+        moonPhase's in lib/moon, which an inline script can't import. the eye
+        in the tab opens with the moon and shuts on a new one, and a sabbat
+        gets its note in the nav. the icon link sits above so it's there to
+        swap */}
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" data-moon-icon />
     <script
       is:inline
       define:vars={{
         seasons: SEASON_BY_MONTH,
         synodic: SYNODIC_DAYS,
         knownNew: KNOWN_NEW_MOON,
+        moonIcons: MOON_ICONS,
+        sabbats: sabbatDates,
       }}
     >
       const html = document.documentElement;
@@ -155,6 +175,12 @@ const structuredData = published
       if (step === 4) html.dataset.moon = "full";
       else if (step === 0) html.dataset.moon = "new";
       else delete html.dataset.moon;
+      document.querySelector("[data-moon-icon]").href = moonIcons[step];
+      const sabbat = sabbats.find(
+        (s) => s.month === now.getMonth() + 1 && s.day === now.getDate(),
+      );
+      if (sabbat) html.dataset.sabbat = sabbat.name;
+      else delete html.dataset.sabbat;
     </script>
     {/* preload the display and primary body faces so first paint doesn't swap */}
     <link
@@ -172,7 +198,6 @@ const structuredData = published
       crossorigin
     />
     <link rel="dns-prefetch" href={ATPROTO.pds} />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <style is:inline set:html={skyStyles} />
     <link rel="sitemap" href="/sitemap-index.xml" />
     <link
@@ -235,14 +260,21 @@ const structuredData = published
     >
       skip to content
     </a>
+    <div class="selvedge print:hidden" aria-hidden="true">
+      {"isabel roses · handmade · ".repeat(40)}
+    </div>
     <div class="mx-auto max-w-5xl px-4 sm:px-8">
-      <LabelStrip page={page} />
+      <div class="print:hidden">
+        <LabelStrip page={page} />
+      </div>
       {/* only posts are searched (from /blog): each post's article marks
           itself for pagefind, and nothing else does */}
       <main id="main">
         <slot />
       </main>
-      <Footer />
+      <div class="print:hidden">
+        <Footer />
+      </div>
     </div>
   </body>
 </html>

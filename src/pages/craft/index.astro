@@ -11,12 +11,15 @@ import { PAGES } from "@data/pages";
 import { SYMBOLS } from "@data/craft";
 import { today } from "@lib/today";
 import { upcomingMoons } from "@lib/moon";
+import { SABBATS, nextSabbat } from "@lib/sky";
 import { formatDate } from "@lib/format";
 
 // four moons on show, out of eight built: enough spares for a few weeks
 // between builds
 const SHOW = 4;
 const moons = upcomingMoons(new Date(), SHOW * 2);
+// the build day's next sabbat; the page script redoes it
+const nextUp = nextSabbat(new Date());
 
 const icons = {
   eye: "evil-eye",
@@ -88,6 +91,34 @@ const { card: todayCard } = today(new Date());
     </p>
   </section>
 
+  {/* the wheel of the year. the next sabbat is lit; the page script moves
+      the light to the visitor's own next one */}
+  <section id="wheel" class="pb-20 scroll-mt-8">
+    <SectionHead title="the wheel of the year" />
+    <ol class="panel grid gap-x-8 sm:grid-cols-2">
+      {SABBATS.map((s) => (
+        <li
+          data-sabbat-row={s.name}
+          aria-current={s.name === nextUp.name ? "date" : undefined}
+          class="flex items-baseline gap-3 border-b border-rule py-2 text-sm text-muted aria-[current]:text-fg"
+        >
+          <span class="display w-28 shrink-0 text-2xl text-fg">{s.name}</span>
+          <span class="flex-1 text-xs">{s.line}</span>
+          <span class="shrink-0 text-xs tabular-nums">
+            {formatDate(
+              new Date(Date.UTC(2000, s.month - 1, s.day)),
+              "short",
+              false,
+            )}
+          </span>
+        </li>
+      ))}
+    </ol>
+    <p class="px-3 pt-4 text-xs text-muted max-w-prose">
+      on each one, a small wheel turns up in the nav beside the moon.
+    </p>
+  </section>
+
   <section class="pb-20">
     <SectionHead title="symbols" />
     <ul class="grid sm:grid-cols-3 border-l border-t border-rule">
@@ -126,6 +157,7 @@ const { card: todayCard } = today(new Date());
   // the server rendered the build day; re-ask with the visitor's own date
   import { today } from "@lib/today";
   import { applyToday } from "@lib/today-view";
+  import { nextSabbat } from "@lib/sky";
 
   const now = new Date();
   applyToday(document, today(now, now.getTimezoneOffset()));
@@ -136,5 +168,15 @@ const { card: todayCard } = today(new Date());
     const ahead = Date.parse(li.dataset.moonAt!) > now.getTime();
     li.hidden = !ahead || shown >= 4;
     if (ahead) shown += 1;
+  }
+
+  // the wheel: light the visitor's next sabbat (today's, on the day)
+  const upcoming = nextSabbat(now).name;
+  for (const li of document.querySelectorAll<HTMLElement>(
+    "[data-sabbat-row]",
+  )) {
+    if (li.dataset.sabbatRow === upcoming)
+      li.setAttribute("aria-current", "date");
+    else li.removeAttribute("aria-current");
   }
 </script>

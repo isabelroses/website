@@ -465,3 +465,111 @@ html[data-theme="dark"] .site-search {
 .site-search .pf-searchbox-placeholder {
   visibility: hidden !important;
 }
+
+/* running stitches: a link's underline turns to a stitch on hover, like a
+   seam being tacked, and a post's dividers are a seam with the needle still
+   in it */
+.link:hover,
+.prose :where(a):not(:where([class~="not-prose"] *)):hover {
+  text-decoration-style: dashed;
+}
+.prose :where(hr):not(:where([class~="not-prose"] *)) {
+  position: relative;
+  overflow: visible;
+  border: 0;
+  height: 1px;
+  background: repeating-linear-gradient(
+    to right,
+    var(--color-muted) 0 6px,
+    transparent 6px 11px
+  );
+}
+/* the needle, lying at the seam's end; its ground hides the stitches under it */
+.prose :where(hr):not(:where([class~="not-prose"] *))::after {
+  content: "";
+  position: absolute;
+  right: -2px;
+  top: -2.5px;
+  width: 22px;
+  height: 6px;
+  border: 1px solid var(--color-muted);
+  border-radius: 1px 6px 6px 1px / 1px 3px 3px 1px;
+  background: var(--color-bg);
+}
+
+/* the eye in the nav: the iris eases after the pointer, and every so often
+   the eye blinks */
+.watching [data-iris] {
+  transition: transform 300ms ease-out;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .watching {
+    transform-origin: center;
+    animation: blink 9s infinite;
+  }
+}
+@keyframes blink {
+  0%,
+  95.5%,
+  100% {
+    transform: scaleY(1);
+  }
+  96.5% {
+    transform: scaleY(0.08);
+  }
+}
+
+/* the selvedge: the woven edge of a length of cloth, where the maker's name
+   runs. down the left of wide screens only, where there's margin to spare */
+.selvedge {
+  position: fixed;
+  inset-block: 0;
+  left: 0;
+  z-index: 0;
+  display: none;
+  overflow: hidden;
+  padding-inline: 0.6rem;
+  border-right: 1px dashed var(--color-rule);
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  font-size: 0.62rem;
+  letter-spacing: 0.35em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--color-rule);
+  pointer-events: none;
+  user-select: none;
+}
+@media (min-width: 90rem) {
+  .selvedge {
+    display: block;
+  }
+}
+
+/* printed, a post is a pattern sheet: no nav or footer, black on white,
+   with the cut line and pattern header the post page adds */
+@media print {
+  html {
+    color-scheme: light;
+    --color-bg: #fff;
+    --color-fg: #000;
+    --color-muted: #555;
+    --color-rule: #bbb;
+    font-size: 11pt;
+  }
+  body {
+    background: none !important;
+  }
+  @page {
+    margin: 18mm 16mm;
+  }
+  .prose a::after {
+    content: " (" attr(href) ")";
+    font-size: 0.8em;
+    color: var(--color-muted);
+    overflow-wrap: anywhere;
+  }
+  .prose a[href^="#"]::after {
+    content: none;
+  }
+}
