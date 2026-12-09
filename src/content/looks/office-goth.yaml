@@ -1,0 +1,20 @@
+theme: "office goth"
+text: "this ones theme is office goth. all black everything, cross earrings, and a swivel chair, like im about to clock in at the worst job imaginable"
+date: 2026-12-09T09:04:13.000Z
+url: https://www.instagram.com/p/DguZ4hRDVyX/
+source: instagram
+credits:
+  - brand: Drop Dead
+    item: dress
+  - brand: Drop Dead
+    item: earrings
+  - brand: Drop Dead
+    item: ring
+  - brand: Converse
+    item: shoes
+photos:
+  - src: ./office-goth.jpg
+    alt: "mirror selfie sitting cross-legged on an office chair, in a black velvet high-neck mini dress with a tonal tribal print, black tights, black converse high-tops and a cross earring"
+  - src: ./office-goth-2.jpg
+    alt: "standing mirror selfie leaning against the wall with legs crossed, pointing at the camera, in the same black velvet mini dress, black tights and converse"
+colours: ["#020303", "#595955", "#959898", "#c3c9cd", "#777a77"]
