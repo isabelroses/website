@@ -10,6 +10,13 @@ import { Icon } from "astro-icon/components";
 import { PAGES } from "@data/pages";
 import { SYMBOLS } from "@data/craft";
 import { today } from "@lib/today";
+import { upcomingMoons } from "@lib/moon";
+import { formatDate } from "@lib/format";
+
+// four moons on show, out of eight built: enough spares for a few weeks
+// between builds
+const SHOW = 4;
+const moons = upcomingMoons(new Date(), SHOW * 2);
 
 const icons = {
   eye: "evil-eye",
@@ -47,6 +54,38 @@ const { card: todayCard } = today(new Date());
       </div>
       <Moon />
     </div>
+  </section>
+
+  {/* the moons ahead. built with spares: the page script drops any that
+      have passed by the visitor's date and shows the next SHOW */}
+  <section id="moons" class="pb-20 scroll-mt-8">
+    <SectionHead title="the moons ahead" />
+    <ol class="panel grid gap-x-8 sm:grid-cols-2" data-moons>
+      {moons.map((m, i) => (
+        <li
+          data-moon-at={m.date.toISOString()}
+          hidden={i >= SHOW}
+          class="flex items-center gap-3 border-b border-rule py-2 text-sm"
+        >
+          <svg viewBox="-6 -6 12 12" class="size-3 shrink-0" aria-hidden="true">
+            <circle
+              r="5"
+              fill={m.name === "full moon" ? "currentColor" : "none"}
+              stroke="currentColor"
+              stroke-width="1"
+            />
+          </svg>
+          <span class="flex-1">{m.name}</span>
+          <time class="text-muted text-xs" datetime={m.date.toISOString()}>
+            {formatDate(m.date, "long")}
+          </time>
+        </li>
+      ))}
+    </ol>
+    <p class="px-3 pt-4 text-xs text-muted max-w-prose">
+      on a new moon the site goes a shade darker, and on a full moon a soft
+      light rises over the top of every page.
+    </p>
   </section>
 
   <section class="pb-20">
@@ -90,4 +129,12 @@ const { card: todayCard } = today(new Date());
 
   const now = new Date();
   applyToday(document, today(now, now.getTimezoneOffset()));
+
+  // the moons ahead: drop the ones already past, then show the next four
+  let shown = 0;
+  for (const li of document.querySelectorAll<HTMLElement>("[data-moon-at]")) {
+    const ahead = Date.parse(li.dataset.moonAt!) > now.getTime();
+    li.hidden = !ahead || shown >= 4;
+    if (ahead) shown += 1;
+  }
 </script>

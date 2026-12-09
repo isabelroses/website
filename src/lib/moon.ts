@@ -51,3 +51,24 @@ export function moonPath(fraction: number, r: number): string {
   const R = num(r);
   return `M 0 -${R} A ${R} ${R} 0 0 ${outer} 0 ${R} A ${rx} ${R} 0 0 ${inner} 0 -${R} Z`;
 }
+
+// the next `count` new and full moons in order, by the same mean cycle
+export function upcomingMoons(
+  date: Date,
+  count: number,
+): { name: "new moon" | "full moon"; date: Date }[] {
+  const moons: { name: "new moon" | "full moon"; date: Date }[] = [];
+  let from = date;
+  while (moons.length < count) {
+    const full = nextMoon(from, "full moon");
+    const fresh = nextMoon(from, "new moon");
+    const next =
+      full < fresh
+        ? { name: "full moon" as const, date: full }
+        : { name: "new moon" as const, date: fresh };
+    moons.push(next);
+    // a day on, so nextMoon's "less than a day off" rule moves past it
+    from = new Date(next.date.getTime() + 86_400_000);
+  }
+  return moons;
+}
