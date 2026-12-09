@@ -181,6 +181,12 @@ const structuredData = published
       title="isabel"
       href={new URL("feed.xml", Astro.site)}
     />
+    <link
+      rel="alternate"
+      type="application/atom+xml"
+      title="isabel · collection"
+      href={new URL("collection/feed.xml", Astro.site)}
+    />
     {indexable ? (
       <link rel="canonical" href={canonical} />
     ) : (
