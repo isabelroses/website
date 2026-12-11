@@ -1,4 +1,5 @@
 ---
+import Carousel from "@components/Carousel.astro";
 import ExternalLink from "@components/ExternalLink.astro";
 import { Image } from "astro:assets";
 import { formatDate } from "@lib/format";
@@ -10,6 +11,7 @@ interface Props {
 }
 const { look, eager = false } = Astro.props;
 const { theme, text, date, url, source, photos } = look.data;
+const name = theme ?? "untitled";
 const { colours } = look.data;
 const groups = creditGroups(look);
 const brands = (look.data.credits ?? []).map((c) => c.brand.toLowerCase());
@@ -30,7 +32,7 @@ const brands = (look.data.credits ?? []).map((c) => c.brand.toLowerCase());
         href={lookPath(look)}
         class="hover:underline underline-offset-8 decoration-1"
       >
-        {theme ?? "untitled"}
+        {name}
       </a>
     </h2>
     {text && <p class="text-muted text-sm max-w-prose">{text}</p>}
@@ -66,35 +68,37 @@ const brands = (look.data.credits ?? []).map((c) => c.brand.toLowerCase());
       <ExternalLink href={url}>on {source}</ExternalLink>
     </p>
   </div>
-  <div class="grid gap-2 sm:order-1">
-    {photos.map((photo) => (
-      <figure class="relative">
-        <Image
-          src={photo.src}
-          alt={photo.alt}
-          widths={[480, 800, 1200]}
-          sizes="(min-width: 640px) 45vw, 100vw"
-          loading={eager ? "eager" : "lazy"}
-          fetchpriority={eager ? "high" : undefined}
-          data-lightbox-photo
-          data-lightbox-title={theme ?? "untitled"}
-          class="w-full h-auto"
-        />
-        <button
-          type="button"
-          data-lightbox-trigger
-          aria-label={`enlarge ${theme ?? "look"} photo`}
-          class="absolute inset-0 w-full cursor-zoom-in"
-          hidden
-        >
-          <span
-            aria-hidden="true"
-            class="absolute bottom-3 right-3 border border-rule bg-bg px-2 py-1 text-xs text-fg"
+  <div class="sm:order-1">
+    <Carousel label={`${name} photos`} count={photos.length}>
+      {photos.map((photo, i) => (
+        <figure class="relative">
+          <Image
+            src={photo.src}
+            alt={photo.alt}
+            widths={[480, 800, 1200]}
+            sizes="(min-width: 640px) 45vw, 100vw"
+            loading={eager && i === 0 ? "eager" : "lazy"}
+            fetchpriority={eager && i === 0 ? "high" : undefined}
+            data-lightbox-photo
+            data-lightbox-title={name}
+            class="w-full h-auto"
+          />
+          <button
+            type="button"
+            data-lightbox-trigger
+            aria-label={`enlarge ${theme ?? "look"} photo`}
+            class="absolute inset-0 w-full cursor-zoom-in"
+            hidden
           >
-            view photo ↗
-          </span>
-        </button>
-      </figure>
-    ))}
+            <span
+              aria-hidden="true"
+              class="absolute bottom-3 right-3 border border-rule bg-bg px-2 py-1 text-xs text-fg"
+            >
+              view photo ↗
+            </span>
+          </button>
+        </figure>
+      ))}
+    </Carousel>
   </div>
 </article>

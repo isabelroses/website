@@ -1,6 +1,7 @@
 ---
 import { Image } from "astro:assets";
 import Base from "@layouts/Base.astro";
+import Carousel from "@components/Carousel.astro";
 import PageHeader from "@components/PageHeader.astro";
 import SectionHead from "@components/SectionHead.astro";
 import Row from "@components/Row.astro";
@@ -52,35 +53,28 @@ const neighbours = [
 
   <div class="flex flex-col gap-16">
     {/* each photo fits the screen whole: never taller than the viewport, so
-        a full-length look is seen head to toe without scrolling. several sit
-        side by side on wider screens; each opens at full size */}
-    <section
-      class:list={[
-        "grid items-start gap-4",
-        photos.length > 1 && "sm:grid-cols-2",
-      ]}
-    >
-      {photos.map((photo, i) => (
-        <a
-          href={photo.src.src}
-          class="group/photo mx-auto block w-fit"
-          aria-label={`${photo.alt}, at full size`}
-        >
-          <Image
-            src={photo.src}
-            alt={photo.alt}
-            widths={[640, 1000, 1600]}
-            sizes={
-              photos.length > 1
-                ? "(min-width: 640px) 50vw, 100vw"
-                : "(min-width: 1024px) 900px, 100vw"
-            }
-            loading={i === 0 ? "eager" : "lazy"}
-            fetchpriority={i === 0 ? "high" : undefined}
-            class="block h-auto max-h-[85svh] w-auto max-w-full transition-opacity group-hover/photo:opacity-90"
-          />
-        </a>
-      ))}
+        a full-length look is seen head to toe without scrolling. several
+        take turns in a carousel; each opens at full size */}
+    <section>
+      <Carousel label={`${name} photos`} count={photos.length}>
+        {photos.map((photo, i) => (
+          <a
+            href={photo.src.src}
+            class="group/photo flex justify-center"
+            aria-label={`${photo.alt}, at full size`}
+          >
+            <Image
+              src={photo.src}
+              alt={photo.alt}
+              widths={[640, 1000, 1600]}
+              sizes="(min-width: 1024px) 900px, 100vw"
+              loading={i === 0 ? "eager" : "lazy"}
+              fetchpriority={i === 0 ? "high" : undefined}
+              class="block h-auto max-h-[85svh] w-auto max-w-full transition-opacity group-hover/photo:opacity-90"
+            />
+          </a>
+        ))}
+      </Carousel>
     </section>
 
     {groups.length > 0 && (
