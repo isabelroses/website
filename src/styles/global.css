@@ -1,8 +1,5 @@
 @import "tailwindcss";
 @import "satteri-heading-link/preset.css" layer(base);
-@import "@fontsource/bodoni-moda/latin-400-italic.css";
-@import "@fontsource/ibm-plex-mono/latin-400.css";
-@import "@fontsource/ibm-plex-mono/latin-700.css";
 @plugin "@tailwindcss/typography";
 
 @theme {
@@ -21,8 +18,6 @@
   /* status "down": passes 4.5:1 on both grounds */
   --color-alert: light-dark(#b42318, #ff6b6b);
 
-  --font-serif: "Bodoni Moda", "Didot", "Bodoni 72", serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
   --text-xs: 0.85rem;
 }
 

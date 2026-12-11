@@ -1,5 +1,6 @@
 ---
 import "@styles/global.css";
+import { Font } from "astro:assets";
 import type { SitePage } from "@data/pages";
 import LabelStrip from "@components/LabelStrip.astro";
 import Footer from "@components/Footer.astro";
@@ -7,8 +8,6 @@ import { publicationUri } from "../../sequoia.json";
 import { THEME_KEY } from "@lib/theme";
 import { NEW_MOON_DARK, PALETTE, SKY } from "@data/brand";
 import { ATPROTO, LINKS } from "@data/site";
-import bodoniItalic from "@fontsource/bodoni-moda/files/bodoni-moda-latin-400-italic.woff2?url";
-import ibmPlexMono from "@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff2?url";
 import { documentTitle } from "@lib/identity";
 import { KNOWN_NEW_MOON, SYNODIC_DAYS } from "@lib/moon";
 import { SABBATS, SEASON_BY_MONTH, sabbatOn, sky } from "@lib/sky";
@@ -189,19 +188,10 @@ const structuredData = published
       else delete html.dataset.sabbat;
     </script>
     {/* preload the display and primary body faces so first paint doesn't swap */}
-    <link
-      rel="preload"
-      href={bodoniItalic}
-      as="font"
-      type="font/woff2"
-      crossorigin
-    />
-    <link
-      rel="preload"
-      href={ibmPlexMono}
-      as="font"
-      type="font/woff2"
-      crossorigin
+    <Font cssVariable="--font-serif" preload />
+    <Font
+      cssVariable="--font-mono"
+      preload={[{ weight: 400, style: "normal" }]}
     />
     <link rel="dns-prefetch" href={ATPROTO.pds} />
     <style is:inline set:html={skyStyles} />

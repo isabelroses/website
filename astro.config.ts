@@ -1,4 +1,4 @@
-import { defineConfig } from "astro/config";
+import { defineConfig, fontProviders } from "astro/config";
 import sitemap from "@astrojs/sitemap";
 import { REDIRECTS } from "./src/data/redirects";
 import { atelierDark, atelierLight } from "./src/data/code-themes";
@@ -22,6 +22,52 @@ export default defineConfig({
   build: { format: "file" },
 
   compressHTML: true,
+
+  prefetch: { prefetchAll: true, defaultStrategy: "hover" },
+
+  fonts: [
+    {
+      provider: fontProviders.local(),
+      name: "Bodoni Moda",
+      cssVariable: "--font-serif",
+      fallbacks: ["Didot", "Bodoni 72", "serif"],
+      options: {
+        variants: [
+          {
+            src: [
+              "./node_modules/@fontsource/bodoni-moda/files/bodoni-moda-latin-400-italic.woff2",
+            ],
+            weight: 400,
+            style: "italic",
+          },
+        ],
+      },
+    },
+    {
+      provider: fontProviders.local(),
+      name: "IBM Plex Mono",
+      cssVariable: "--font-mono",
+      fallbacks: ["ui-monospace", "monospace"],
+      options: {
+        variants: [
+          {
+            src: [
+              "./node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff2",
+            ],
+            weight: 400,
+            style: "normal",
+          },
+          {
+            src: [
+              "./node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-700-normal.woff2",
+            ],
+            weight: 700,
+            style: "normal",
+          },
+        ],
+      },
+    },
+  ],
 
   integrations: [
     sitemap(),
