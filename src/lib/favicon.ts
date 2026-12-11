@@ -1,15 +1,16 @@
 import { PALETTE } from "@data/brand";
 
-// the evil eye favicon, drawn at any openness: 1 is public/favicon.svg as it
-// is, wide open for a full moon; 0 is shut for a new moon. the upper lid comes
-// down from its arc (y 7) to meet the lower one (y 25), and the iris shows
-// only through what's still open
-
+// the evil eye favicon, drawn at any openness: wide open it's public/
+// favicon.svg as it is, for a full moon; shut, for a new one. the upper lid
+// comes down from its arc (y 7) to meet the lower one (y 25), and the iris
+// shows only through what's still open
 const OPEN_LID = 7;
 const SHUT_LID = 25;
 
-function eyeIcon(openness: number): string {
-  const lid = OPEN_LID + (1 - openness) * (SHUT_LID - OPEN_LID);
+// a stand-in for the upper lid's y: nothing else in the svg spells it
+const LID = "LID";
+
+function eyeIcon(lid: number | typeof LID): string {
   const ink = PALETTE.dark.fg;
   const almond = `M3 16 C8.5 ${lid} 23.5 ${lid} 29 16 C23.5 25 8.5 25 3 16 Z`;
   return [
@@ -25,9 +26,12 @@ function eyeIcon(openness: number): string {
   ].join("");
 }
 
-// one icon for each of the moon's eight steps (0 new, 4 full), as data urls
-// the head script can swap in: open at full, shut at new, half between
-export const MOON_ICONS = Array.from({ length: 8 }, (_, step) => {
-  const openness = 1 - Math.abs(4 - step) / 4;
-  return `data:image/svg+xml,${encodeURIComponent(eyeIcon(openness))}`;
-});
+// the icon as a data url with the lid left as LID, for the head script to
+// fill in from the night's moon: it opens with the moon's lit fraction, so
+// it's shut at a new moon, half open at a quarter and wide at a full one
+export const EYE_ICON = {
+  url: `data:image/svg+xml,${encodeURIComponent(eyeIcon(LID))}`,
+  lid: LID,
+  open: OPEN_LID,
+  shut: SHUT_LID,
+};

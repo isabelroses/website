@@ -3,7 +3,13 @@ import Carousel from "@components/Carousel.astro";
 import ExternalLink from "@components/ExternalLink.astro";
 import { Image } from "astro:assets";
 import { formatDate } from "@lib/format";
-import { creditGroups, lookName, lookPath, type Look } from "@lib/looks";
+import {
+  creditGroups,
+  lookName,
+  lookPath,
+  lookPhotosStyle,
+  type Look,
+} from "@lib/looks";
 
 interface Props {
   look: Look;
@@ -67,7 +73,7 @@ const brands = (look.data.credits ?? []).map((c) => c.brand.toLowerCase());
       <ExternalLink href={url}>on {source}</ExternalLink>
     </p>
   </div>
-  <div class="sm:order-1">
+  <div class="sm:order-1" style={lookPhotosStyle(look)}>
     <Carousel label={`${name} photos`} count={photos.length}>
       {photos.map((photo, i) => (
         <figure class="relative">

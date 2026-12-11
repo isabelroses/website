@@ -12,7 +12,7 @@ import ibmPlexMono from "@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400
 import { documentTitle } from "@lib/identity";
 import { KNOWN_NEW_MOON, SYNODIC_DAYS } from "@lib/moon";
 import { SABBATS, SEASON_BY_MONTH, sabbatOn, sky } from "@lib/sky";
-import { MOON_ICONS } from "@lib/favicon";
+import { EYE_ICON } from "@lib/favicon";
 
 interface Props {
   page: SitePage;
@@ -151,7 +151,7 @@ const structuredData = published
     {/* dress for the visitor's sky before first paint: the season tints the
         paper, a full or new moon changes the light. the moon sum is
         moonPhase's in lib/moon, which an inline script can't import. the eye
-        in the tab opens with the moon and shuts on a new one, and a sabbat
+        in the tab opens as the moon fills and shuts on a new one, and a sabbat
         gets its note in the nav. the icon link sits above so it's there to
         swap */}
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" data-moon-icon />
@@ -161,7 +161,7 @@ const structuredData = published
         seasons: SEASON_BY_MONTH,
         synodic: SYNODIC_DAYS,
         knownNew: KNOWN_NEW_MOON,
-        moonIcons: MOON_ICONS,
+        eye: EYE_ICON,
         sabbats: sabbatDates,
       }}
     >
@@ -175,7 +175,13 @@ const structuredData = published
       if (step === 4) html.dataset.moon = "full";
       else if (step === 0) html.dataset.moon = "new";
       else delete html.dataset.moon;
-      document.querySelector("[data-moon-icon]").href = moonIcons[step];
+      // lit fraction: 0 new, 0.5 at a quarter, 1 full
+      const lit = (1 - Math.cos((2 * Math.PI * age) / synodic)) / 2;
+      const lid = eye.open + (1 - lit) * (eye.shut - eye.open);
+      document.querySelector("[data-moon-icon]").href = eye.url.replaceAll(
+        eye.lid,
+        lid.toFixed(2),
+      );
       const sabbat = sabbats.find(
         (s) => s.month === now.getMonth() + 1 && s.day === now.getDate(),
       );

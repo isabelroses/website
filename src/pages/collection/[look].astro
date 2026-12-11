@@ -12,6 +12,7 @@ import {
   getLooks,
   lookName,
   lookPath,
+  lookPhotosStyle,
   type Look,
 } from "@lib/looks";
 
@@ -60,7 +61,7 @@ const neighbours = [
     {/* each photo fits the screen whole: never taller than the viewport, so
         a full-length look is seen head to toe without scrolling. several
         take turns in a carousel; each opens at full size */}
-    <section>
+    <section style={lookPhotosStyle(look)}>
       <Carousel label={`${name} photos`} count={photos.length}>
         {photos.map((photo, i) => (
           <a

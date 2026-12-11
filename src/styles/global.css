@@ -326,6 +326,13 @@ html[data-moon="new"] [data-sky-note="new"] {
   animation-duration: 220ms;
 }
 
+/* a look's photos grow from the collection into the look's own page, and
+   settle back on the way out: slower than the page fade, easing in to land */
+::view-transition-group(*.look-photos) {
+  animation-duration: 380ms;
+  animation-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   ::view-transition-group(*),
