@@ -24,9 +24,9 @@ export interface OnRepeat {
 
 // null once the weekly job has stopped: an old snapshot isn't passed off as
 // "the past 30 days"
-export function onRepeat(now = new Date()): OnRepeat | null {
+export function onRepeat(): OnRepeat | null {
   const data = snapshot as Partial<OnRepeat> & Pick<OnRepeat, "days" | "until">;
-  if (!fresh(data, now)) return null;
+  if (!fresh(data)) return null;
   return {
     days: data.days,
     until: data.until,

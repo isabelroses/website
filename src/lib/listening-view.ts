@@ -20,15 +20,11 @@ const relativeUnits = [
 
 // puts a listening() result on the page: every now-playing card and the recent
 // list, which keeps the server's last.fm fallback when there's nothing to show
-export function renderListening(
-  root: ParentNode,
-  result: Listening,
-  fetchFn: typeof fetch = fetch,
-) {
+export function renderListening(root: ParentNode, result: Listening) {
   for (const card of root.querySelectorAll<HTMLAnchorElement>(
     "[data-nowplaying]",
   ))
-    fillCard(card, result, fetchFn);
+    fillCard(card, result);
   const rows = groupByAlbum(result.recent, RECENT_ROWS);
   fillList(root, "recent", rows, (row, plays) => {
     const track = plays[0];
@@ -38,7 +34,7 @@ export function renderListening(
     setText(row, "[data-title]", songs > 1 ? track.album : track.title);
     setText(row, "[data-artist]", track.artist);
     setText(row, "[data-album]", songs > 1 ? `${songs} tracks` : track.album);
-    showThumb(row, track, fetchFn);
+    showThumb(row, track);
     const played = row.querySelector<HTMLTimeElement>("[data-recent-played]");
     if (
       played &&
@@ -59,13 +55,13 @@ export function renderListening(
 
 // a small musicbrainz cover, then the same itunes match the card uses; a
 // track with neither keeps the blank square
-function showThumb(row: ParentNode, track: Track, fetchFn: typeof fetch) {
+function showThumb(row: ParentNode, track: Track) {
   const img = row.querySelector<HTMLImageElement>("[data-cover]");
   if (!img) return;
   img.onload = () => img.classList.remove("opacity-0");
   const tryItunes = async () => {
     img.onerror = () => img.remove();
-    const src = await itunesArt(fetchFn, track, 100);
+    const src = await itunesArt(track, 100);
     if (src) img.src = src;
     else img.remove();
   };
@@ -82,11 +78,7 @@ const setText = (root: ParentNode, selector: string, text: string) => {
   if (el) el.textContent = text;
 };
 
-function fillCard(
-  card: HTMLAnchorElement,
-  { copy, track }: Listening,
-  fetchFn: typeof fetch,
-) {
+function fillCard(card: HTMLAnchorElement, { copy, track }: Listening) {
   setText(card, "[data-np-label]", copy.label);
   setText(card, "[data-np-title]", copy.title);
   setText(card, "[data-np-detail]", copy.detail);
@@ -103,7 +95,7 @@ function fillCard(
     }
   }
   card.href = copy.href;
-  if (track) showArt(card, track, fetchFn);
+  if (track) showArt(card, track);
 }
 
 function relativeAge(timestamp: number, now = Date.now()) {
@@ -130,7 +122,7 @@ function compactAge(timestamp: number, now = Date.now()) {
 }
 
 // musicbrainz cover first, then a same-artist itunes match if that 404s
-function showArt(card: HTMLAnchorElement, track: Track, fetchFn: typeof fetch) {
+function showArt(card: HTMLAnchorElement, track: Track) {
   const art = card.querySelector<HTMLImageElement>("[data-np-art]");
   const fallback = card.querySelector<HTMLElement>("[data-np-art-fallback]");
   if (!art) return;
@@ -141,7 +133,7 @@ function showArt(card: HTMLAnchorElement, track: Track, fetchFn: typeof fetch) {
   };
   const tryItunes = async () => {
     art.onerror = null;
-    const src = await itunesArt(fetchFn, track);
+    const src = await itunesArt(track);
     if (src) art.src = src;
   };
   if (track.coverArt) {

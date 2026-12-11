@@ -17,10 +17,10 @@ const DAYS = 30;
 const until = new Date();
 const since = new Date(until.getTime() - DAYS * 86_400_000);
 
-const plays = await fetchPlaysSince(fetch, { ...ATPROTO, since });
+const plays = await fetchPlaysSince({ ...ATPROTO, since });
 const artists = topArtists(plays, { since, top: 10 });
 const tracks = topTracks(plays, { since, top: 5 });
-const albums = await withCovers(topAlbums(plays, { since, top: 8 }), fetch);
+const albums = await withCovers(topAlbums(plays, { since, top: 8 }));
 const rhythm = listeningRhythm(plays, { since, timeZone: TIME_ZONE });
 
 await writeSnapshot(

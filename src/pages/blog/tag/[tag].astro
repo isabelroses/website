@@ -4,6 +4,7 @@ import PageHeader from "@components/PageHeader.astro";
 import BlogList from "@components/BlogList.astro";
 import { PAGES } from "@data/pages";
 import { getBlogIndex } from "@lib/posts";
+import { pieces } from "@lib/format";
 
 export async function getStaticPaths() {
   const { tags, counts } = await getBlogIndex();
@@ -23,7 +24,7 @@ const { tag, count } = Astro.props;
 >
   <PageHeader page={PAGES.blog} title={`#${tag}`} crumb={`#${tag}`}>
     <p>
-      {count} {count === 1 ? "piece" : "pieces"} tagged #{tag}.
+      {pieces(count)} tagged #{tag}.
     </p>
   </PageHeader>
 

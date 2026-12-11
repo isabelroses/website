@@ -26,11 +26,13 @@ const ring = (count: number, rx: number, ry: number, turn: number) =>
     return { x: Math.round(rx * Math.cos(a)), y: Math.round(ry * Math.sin(a)) };
   });
 const SEAT = 106;
+// the outer ring at its base size
+const [RX, RY] = [320, 250];
 const outer = Math.ceil(FRIENDS.length * 0.62);
 // an ellipse's edge, near enough: 2π·√((rx² + ry²) / 2)
-const edge = 2 * Math.PI * Math.sqrt((320 ** 2 + 250 ** 2) / 2);
+const edge = 2 * Math.PI * Math.sqrt((RX ** 2 + RY ** 2) / 2);
 const grow = Math.max(1, (outer * SEAT) / edge);
-const [rx, ry] = [320 * grow, 250 * grow];
+const [rx, ry] = [RX * grow, RY * grow];
 const seats = [
   ...ring(outer, rx, ry, 0),
   ...ring(FRIENDS.length - outer, 200 * grow, 140 * grow, 0.5),

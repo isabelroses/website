@@ -1,6 +1,6 @@
 import * as v from "valibot";
 import { ATPROTO, LASTFM_PROFILE } from "@data/site";
-import { ok, type Fetch } from "@lib/http";
+import { ok } from "@lib/http";
 import {
   artistNames,
   baseTitle,
@@ -70,11 +70,10 @@ const { did, pds } = ATPROTO;
 const STATUS_URL = `${pds}/xrpc/com.atproto.repo.getRecord?repo=${did}&collection=fm.teal.actor.status&rkey=self`;
 
 async function getJson<T>(
-  fetchFn: Fetch,
   url: string,
   schema: v.GenericSchema<unknown, T>,
 ): Promise<T> {
-  return v.parse(schema, await (await ok(fetchFn, url)).json());
+  return v.parse(schema, await (await ok(url)).json());
 }
 
 const coverArt = (releaseMbId?: string) =>
@@ -129,16 +128,16 @@ export const placeholderCopy = {
   href: LASTFM_PROFILE,
 };
 
-export async function listening(
-  fetchFn: Fetch,
-  { recent = 0, now = Date.now() }: { recent?: number; now?: number } = {},
-): Promise<Listening> {
+export async function listening({
+  recent = 0,
+  now = Date.now(),
+}: { recent?: number; now?: number } = {}): Promise<Listening> {
   // every play tends to be scrobbled twice, so ask for enough to fill
   // `recent` after collapsing, plus the latest play itself
   const limit = Math.min(Math.max(recent * 3 + 1, 1), 100);
   const [status, plays] = await Promise.all([
-    getJson(fetchFn, STATUS_URL, statusRecord).catch(() => null),
-    getJson(fetchFn, playsUrl(pds, did, { limit }), playList).catch(() => null),
+    getJson(STATUS_URL, statusRecord).catch(() => null),
+    getJson(playsUrl(pds, did, { limit }), playList).catch(() => null),
   ]);
 
   const item = status?.value?.item;
@@ -170,13 +169,12 @@ export async function listening(
 
 // keyless fallback for tracks musicbrainz couldn't match; only trust
 // results from the same artist so we never show someone else's cover
-export async function itunesArt(fetchFn: Fetch, track: Track, size = 500) {
+export async function itunesArt(track: Track, size = 500) {
   if (!track.firstArtist) return "";
   const term = encodeURIComponent(
     `${track.firstArtist} ${baseTitle(track.title)}`,
   );
   const data = await getJson(
-    fetchFn,
     `https://itunes.apple.com/search?media=music&entity=song&limit=10&term=${term}`,
     itunesSearch,
   ).catch(() => null);

@@ -1,5 +1,4 @@
 import { getCollection, type CollectionEntry } from "astro:content";
-import { sortPosts } from "@lib/sort-posts";
 import { numberPosts } from "@lib/identity";
 import { byTag } from "@lib/tags";
 
@@ -16,7 +15,25 @@ export const readTime = (post: Post) =>
   (post.rendered?.metadata?.frontmatter as ReadingFrontmatter | undefined)
     ?.minutesRead ?? 1;
 
-export const getPosts = async () => sortPosts(await getCollection("blog"));
+const newestFirst = <T extends { data: { date: Date } }>(a: T, b: T) =>
+  b.data.date.getTime() - a.data.date.getTime();
+
+// every post but drafts, newest first
+export const getPosts = async () =>
+  (await getCollection("blog"))
+    .filter((post) => !post.data.draft)
+    .sort(newestFirst);
+
+// posts grouped by the year they were written (utc), newest year and post
+// first, whatever order they arrive in
+export function byYear<T extends { data: { date: Date } }>(posts: T[]) {
+  // a map keeps insertion order, so the newest year comes first
+  return [
+    ...Map.groupBy([...posts].sort(newestFirst), (post) =>
+      post.data.date.getUTCFullYear(),
+    ),
+  ].map(([year, posts]) => ({ year, posts }));
+}
 
 // an archived post keeps its page, its url and its number, but drops out of
 // every list: the blog index and tags, the homepage, the feed, search, the

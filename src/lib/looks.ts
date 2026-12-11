@@ -10,6 +10,8 @@ export const getLooks = async () =>
 
 export const lookPath = (look: Look) => `/collection/${look.id}`;
 
+export const lookName = (look: Look) => look.data.theme ?? "untitled";
+
 // credits by garment: "ring: regal rose, drop dead"
 export function creditGroups(look: Look) {
   const groups: { key: string; item?: string; brands: string[] }[] = [];

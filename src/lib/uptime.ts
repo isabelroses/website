@@ -3,7 +3,7 @@
 // text and without cors headers, so the browser can't ask it; the weekly job
 // does. only relative imports: the script runs this under plain node
 
-import { ok, type Fetch } from "./http.ts";
+import { ok } from "./http.ts";
 
 const GATUS = "https://status.isabelroses.com/api/v1";
 
@@ -16,17 +16,15 @@ export interface ServiceUptime {
 
 export type Uptimes = Record<string, ServiceUptime>;
 
-const text = async (fetchFn: Fetch, url: string) =>
-  (await (await ok(fetchFn, url)).text()).trim();
+const text = async (url: string) => (await (await ok(url)).text()).trim();
 
 // only the names given are read, so nothing the fleet page leaves out (the
 // media stack) ends up in the snapshot. a gatus that can't list its endpoints
 // fails the run, so a half-read snapshot is never written
 export async function fetchUptime(
   names: string[],
-  fetchFn: Fetch,
 ): Promise<{ services: Uptimes; warnings: string[] }> {
-  const res = await ok(fetchFn, `${GATUS}/endpoints/statuses`, {
+  const res = await ok(`${GATUS}/endpoints/statuses`, {
     what: "gatus",
   });
   const endpoints = (await res.json()) as { name: string; key: string }[];
@@ -37,8 +35,8 @@ export async function fetchUptime(
   for (const { name, key } of wanted) {
     try {
       const base = `${GATUS}/endpoints/${encodeURIComponent(key)}`;
-      const uptime = Number(await text(fetchFn, `${base}/uptimes/30d`));
-      const ms = Number(await text(fetchFn, `${base}/response-times/7d`));
+      const uptime = Number(await text(`${base}/uptimes/30d`));
+      const ms = Number(await text(`${base}/response-times/7d`));
       if (!Number.isFinite(uptime) || !Number.isFinite(ms))
         throw new Error("not a number");
       // kept to the precision the page shows (99.94%), so a wobble in the

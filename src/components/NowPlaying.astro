@@ -82,7 +82,7 @@ const copy = placeholderCopy;
   // the page's one listening() call: every now-playing card, plus the recent
   // list when the page has one. 30 plays, since an album played through
   // folds into a single row of the ten shown
-  const result = await listening(fetch, {
+  const result = await listening({
     recent: document.querySelector("[data-recent]") ? 30 : 0,
   });
   renderListening(document, result);

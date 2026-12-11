@@ -14,6 +14,9 @@ export const formatDate = (
 export const formatReadTime = (minutes: number) =>
   `${minutes} ${minutes === 1 ? "min" : "mins"}`;
 
+// how the site counts writing: "1 piece", "4 pieces"
+export const pieces = (n: number) => `${n} ${n === 1 ? "piece" : "pieces"}`;
+
 // a month as the site writes it, lowercase: "january", "jan", "january 2026"
 export const monthName = (
   date: Date,

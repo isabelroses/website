@@ -134,7 +134,6 @@ const { label, count } = Astro.props;
     // hovered, focused, off screen or behind the lightbox, and stopping
     // for good once someone moves it themselves
     let playing = false;
-    let turning = false;
     let hovered = false;
     let onScreen = false;
     const setPlaying = (on: boolean) => {
@@ -147,11 +146,24 @@ const { label, count } = Astro.props;
     setPlaying(!motion.matches);
     toggle.addEventListener("click", () => setPlaying(!playing));
 
-    // any scroll the slideshow didn't start is someone's swipe, wheel, key
-    // or button press
-    track.addEventListener("scrollend", () => {
-      if (!turning) setPlaying(false);
-      turning = false;
+    // someone moving it themselves: a touch, click or drag on the slides or
+    // buttons, a sideways wheel, or the keys that scroll the track. read from
+    // the input, not the scroll, so it works without scrollend and a swipe
+    // mid-turn still counts
+    const stop = () => setPlaying(false);
+    track.addEventListener("pointerdown", stop);
+    prev.addEventListener("click", stop);
+    next.addEventListener("click", stop);
+    track.addEventListener(
+      "wheel",
+      (event) => {
+        if (Math.abs(event.deltaX) > Math.abs(event.deltaY)) stop();
+      },
+      { passive: true },
+    );
+    const SCROLL_KEYS = ["ArrowLeft", "ArrowRight", "Home", "End"];
+    track.addEventListener("keydown", (event) => {
+      if (SCROLL_KEYS.includes(event.key)) stop();
     });
     carousel.addEventListener("pointerenter", (event) => {
       if (event.pointerType === "mouse") hovered = true;
@@ -170,7 +182,6 @@ const { label, count } = Astro.props;
         track.querySelector(":focus-visible") ||
         document.querySelector("dialog[open]");
       if (waiting) return;
-      turning = true;
       go((index() + 1) % slides.length);
     }, 4000);
 

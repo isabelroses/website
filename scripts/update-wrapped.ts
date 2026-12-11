@@ -41,7 +41,7 @@ const months = new Map<number, PlayRecord[]>(
 
 let added = 0;
 for (const collection of [ALPHA_PLAYS, PLAYS]) {
-  const { plays, newest } = await fetchNewRecords(fetch, {
+  const { plays, newest } = await fetchNewRecords({
     ...ATPROTO,
     collection,
     after: cursors[collection],
@@ -82,7 +82,7 @@ await writeSnapshot(
     months: playsByMonth(unique, { year, timeZone: TIME_ZONE }),
     artists,
     tracks: topTracks(plays, { since, top: 10 }),
-    albums: await withCovers(topAlbums(plays, { since, top: 12 }), fetch),
+    albums: await withCovers(topAlbums(plays, { since, top: 12 })),
   },
   yearEnd < now ? yearEnd : now,
 );

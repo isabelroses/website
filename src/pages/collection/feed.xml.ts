@@ -3,7 +3,7 @@ import { Feed } from "feed";
 import sanitizeHtml from "sanitize-html";
 
 import { PAGES } from "@data/pages";
-import { creditGroups, getLooks, lookPath } from "@lib/looks";
+import { creditGroups, getLooks, lookName, lookPath } from "@lib/looks";
 
 // the looks as their own atom feed, beside the writing one at /feed.xml:
 // each entry is the first photo, the note and the credits
@@ -35,7 +35,8 @@ export const GET: APIRoute = async ({ site }) => {
       .map((line) => `<li>${line}</li>`)
       .join("");
     const content = [
-      `<p><img src="${new URL(photo.src.src, site).href}" alt="${esc(photo.alt)}"></p>`,
+      // esc leaves quotes alone, which text can keep but an attribute can't
+      `<p><img src="${new URL(photo.src.src, site).href}" alt="${esc(photo.alt).replaceAll('"', "&quot;")}"></p>`,
       look.data.text && `<p>${esc(look.data.text)}</p>`,
       credits && `<ul>${credits}</ul>`,
     ]
@@ -43,7 +44,7 @@ export const GET: APIRoute = async ({ site }) => {
       .join("");
 
     feed.addItem({
-      title: look.data.theme ?? "untitled",
+      title: lookName(look),
       id: url,
       link: url,
       date: look.data.date,

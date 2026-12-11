@@ -5,7 +5,7 @@ import { fetchCoven } from "../src/lib/coven.ts";
 import { FRIENDS } from "../src/data/friends.ts";
 import { warn, writeSnapshot } from "./lib/snapshot.ts";
 
-const { posts, warnings } = await fetchCoven(FRIENDS, fetch);
+const { posts, warnings } = await fetchCoven(FRIENDS);
 await writeSnapshot("coven", { posts });
 warn(warnings);
 console.log(

@@ -1,4 +1,4 @@
-import { githubHeaders, githubUrl, ok, readEach, type Fetch } from "./http.ts";
+import { githubHeaders, githubUrl, ok, readEach } from "./http.ts";
 
 export type Stars = Record<string, number>; // "owner/name" -> count
 
@@ -12,12 +12,11 @@ export function repoSlug(url: string | undefined): string | undefined {
 export async function fetchStars(
   slugs: string[],
   previous: Stars,
-  fetchFn: Fetch,
   token?: string,
 ): Promise<{ stars: Stars; warnings: string[] }> {
   const headers = githubHeaders(token);
   const { values, warnings } = await readEach(slugs, previous, async (slug) => {
-    const res = await ok(fetchFn, githubUrl(`/repos/${slug}`), { headers });
+    const res = await ok(githubUrl(`/repos/${slug}`), { headers });
     return ((await res.json()) as { stargazers_count: number })
       .stargazers_count;
   });
@@ -40,7 +39,6 @@ export type Counts = Partial<Record<CountKey, number>>;
 // value rather than dropping to nothing
 export async function fetchCounts(
   previous: Counts,
-  fetchFn: Fetch,
   token?: string,
 ): Promise<{ counts: Counts; warnings: string[] }> {
   const headers = githubHeaders(token);
@@ -50,7 +48,7 @@ export async function fetchCounts(
       q: COUNT_QUERIES[key],
       per_page: "1",
     });
-    const res = await ok(fetchFn, url, { headers });
+    const res = await ok(url, { headers });
     return ((await res.json()) as { total_count: number }).total_count;
   });
   return { counts: values, warnings };

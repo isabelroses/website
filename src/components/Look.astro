@@ -3,22 +3,21 @@ import Carousel from "@components/Carousel.astro";
 import ExternalLink from "@components/ExternalLink.astro";
 import { Image } from "astro:assets";
 import { formatDate } from "@lib/format";
-import { creditGroups, lookPath, type Look } from "@lib/looks";
+import { creditGroups, lookName, lookPath, type Look } from "@lib/looks";
 
 interface Props {
   look: Look;
   eager?: boolean;
 }
 const { look, eager = false } = Astro.props;
-const { theme, text, date, url, source, photos } = look.data;
-const name = theme ?? "untitled";
-const { colours } = look.data;
+const { theme, text, date, url, source, photos, colours } = look.data;
+const name = lookName(look);
 const groups = creditGroups(look);
 const brands = (look.data.credits ?? []).map((c) => c.brand.toLowerCase());
 ---
 
 <article
-  data-look-source={look.data.source}
+  data-look-source={source}
   data-facet-item
   data-look-brands={brands.join("|")}
   class="border-t border-rule pt-4 grid gap-5 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] sm:gap-8"

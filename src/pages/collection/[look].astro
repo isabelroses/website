@@ -7,7 +7,13 @@ import SectionHead from "@components/SectionHead.astro";
 import Row from "@components/Row.astro";
 import { PAGES } from "@data/pages";
 import { formatDate } from "@lib/format";
-import { creditGroups, getLooks, lookPath, type Look } from "@lib/looks";
+import {
+  creditGroups,
+  getLooks,
+  lookName,
+  lookPath,
+  type Look,
+} from "@lib/looks";
 
 // one look at full size: every photo, what's worn, and its colour story with
 // the colours written out
@@ -29,9 +35,8 @@ interface Props {
   older: Look | null;
 }
 const { look, newer, older } = Astro.props;
-const { theme, text, date, url, source, photos } = look.data;
-const name = theme ?? "untitled";
-const { colours } = look.data;
+const { text, date, url, source, photos, colours } = look.data;
+const name = lookName(look);
 const groups = creditGroups(look);
 const neighbours = [
   { entry: older, label: "← older" },
@@ -130,9 +135,7 @@ const neighbours = [
         {neighbours.map(({ entry, label }) => (
           <li>
             <Row href={lookPath(entry)}>
-              <span class="block display text-lg">
-                {entry.data.theme ?? "untitled"}
-              </span>
+              <span class="block display text-lg">{lookName(entry)}</span>
               <span slot="aside" class="text-xs">
                 {label}
               </span>

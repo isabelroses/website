@@ -13,7 +13,7 @@ import { warn, writeData } from "./lib/snapshot.ts";
 
 const RAW = "https://raw.githubusercontent.com/isabelroses/dotfiles/HEAD";
 const get = async (path: string) =>
-  (await ok(fetch, `${RAW}/${path}`, { what: path })).text();
+  (await ok(`${RAW}/${path}`, { what: path })).text();
 
 const endpoints = parseGatus(await get("modules/nixos/services/gatus/me.nix"));
 const fleet = buildFleet(parse(await get("systems/fleet.toml")), endpoints);

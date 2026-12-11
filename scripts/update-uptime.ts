@@ -10,7 +10,6 @@ if (!fleet) throw new Error("no src/data/fleet.json; run `just fleet` first");
 
 const { services, warnings } = await fetchUptime(
   fleet.services.map((s) => s.name),
-  fetch,
 );
 await writeSnapshot("uptime", { services });
 warn(warnings);

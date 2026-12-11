@@ -3,17 +3,13 @@
 
 // a weekly job that's missed six weeks has stopped; past this, a snapshot
 // isn't passed off as current
-export const MAX_AGE_DAYS = 45;
-
-// whether a snapshot taken at `until` is too old to show
-export const isStale = (until: string, now: Date, maxDays = MAX_AGE_DAYS) => {
-  const t = Date.parse(until);
-  return Number.isNaN(t) || now.getTime() - t > maxDays * 86_400_000;
-};
+const MAX_AGE_DAYS = 45;
 
 // a snapshot to show, or null once it's stale: every page reads its weekly
 // data through this, so they all agree on when to stop showing it
-export const fresh = <T extends { until: string }>(
-  snapshot: T,
-  now = new Date(),
-): T | null => (isStale(snapshot.until, now) ? null : snapshot);
+export const fresh = <T extends { until: string }>(snapshot: T): T | null => {
+  const taken = Date.parse(snapshot.until);
+  const stale =
+    Number.isNaN(taken) || Date.now() - taken > MAX_AGE_DAYS * 86_400_000;
+  return stale ? null : snapshot;
+};

@@ -181,8 +181,11 @@ const groups = [[PAGES.home], ...stripGroups(), [PAGES.support]];
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (eye && iris && !still) {
     const REACH = 2.5;
+    // the eye only shows from lg up; narrower, there's nothing to move
+    const shown = matchMedia("(min-width: 64rem)");
     let frame = 0;
     document.addEventListener("pointermove", (event) => {
+      if (!shown.matches) return;
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(() => {
         const box = eye.getBoundingClientRect();

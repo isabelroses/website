@@ -49,37 +49,41 @@ const DESCRIPTIONS: Record<string, string> = {
   tatsumaki: "A MacBook Air",
 };
 
-// the only services that may be published, by fleet.toml key. anything new
-// stays off until it is added here on purpose
-export const ALLOW = new Set([
-  "isabelroses-website",
-  "forgejo",
-  "atuin",
-  "wakapi",
-  "vaultwarden",
-  "kanidm",
-  "immich",
-  "linkwarden",
-  "umami",
-  "matrix",
-  "tranquil",
-  "pds",
-  "mailserver",
-  "nixpkgs-prs-bot",
-  "blahaj",
-  "snot",
-  "quoteit",
-  "gatus",
-  "prometheus",
-  "loki",
-  "grafana",
-  "fluent-bit",
-  "borgbackup",
-  "postgresql",
-  "redis",
-  "nginx",
-  "cloudflared",
-]);
+// the only services that may be published, by fleet.toml key, and how each
+// reads on the page. a service needs an entry here to be published at all,
+// so giving one a label publishes it: anything new stays off until it is
+// added here on purpose
+export const SERVICE_LABELS: Record<string, string> = {
+  "isabelroses-website": "this website",
+  forgejo: "forgejo git",
+  atuin: "atuin sync",
+  wakapi: "wakapi",
+  vaultwarden: "vaultwarden",
+  kanidm: "kanidm sso",
+  immich: "immich photos",
+  linkwarden: "linkwarden bookmarks",
+  umami: "umami analytics",
+  matrix: "matrix",
+  tranquil: "tranquil pds",
+  pds: "bluesky pds",
+  mailserver: "mail",
+  "nixpkgs-prs-bot": "nixpkgs prs bot",
+  blahaj: "blahaj bot",
+  snot: "tangled knot",
+  quoteit: "quoteit quotes",
+  gatus: "gatus checks",
+  prometheus: "prometheus",
+  loki: "loki",
+  grafana: "grafana",
+  "fluent-bit": "fluent bit logs",
+  borgbackup: "borg backups",
+  postgresql: "postgres",
+  redis: "redis",
+  nginx: "nginx",
+  cloudflared: "cloudflare tunnel",
+};
+
+export const ALLOW = new Set(Object.keys(SERVICE_LABELS));
 
 // gatus endpoint name -> the fleet.toml service that provides it
 export const ALIASES: Record<string, string> = {
@@ -169,6 +173,7 @@ function toMachine(name: string, host: Host): Machine {
     .filter(([key, value]) => enabled(value) && ALLOW.has(key))
     .map(([key]) => key)
     .sort();
+  const relayVia = table(host.relay).via;
 
   return {
     name,
@@ -183,8 +188,9 @@ function toMachine(name: string, host: Host): Machine {
           ? "ubuntu"
           : "nixos",
     services,
-    ...(typeof table(host.relay).via === "string"
-      ? { relayVia: table(host.relay).via as string }
+    // a relay through a hidden machine would name it, so it goes unsaid
+    ...(typeof relayVia === "string" && !HIDDEN_MACHINES.includes(relayVia)
+      ? { relayVia }
       : {}),
   };
 }

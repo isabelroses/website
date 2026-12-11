@@ -1,16 +1,12 @@
 // the few http helpers the weekly scripts and the browser share. no imports:
 // the scripts run these under plain node, which knows no @lib alias
 
-// the slice of fetch everything here needs, so tests can pass a plain function
-export type Fetch = (url: string, init?: RequestInit) => Promise<Response>;
-
 // a response that isn't 2xx throws, named by `what` ("pds 500")
 export async function ok(
-  fetchFn: Fetch,
   url: string,
   { what, ...init }: RequestInit & { what?: string } = {},
 ): Promise<Response> {
-  const res = await fetchFn(url, init);
+  const res = await fetch(url, init);
   if (!res.ok)
     throw new Error(what ? `${what} ${res.status}` : `${res.status}`);
   return res;

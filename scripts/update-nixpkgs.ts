@@ -5,7 +5,7 @@
 import { fetchNixpkgs } from "../src/lib/nixpkgs.ts";
 import { GITHUB_TOKEN, writeSnapshot } from "./lib/snapshot.ts";
 
-const data = await fetchNixpkgs(fetch, { token: GITHUB_TOKEN });
+const data = await fetchNixpkgs({ token: GITHUB_TOKEN });
 await writeSnapshot("nixpkgs", data);
 console.log(
   `nixpkgs: ${data.packages.length} packages, ${data.modules.length} modules, latest "${data.recent[0]?.title ?? "—"}"`,

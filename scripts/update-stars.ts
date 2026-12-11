@@ -19,18 +19,13 @@ import {
 
 const previous = (await readData<Stars>("stars")) ?? {};
 const slugs = PROJECTS.flatMap((p) => repoSlug(p.repo) ?? []);
-const { stars, warnings } = await fetchStars(
-  slugs,
-  previous,
-  fetch,
-  GITHUB_TOKEN,
-);
+const { stars, warnings } = await fetchStars(slugs, previous, GITHUB_TOKEN);
 await writeData("stars", stars);
 warn(warnings);
 
 const previousCounts =
   (await readData<{ counts: Counts }>("counts"))?.counts ?? {};
-const counted = await fetchCounts(previousCounts, fetch, GITHUB_TOKEN);
+const counted = await fetchCounts(previousCounts, GITHUB_TOKEN);
 await writeSnapshot("counts", { counts: counted.counts });
 warn(counted.warnings);
 console.log(`counts: ${JSON.stringify(counted.counts)}`);

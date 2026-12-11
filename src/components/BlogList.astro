@@ -4,10 +4,10 @@
 // filters in place and keeps the url in step
 import PostRow from "@components/PostRow.astro";
 import { PAGES } from "@data/pages";
-import { getBlogIndex } from "@lib/posts";
-import { byYear } from "@lib/sort-posts";
+import { byYear, getBlogIndex } from "@lib/posts";
 import { tagPath } from "@lib/tags";
 import { documentTitle } from "@lib/identity";
+import { pieces } from "@lib/format";
 
 interface Props {
   active?: string;
@@ -24,7 +24,6 @@ const filters = [
   })),
 ];
 const selected = active ?? "";
-const pieces = (n: number) => `${n} ${n === 1 ? "piece" : "pieces"}`;
 const shown = active
   ? posts.filter((post) => post.data.tags.includes(active))
   : posts;
@@ -85,6 +84,7 @@ const shown = active
 
 <script>
   import { setFilteredVisibility } from "@lib/filter-animation";
+  import { pieces } from "@lib/format";
 
   const summary = document.querySelector<HTMLElement>(
     "[data-blog-filter-summary]",
@@ -117,8 +117,7 @@ const shown = active
       const count = perYear.get(year) ?? 0;
       year.hidden = count === 0;
       const label = year.querySelector("[data-year-count]");
-      if (label)
-        label.textContent = `${count} ${count === 1 ? "piece" : "pieces"}`;
+      if (label) label.textContent = pieces(count);
     }
     for (const filter of links) {
       if (filter === link) filter.setAttribute("aria-current", "page");

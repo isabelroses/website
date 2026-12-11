@@ -3,7 +3,7 @@
 // maintainer, my recent merged prs, and how many were merged each month.
 // only relative imports: the script runs this under plain node
 
-import { githubHeaders, githubUrl, ok, type Fetch } from "./http.ts";
+import { githubHeaders, githubUrl, ok } from "./http.ts";
 
 const HANDLE = "isabelroses";
 const REPO = "NixOS/nixpkgs";
@@ -49,10 +49,11 @@ export function mergedByMonth(dates: string[], until: Date, months: number) {
   return keys.map((month) => ({ month, merged: counts.get(month)! }));
 }
 
-export async function fetchNixpkgs(
-  fetchFn: Fetch,
-  { token, until = new Date() }: { token?: string; until?: Date },
-): Promise<Nixpkgs> {
+export async function fetchNixpkgs({
+  token,
+}: {
+  token?: string;
+}): Promise<Nixpkgs> {
   const headers = githubHeaders(token);
 
   const search = async <T>(
@@ -66,7 +67,7 @@ export async function fetchNixpkgs(
       page: String(page),
       ...(kind === "issues" && { sort: "updated", order: "desc" }),
     });
-    const res = await ok(fetchFn, url, {
+    const res = await ok(url, {
       headers,
       what: `github ${kind} search`,
     });
@@ -110,7 +111,7 @@ export async function fetchNixpkgs(
     })),
     months: mergedByMonth(
       merged.map((pr) => pr.closed_at),
-      until,
+      new Date(),
       24,
     ),
   };

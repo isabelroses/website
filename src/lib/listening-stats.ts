@@ -1,7 +1,7 @@
 // play-record helpers shared by the live now-playing code and `just listening`.
 // only relative imports: the script runs this under plain node
 
-import { ok, type Fetch } from "./http.ts";
+import { ok } from "./http.ts";
 
 export interface PlayRecord {
   trackName?: string;
@@ -183,17 +183,17 @@ export function topAlbums(
 export const coverUrl = (mbid: string, size: 250 | 500) =>
   `https://coverartarchive.org/release/${mbid.replace(/^mbid:/, "")}/front-${size}`;
 
-const archiveCover = async (mbid: string, fetchFn: Fetch) => {
+const archiveCover = async (mbid: string) => {
   const cover = coverUrl(mbid, 250);
-  const res = await fetchFn(cover, { method: "HEAD" });
+  const res = await fetch(cover, { method: "HEAD" });
   return res.ok ? cover : undefined;
 };
 
 // keyless fallback for albums musicbrainz doesn't know; only the same artist's
 // art is trusted, so another band's cover never turns up
-async function itunesCover({ album, artist }: AlbumStats, fetchFn: Fetch) {
+async function itunesCover({ album, artist }: AlbumStats) {
   const term = encodeURIComponent(`${artist} ${album}`);
-  const res = await fetchFn(
+  const res = await fetch(
     `https://itunes.apple.com/search?media=music&entity=album&limit=10&term=${term}`,
   );
   if (!res.ok) return undefined;
@@ -206,16 +206,13 @@ async function itunesCover({ album, artist }: AlbumStats, fetchFn: Fetch) {
 
 // asks once a week, so the page never shows a broken cover: an album keeps a
 // cover only when one is really there. the archive first, then itunes
-export async function withCovers(
-  albums: AlbumStats[],
-  fetchFn: Fetch,
-): Promise<AlbumStats[]> {
+export async function withCovers(albums: AlbumStats[]): Promise<AlbumStats[]> {
   return Promise.all(
     albums.map(async (album) => {
       const cover =
         (album.mbid &&
-          (await archiveCover(album.mbid, fetchFn).catch(() => undefined))) ||
-        (await itunesCover(album, fetchFn).catch(() => undefined));
+          (await archiveCover(album.mbid).catch(() => undefined))) ||
+        (await itunesCover(album).catch(() => undefined));
       return cover ? { ...album, cover } : album;
     }),
   );
@@ -281,19 +278,20 @@ interface PlayPage {
 // a collection a page of 100 at a time, newest first, for the caller to stop
 // reading whenever it has enough. running out of pages throws, so a half-read
 // history is never mistaken for the whole one; so does a pds that fails
-async function* playPages(
-  fetchFn: Fetch,
-  {
-    pds,
-    did,
-    collection,
-    maxPages,
-  }: { pds: string; did: string; collection: string; maxPages: number },
-): AsyncGenerator<PlayPage> {
+async function* playPages({
+  pds,
+  did,
+  collection,
+  maxPages,
+}: {
+  pds: string;
+  did: string;
+  collection: string;
+  maxPages: number;
+}): AsyncGenerator<PlayPage> {
   let cursor: string | undefined;
   for (let page = 0; page < maxPages; page++) {
     const res = await ok(
-      fetchFn,
       playsUrl(pds, did, { limit: 100, cursor, collection }),
       { what: "pds" },
     );
@@ -308,23 +306,20 @@ async function* playPages(
 // plays since `since`. an old-dated record (an import, a late sync) is
 // skipped rather than taken as the end; reading stops once a whole page is
 // older than `since`
-export async function fetchPlaysSince(
-  fetchFn: Fetch,
-  {
-    since,
-    collection = PLAYS,
-    maxPages = 300,
-    ...where
-  }: {
-    pds: string;
-    did: string;
-    since: Date;
-    collection?: string;
-    maxPages?: number;
-  },
-): Promise<PlayRecord[]> {
+export async function fetchPlaysSince({
+  since,
+  collection = PLAYS,
+  maxPages = 300,
+  ...where
+}: {
+  pds: string;
+  did: string;
+  since: Date;
+  collection?: string;
+  maxPages?: number;
+}): Promise<PlayRecord[]> {
   const plays: PlayRecord[] = [];
-  for await (const { records } of playPages(fetchFn, {
+  for await (const { records } of playPages({
     ...where,
     collection,
     maxPages,
@@ -387,7 +382,9 @@ export function splitByMonth(
     const date = new Date(at);
     if (date.getUTCFullYear() !== year) continue;
     const month = date.getUTCMonth();
-    months.set(month, [...(months.get(month) ?? []), slim(play)]);
+    const inMonth = months.get(month);
+    if (inMonth) inMonth.push(slim(play));
+    else months.set(month, [slim(play)]);
   }
   return months;
 }
@@ -398,23 +395,20 @@ export function splitByMonth(
 // import of past listening is read in full, not mistaken for the end. with no
 // `after`, the whole collection is read. returns the newest key, to pass as
 // `after` next time
-export async function fetchNewRecords(
-  fetchFn: Fetch,
-  {
-    after,
-    maxPages = 3000,
-    ...where
-  }: {
-    pds: string;
-    did: string;
-    collection: string;
-    after?: string;
-    maxPages?: number;
-  },
-): Promise<{ plays: PlayRecord[]; newest?: string }> {
+export async function fetchNewRecords({
+  after,
+  maxPages = 3000,
+  ...where
+}: {
+  pds: string;
+  did: string;
+  collection: string;
+  after?: string;
+  maxPages?: number;
+}): Promise<{ plays: PlayRecord[]; newest?: string }> {
   const plays: PlayRecord[] = [];
   let newest: string | undefined;
-  for await (const { records } of playPages(fetchFn, { ...where, maxPages })) {
+  for await (const { records } of playPages({ ...where, maxPages })) {
     for (const record of records) {
       const rkey = record.uri.split("/").at(-1)!;
       if (after !== undefined && rkey <= after) return { plays, newest };

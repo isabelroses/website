@@ -4,7 +4,7 @@
 
 import { getElementsByTagName, textContent } from "domutils";
 import { parseDocument } from "htmlparser2";
-import { ok, type Fetch } from "./http.ts";
+import { ok } from "./http.ts";
 
 export interface CovenPost {
   name: string;
@@ -90,27 +90,25 @@ export function newestEntry(xml: string, base: string) {
     : undefined;
 }
 
-const text = async (fetchFn: Fetch, url: string) =>
-  (await ok(fetchFn, url, { signal: AbortSignal.timeout(10_000) })).text();
+const text = async (url: string) =>
+  (await ok(url, { signal: AbortSignal.timeout(10_000) })).text();
 
 export async function fetchCoven(
   friends: { name: string; link: string }[],
-  fetchFn: Fetch,
-  { now = new Date() }: { now?: Date } = {},
 ): Promise<{ posts: CovenPost[]; warnings: string[] }> {
   const warnings: string[] = [];
-  const since = now.getTime() - RECENT_DAYS * 86_400_000;
+  const since = Date.now() - RECENT_DAYS * 86_400_000;
   const results = await Promise.all(
     friends.map(async ({ name, link }) => {
       try {
         const home = new URL(link).toString();
-        const linked = findFeed(await text(fetchFn, home), home);
+        const linked = findFeed(await text(home), home);
         const candidates = linked
           ? [linked]
           : FEED_PATHS.map((path) => new URL(path, home).toString());
         let entry: ReturnType<typeof newestEntry>;
         for (const feed of candidates) {
-          entry = newestEntry(await text(fetchFn, feed).catch(() => ""), feed);
+          entry = newestEntry(await text(feed).catch(() => ""), feed);
           if (entry) break;
         }
         if (!entry || Date.parse(entry.date) < since) return [];
