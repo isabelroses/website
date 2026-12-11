@@ -1,0 +1,27 @@
+theme: "unholy errands"
+date: 2026-12-11T00:00:00Z
+url: https://www.instagram.com/p/DgzZXeYDdaX/
+source: instagram
+credits:
+  - brand: Drop Dead
+    item: shirt
+  - brand: Minga
+    item: jeans
+  - brand: Drop Dead
+    item: ring
+  - brand: Drop Dead
+    item: hairpins
+  - brand: Drop Dead
+    item: earrings
+  - brand: Converse
+    item: shoes
+photos:
+  - src: ./unholy-errands.jpg
+    alt: "crouching mirror selfie holding a closed butterfly knife, in an oversized washed black t-shirt, wide-leg charcoal jeans with frayed patchwork seams, black converse high-tops, silver hair clips and a cross earring"
+  - src: ./unholy-errands-2.jpg
+    alt: "sitting cross-legged on the floor in front of the mirror, one hand raised in a claw, eyes looking up, in the same washed black t-shirt and frayed charcoal jeans"
+  - src: ./unholy-errands-3.jpg
+    alt: "sitting on the floor with one knee up and a hand flat on the floorboards, a dark tattoo on the forearm, in the washed black t-shirt, frayed jeans and converse"
+  - src: ./unholy-errands-4.jpg
+    alt: "seated mirror selfie with one hand on the floor, wide-eyed stare over the phone, the edge of the mirror in frame, same outfit"
+colours: ["#c7b8aa", "#060605", "#2b2826", "#a6998a", "#74685b"]
