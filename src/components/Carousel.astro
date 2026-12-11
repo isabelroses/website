@@ -1,0 +1,181 @@
+---
+// a row of slides, one in view at a time, for posts with several photos.
+// every direct child of the slot is a slide. scroll-snap does the work, so it
+// swipes and scrolls with no script; the script adds the buttons, the count
+// and the slideshow (off for anyone who asks for reduced motion).
+// a single slide is passed through untouched.
+interface Props {
+  label: string;
+  count: number;
+}
+const { label, count } = Astro.props;
+---
+
+{count < 2 ? (
+  <slot />
+) : (
+  <div
+    data-carousel
+    role="region"
+    aria-roledescription="carousel"
+    aria-label={label}
+    class="flex flex-col gap-2"
+  >
+    <div
+      data-carousel-track
+      class="flex snap-x snap-mandatory items-center overflow-x-auto overscroll-x-contain *:w-full *:shrink-0 *:snap-center *:snap-always"
+    >
+      <slot />
+    </div>
+    <div
+      data-carousel-controls
+      class="flex items-center justify-between"
+      hidden
+    >
+      <button
+        type="button"
+        data-carousel-prev
+        aria-label="previous photo"
+        class="btn px-3 py-1 text-xs disabled:pointer-events-none disabled:opacity-30"
+      >
+        ←
+      </button>
+      <div class="flex items-center gap-3">
+        <p
+          data-carousel-status
+          class="care text-xs tabular-nums"
+          aria-live="polite"
+        >
+          <span data-carousel-current>1</span> / {count}
+        </p>
+        <button
+          type="button"
+          data-carousel-toggle
+          class="care text-xs underline-offset-4 hover:underline"
+        >
+          pause
+        </button>
+      </div>
+      <button
+        type="button"
+        data-carousel-next
+        aria-label="next photo"
+        class="btn px-3 py-1 text-xs disabled:pointer-events-none disabled:opacity-30"
+      >
+        →
+      </button>
+    </div>
+  </div>
+)}
+
+<style>
+  /* the scrollbar stays until the buttons can stand in for it */
+  [data-carousel-ready] [data-carousel-track] {
+    scrollbar-width: none;
+  }
+  [data-carousel-ready] [data-carousel-track]::-webkit-scrollbar {
+    display: none;
+  }
+</style>
+
+<script>
+  const motion = matchMedia("(prefers-reduced-motion: reduce)");
+  const find = <T extends HTMLElement>(root: HTMLElement, name: string) =>
+    root.querySelector<T>(`[data-carousel-${name}]`);
+
+  for (const carousel of document.querySelectorAll<HTMLElement>(
+    "[data-carousel]",
+  )) {
+    const track = find(carousel, "track");
+    const controls = find(carousel, "controls");
+    const prev = find<HTMLButtonElement>(carousel, "prev");
+    const next = find<HTMLButtonElement>(carousel, "next");
+    const toggle = find<HTMLButtonElement>(carousel, "toggle");
+    const status = find(carousel, "status");
+    const current = find(carousel, "current");
+    if (!track || !controls || !prev || !next || !toggle || !status || !current)
+      continue;
+
+    const slides = [...track.children] as HTMLElement[];
+    slides.forEach((slide, i) => {
+      slide.setAttribute("role", "group");
+      slide.setAttribute("aria-roledescription", "slide");
+      slide.setAttribute("aria-label", `${i + 1} of ${slides.length}`);
+    });
+
+    // slides are the track's full width, so the index is how many widths in
+    const index = () =>
+      Math.round(track.scrollLeft / Math.max(track.clientWidth, 1));
+    const go = (to: number) =>
+      track.scrollTo({
+        left: to * track.clientWidth,
+        behavior: motion.matches ? "auto" : "smooth",
+      });
+    const update = () => {
+      const at = index();
+      current.textContent = String(at + 1);
+      prev.disabled = at === 0;
+      next.disabled = at === slides.length - 1;
+    };
+
+    let frame = 0;
+    track.addEventListener(
+      "scroll",
+      () => {
+        cancelAnimationFrame(frame);
+        frame = requestAnimationFrame(update);
+      },
+      { passive: true },
+    );
+    prev.addEventListener("click", () => go(index() - 1));
+    next.addEventListener("click", () => go(index() + 1));
+
+    // it turns over on its own every few seconds, waiting while it's
+    // hovered, focused, off screen or behind the lightbox, and stopping
+    // for good once someone moves it themselves
+    let playing = false;
+    let turning = false;
+    let hovered = false;
+    let onScreen = false;
+    const setPlaying = (on: boolean) => {
+      playing = on;
+      toggle.textContent = on ? "pause" : "play";
+      toggle.setAttribute("aria-label", `${on ? "pause" : "play"} slideshow`);
+      // a count read aloud every few seconds is noise, so only when still
+      status.setAttribute("aria-live", on ? "off" : "polite");
+    };
+    setPlaying(!motion.matches);
+    toggle.addEventListener("click", () => setPlaying(!playing));
+
+    // any scroll the slideshow didn't start is someone's swipe, wheel, key
+    // or button press
+    track.addEventListener("scrollend", () => {
+      if (!turning) setPlaying(false);
+      turning = false;
+    });
+    carousel.addEventListener("pointerenter", (event) => {
+      if (event.pointerType === "mouse") hovered = true;
+    });
+    carousel.addEventListener("pointerleave", () => (hovered = false));
+    new IntersectionObserver(([entry]) => {
+      onScreen = entry?.isIntersecting ?? false;
+    }).observe(carousel);
+
+    setInterval(() => {
+      const waiting =
+        !playing ||
+        hovered ||
+        !onScreen ||
+        document.hidden ||
+        track.querySelector(":focus-visible") ||
+        document.querySelector("dialog[open]");
+      if (waiting) return;
+      turning = true;
+      go((index() + 1) % slides.length);
+    }, 4000);
+
+    controls.hidden = false;
+    carousel.dataset.carouselReady = "";
+    update();
+  }
+</script>
