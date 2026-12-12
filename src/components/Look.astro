@@ -1,4 +1,5 @@
 ---
+import Arrow from "@components/Arrow.astro";
 import Carousel from "@components/Carousel.astro";
 import ExternalLink from "@components/ExternalLink.astro";
 import { Image } from "astro:assets";
@@ -16,7 +17,7 @@ interface Props {
   eager?: boolean;
 }
 const { look, eager = false } = Astro.props;
-const { theme, text, date, url, source, photos, colours } = look.data;
+const { text, date, url, source, photos, colours } = look.data;
 const name = lookName(look);
 const groups = creditGroups(look);
 const brands = (look.data.credits ?? []).map((c) => c.brand.toLowerCase());
@@ -74,7 +75,11 @@ const brands = (look.data.credits ?? []).map((c) => c.brand.toLowerCase());
     </p>
   </div>
   <div class="sm:order-1" style={lookPhotosStyle(look)}>
-    <Carousel label={`${name} photos`} count={photos.length}>
+    <Carousel
+      label={`${name} photos`}
+      count={photos.length}
+      height="h-[26rem] sm:h-[34rem]"
+    >
       {photos.map((photo, i) => (
         <figure class="relative">
           <Image
@@ -91,7 +96,7 @@ const brands = (look.data.credits ?? []).map((c) => c.brand.toLowerCase());
           <button
             type="button"
             data-lightbox-trigger
-            aria-label={`enlarge ${theme ?? "look"} photo`}
+            aria-label={`enlarge ${name} photo`}
             class="absolute inset-0 w-full cursor-zoom-in"
             hidden
           >
@@ -99,7 +104,7 @@ const brands = (look.data.credits ?? []).map((c) => c.brand.toLowerCase());
               aria-hidden="true"
               class="absolute bottom-3 right-3 border border-rule bg-bg px-2 py-1 text-xs text-fg"
             >
-              view photo ↗
+              <Arrow dir="up-right">view photo</Arrow>
             </span>
           </button>
         </figure>

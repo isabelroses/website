@@ -1,4 +1,5 @@
 ---
+import NeighbourRows from "@components/NeighbourRows.astro";
 import { Image } from "astro:assets";
 import Base from "@layouts/Base.astro";
 import Carousel from "@components/Carousel.astro";
@@ -39,10 +40,10 @@ const { look, newer, older } = Astro.props;
 const { text, date, url, source, photos, colours } = look.data;
 const name = lookName(look);
 const groups = creditGroups(look);
-const neighbours = [
-  { entry: older, label: "← older" },
-  { entry: newer, label: "newer →" },
-].filter((n): n is { entry: Look; label: string } => n.entry !== null);
+const row = (entry: Look) => ({
+  href: lookPath(entry),
+  title: lookName(entry),
+});
 ---
 
 <Base
@@ -60,9 +61,13 @@ const neighbours = [
   <div class="flex flex-col gap-16">
     {/* each photo fits the screen whole: never taller than the viewport, so
         a full-length look is seen head to toe without scrolling. several
-        take turns in a carousel; each opens at full size */}
+        sit side by side in a row to swipe; each opens at full size */}
     <section style={lookPhotosStyle(look)}>
-      <Carousel label={`${name} photos`} count={photos.length}>
+      <Carousel
+        label={`${name} photos`}
+        count={photos.length}
+        height="h-[min(85svh,56rem)]"
+      >
         {photos.map((photo, i) => (
           <a
             href={photo.src.src}
@@ -128,21 +133,13 @@ const neighbours = [
         <li>
           <Row href={url} external>
             <span class="block">seen on {source}</span>
-            <span slot="aside" class="text-xs">
-              ↗
-            </span>
           </Row>
         </li>
-        {neighbours.map(({ entry, label }) => (
-          <li>
-            <Row href={lookPath(entry)}>
-              <span class="block display text-lg">{lookName(entry)}</span>
-              <span slot="aside" class="text-xs">
-                {label}
-              </span>
-            </Row>
-          </li>
-        ))}
+        <NeighbourRows
+          older={older && row(older)}
+          newer={newer && row(newer)}
+          titleClass="display text-lg"
+        />
       </ol>
     </section>
   </div>

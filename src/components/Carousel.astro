@@ -1,14 +1,16 @@
 ---
-// a row of slides, one in view at a time, for posts with several photos.
-// every direct child of the slot is a slide. scroll-snap does the work, so it
-// swipes and scrolls with no script; the script adds the buttons, the count
-// and the slideshow (off for anyone who asks for reduced motion).
-// a single slide is passed through untouched.
+import Arrow from "@components/Arrow.astro";
+// a row of photos side by side at one height, the next peeking in from the
+// right, for posts with several. every direct child of the slot is a slide.
+// scroll-snap does the work, so it swipes and scrolls with no script; the
+// script adds the arrows. a single slide is passed through untouched.
 interface Props {
   label: string;
   count: number;
+  // the row's height, as a class: every photo is drawn this tall
+  height: string;
 }
-const { label, count } = Astro.props;
+const { label, count, height } = Astro.props;
 ---
 
 {count < 2 ? (
@@ -19,57 +21,52 @@ const { label, count } = Astro.props;
     role="region"
     aria-roledescription="carousel"
     aria-label={label}
-    class="flex flex-col gap-2"
+    class="group/carousel relative"
   >
     <div
       data-carousel-track
-      class="flex snap-x snap-mandatory items-center overflow-x-auto overscroll-x-contain *:w-full *:shrink-0 *:snap-center *:snap-always"
+      class:list={[
+        "relative flex gap-2 snap-x snap-mandatory overflow-x-auto overscroll-x-contain",
+        height,
+      ]}
     >
       <slot />
     </div>
-    <div
-      data-carousel-controls
-      class="flex items-center justify-between"
-      hidden
-    >
+    {(["left", "right"] as const).map((dir) => (
       <button
         type="button"
-        data-carousel-prev
-        aria-label="previous photo"
-        class="btn px-3 py-1 text-xs disabled:pointer-events-none disabled:opacity-30"
+        data-carousel-arrow
+        aria-label={`${dir === "left" ? "previous" : "next"} photo`}
+        class:list={[
+          "absolute top-1/2 -translate-y-1/2 grid size-9 place-items-center border border-rule bg-bg/90 text-[0.9rem] text-fg opacity-0 transition-[opacity,left,right] duration-200 group-hover/carousel:opacity-100 focus-visible:opacity-100 disabled:invisible",
+          dir === "left"
+            ? "left-[calc(var(--in-view-left,0px)+0.5rem)]"
+            : "right-[calc(var(--in-view-right,0px)+0.5rem)]",
+        ]}
+        hidden
       >
-        ←
+        <Arrow dir={dir} />
       </button>
-      <div class="flex items-center gap-3">
-        <p
-          data-carousel-status
-          class="care text-xs tabular-nums"
-          aria-live="polite"
-        >
-          <span data-carousel-current>1</span> / {count}
-        </p>
-        <button
-          type="button"
-          data-carousel-toggle
-          class="care text-xs underline-offset-4 hover:underline"
-        >
-          pause
-        </button>
-      </div>
-      <button
-        type="button"
-        data-carousel-next
-        aria-label="next photo"
-        class="btn px-3 py-1 text-xs disabled:pointer-events-none disabled:opacity-30"
-      >
-        →
-      </button>
-    </div>
+    ))}
   </div>
 )}
 
 <style>
-  /* the scrollbar stays until the buttons can stand in for it */
+  /* each slide takes the row's height and its photo's own width, never so
+     wide the next can't peek in; a photo wider than that is cropped */
+  [data-carousel-track] > :global(*) {
+    height: 100%;
+    max-width: 85%;
+    flex-shrink: 0;
+    scroll-snap-align: start;
+  }
+  [data-carousel-track] :global(img) {
+    height: 100%;
+    width: auto;
+    max-width: 100%;
+    object-fit: cover;
+  }
+  /* the scrollbar stays until the arrows can stand in for it */
   [data-carousel-ready] [data-carousel-track] {
     scrollbar-width: none;
   }
@@ -80,21 +77,15 @@ const { label, count } = Astro.props;
 
 <script>
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
-  const find = <T extends HTMLElement>(root: HTMLElement, name: string) =>
-    root.querySelector<T>(`[data-carousel-${name}]`);
 
   for (const carousel of document.querySelectorAll<HTMLElement>(
     "[data-carousel]",
   )) {
-    const track = find(carousel, "track");
-    const controls = find(carousel, "controls");
-    const prev = find<HTMLButtonElement>(carousel, "prev");
-    const next = find<HTMLButtonElement>(carousel, "next");
-    const toggle = find<HTMLButtonElement>(carousel, "toggle");
-    const status = find(carousel, "status");
-    const current = find(carousel, "current");
-    if (!track || !controls || !prev || !next || !toggle || !status || !current)
-      continue;
+    const [prev, next] = carousel.querySelectorAll<HTMLButtonElement>(
+      "[data-carousel-arrow]",
+    );
+    const track = carousel.querySelector<HTMLElement>("[data-carousel-track]");
+    if (!track || !prev || !next) continue;
 
     const slides = [...track.children] as HTMLElement[];
     slides.forEach((slide, i) => {
@@ -103,21 +94,43 @@ const { label, count } = Astro.props;
       slide.setAttribute("aria-label", `${i + 1} of ${slides.length}`);
     });
 
-    // slides are the track's full width, so the index is how many widths in
-    const index = () =>
-      Math.round(track.scrollLeft / Math.max(track.clientWidth, 1));
-    const go = (to: number) =>
+    // slides vary in width, so step to the next or last slide's edge rather
+    // than by a fixed amount. the track is positioned, so offsetLeft is from
+    // its start
+    const go = (slide: HTMLElement | undefined) =>
+      slide &&
       track.scrollTo({
-        left: to * track.clientWidth,
+        left: slide.offsetLeft,
         behavior: motion.matches ? "auto" : "smooth",
       });
-    const update = () => {
-      const at = index();
-      current.textContent = String(at + 1);
-      prev.disabled = at === 0;
-      next.disabled = at === slides.length - 1;
-    };
+    prev.addEventListener("click", () =>
+      go(slides.findLast((s) => s.offsetLeft < track.scrollLeft - 1)),
+    );
+    next.addEventListener("click", () =>
+      go(slides.find((s) => s.offsetLeft > track.scrollLeft + 1)),
+    );
 
+    // the arrows sit on the photo wholly in view, not the row's edges, or the
+    // next would land on the sliver peeking in. mid-swipe no photo is whole,
+    // so they stay where they were until it settles
+    const update = () => {
+      const { scrollLeft, clientWidth, scrollWidth } = track;
+      prev.disabled = scrollLeft < 1;
+      next.disabled = scrollLeft + clientWidth >= scrollWidth - 1;
+      const inView = slides.find(
+        (s) =>
+          s.offsetLeft >= scrollLeft - 1 &&
+          s.offsetLeft + s.offsetWidth <= scrollLeft + clientWidth + 1,
+      );
+      if (!inView) return;
+      const left = inView.offsetLeft - scrollLeft;
+      carousel.style.setProperty("--in-view-left", `${left}px`);
+      carousel.style.setProperty(
+        "--in-view-right",
+        `${clientWidth - left - inView.offsetWidth}px`,
+      );
+    };
+    new ResizeObserver(update).observe(track);
     let frame = 0;
     track.addEventListener(
       "scroll",
@@ -127,65 +140,8 @@ const { label, count } = Astro.props;
       },
       { passive: true },
     );
-    prev.addEventListener("click", () => go(index() - 1));
-    next.addEventListener("click", () => go(index() + 1));
 
-    // it turns over on its own every few seconds, waiting while it's
-    // hovered, focused, off screen or behind the lightbox, and stopping
-    // for good once someone moves it themselves
-    let playing = false;
-    let hovered = false;
-    let onScreen = false;
-    const setPlaying = (on: boolean) => {
-      playing = on;
-      toggle.textContent = on ? "pause" : "play";
-      toggle.setAttribute("aria-label", `${on ? "pause" : "play"} slideshow`);
-      // a count read aloud every few seconds is noise, so only when still
-      status.setAttribute("aria-live", on ? "off" : "polite");
-    };
-    setPlaying(!motion.matches);
-    toggle.addEventListener("click", () => setPlaying(!playing));
-
-    // someone moving it themselves: a touch, click or drag on the slides or
-    // buttons, a sideways wheel, or the keys that scroll the track. read from
-    // the input, not the scroll, so it works without scrollend and a swipe
-    // mid-turn still counts
-    const stop = () => setPlaying(false);
-    track.addEventListener("pointerdown", stop);
-    prev.addEventListener("click", stop);
-    next.addEventListener("click", stop);
-    track.addEventListener(
-      "wheel",
-      (event) => {
-        if (Math.abs(event.deltaX) > Math.abs(event.deltaY)) stop();
-      },
-      { passive: true },
-    );
-    const SCROLL_KEYS = ["ArrowLeft", "ArrowRight", "Home", "End"];
-    track.addEventListener("keydown", (event) => {
-      if (SCROLL_KEYS.includes(event.key)) stop();
-    });
-    carousel.addEventListener("pointerenter", (event) => {
-      if (event.pointerType === "mouse") hovered = true;
-    });
-    carousel.addEventListener("pointerleave", () => (hovered = false));
-    new IntersectionObserver(([entry]) => {
-      onScreen = entry?.isIntersecting ?? false;
-    }).observe(carousel);
-
-    setInterval(() => {
-      const waiting =
-        !playing ||
-        hovered ||
-        !onScreen ||
-        document.hidden ||
-        track.querySelector(":focus-visible") ||
-        document.querySelector("dialog[open]");
-      if (waiting) return;
-      go((index() + 1) % slides.length);
-    }, 4000);
-
-    controls.hidden = false;
+    prev.hidden = next.hidden = false;
     carousel.dataset.carouselReady = "";
     update();
   }
