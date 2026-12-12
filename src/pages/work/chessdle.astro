@@ -1,4 +1,5 @@
 ---
+import Arrow from "@components/Arrow.astro";
 import ExternalLink from "@components/ExternalLink.astro";
 import HireLine from "@components/HireLine.astro";
 import { Image } from "astro:assets";
@@ -125,7 +126,9 @@ const week = [
 
   <p class="flex flex-wrap items-center gap-x-5 gap-y-2 px-3 text-sm">
     {project.href && (
-      <ExternalLink href={project.href}>play today's puzzle →</ExternalLink>
+      <ExternalLink href={project.href}>
+        <Arrow dir="up-right">play today's puzzle</Arrow>
+      </ExternalLink>
     )}
     <span class="text-muted text-xs">{project.lang} api · react native</span>
   </p>

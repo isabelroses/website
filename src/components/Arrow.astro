@@ -1,0 +1,30 @@
+---
+import { Icon } from "astro-icon/components";
+
+// a hugeicons arrow, as the mono face has none. <Arrow>read more</Arrow>
+// sets the words beside it with a margin, not a space a link would underline,
+// on one line (prettier-ignore); a bare <Arrow /> is just the arrow
+const NAMES = {
+  right: "hugeicons:arrow-right-02",
+  left: "hugeicons:arrow-left-02",
+  "up-right": "hugeicons:arrow-up-right-01",
+  down: "hugeicons:arrow-down-02",
+} as const;
+
+interface Props {
+  dir?: keyof typeof NAMES;
+}
+const { dir = "right" } = Astro.props;
+const label = Astro.slots.has("default")
+  ? (await Astro.slots.render("default")).trim()
+  : "";
+const before = dir === "left";
+const icon = {
+  name: NAMES[dir],
+  "aria-hidden": true,
+  class: `inline-block size-[1.1em] shrink-0 align-[-0.2em] ${label ? (before ? "mr-[0.3em]" : "ml-[0.3em]") : ""}`,
+};
+---
+
+<!-- prettier-ignore -->
+{before ? <><Icon {...icon} /><Fragment set:html={label} /></> : <><Fragment set:html={label} /><Icon {...icon} /></>}

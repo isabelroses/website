@@ -98,7 +98,7 @@ function toTrack(record: PlayRecord | undefined): Track | null {
 
 const trackKey = (t: Track) => songKey(t.title, t.firstArtist);
 
-const FALLBACK_TITLE = "listening on last.fm →";
+const FALLBACK_TITLE = "listening on last.fm";
 
 function copyFor(state: ListeningState, track: Track | null) {
   if (track && (state === "live" || state === "last"))

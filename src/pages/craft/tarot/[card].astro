@@ -1,4 +1,5 @@
 ---
+import Arrow from "@components/Arrow.astro";
 import Base from "@layouts/Base.astro";
 import PageHeader from "@components/PageHeader.astro";
 import SectionHead from "@components/SectionHead.astro";
@@ -66,14 +67,18 @@ const readings = [
         href={`/craft/tarot/${prev.slug}`}
         class="row-hover flex flex-col gap-1 px-3 py-3"
       >
-        <span class="care">← {prev.numeral}</span>
+        <span class="care">
+          <Arrow dir="left">{prev.numeral}</Arrow>
+        </span>
         <span class="display text-xl">{prev.name}</span>
       </a>
       <a
         href={`/craft/tarot/${next.slug}`}
         class="row-hover flex flex-col items-end gap-1 px-3 py-3 text-right"
       >
-        <span class="care">{next.numeral} →</span>
+        <span class="care">
+          <Arrow>{next.numeral}</Arrow>
+        </span>
         <span class="display text-xl">{next.name}</span>
       </a>
     </div>

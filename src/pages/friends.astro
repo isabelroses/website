@@ -1,6 +1,6 @@
 ---
 import ExternalLink from "@components/ExternalLink.astro";
-import { Icon } from "astro-icon/components";
+import Arrow from "@components/Arrow.astro";
 import PageHeader from "@components/PageHeader.astro";
 import Base from "@layouts/Base.astro";
 import CopyButton from "@components/CopyButton.astro";
@@ -178,18 +178,13 @@ const badgeHtml = `<a href="${site}"><img src="${site}/badges/me.gif" alt="isabe
     <ol class="panel flex flex-col gap-3">
       {WEBRINGS.map((ring) => (
         <li class="flex items-center justify-center gap-2 sm:gap-6">
-          <a
+          <ExternalLink
             href={ring.href + ring.prev}
             aria-label={`previous site in the ${ring.name}`}
-            class="inline-flex min-h-[44px] items-center gap-1 px-1 text-xs text-muted hover:text-fg focus-visible:text-fg"
+            class="inline-flex min-h-[44px] items-center px-1 text-xs text-muted hover:text-fg focus-visible:text-fg"
           >
-            <Icon
-              name="fa7-solid:chevron-left"
-              class="size-3.5"
-              aria-hidden="true"
-            />
-            <span>previous</span>
-          </a>
+            <Arrow dir="left">previous</Arrow>
+          </ExternalLink>
           <ExternalLink
             href={ring.href}
             class="display rounded-[50%] border border-fg px-6 py-3 text-xl sm:text-2xl leading-none transition-colors hover:inverted hover:border-transparent"
@@ -197,18 +192,13 @@ const badgeHtml = `<a href="${site}"><img src="${site}/badges/me.gif" alt="isabe
             {ring.name.replace(/ webring$/i, "")}
             <span class="sr-only"> webring</span>
           </ExternalLink>
-          <a
+          <ExternalLink
             href={ring.href + ring.next}
             aria-label={`next site in the ${ring.name}`}
-            class="inline-flex min-h-[44px] items-center gap-1 px-1 text-xs text-muted hover:text-fg focus-visible:text-fg"
+            class="inline-flex min-h-[44px] items-center px-1 text-xs text-muted hover:text-fg focus-visible:text-fg"
           >
-            <span>next</span>
-            <Icon
-              name="fa7-solid:chevron-right"
-              class="size-3.5"
-              aria-hidden="true"
-            />
-          </a>
+            <Arrow>next</Arrow>
+          </ExternalLink>
         </li>
       ))}
     </ol>

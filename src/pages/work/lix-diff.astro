@@ -1,4 +1,5 @@
 ---
+import Arrow from "@components/Arrow.astro";
 import ExternalLink from "@components/ExternalLink.astro";
 import HireLine from "@components/HireLine.astro";
 import { Image } from "astro:assets";
@@ -76,7 +77,9 @@ lix-diff /nix/var/nix/profiles/system-95-link/ /run/current-system</code></pre>
   </section>
 
   <p class="flex flex-wrap items-center gap-x-5 gap-y-2 px-3 text-sm">
-    <ExternalLink href={project.repo}>source on github →</ExternalLink>
+    <ExternalLink href={project.repo}>
+      <Arrow dir="up-right">source on github</Arrow>
+    </ExternalLink>
     <span class="text-muted text-xs">
       {project.lang} · <Stars n={project.stars} />
     </span>

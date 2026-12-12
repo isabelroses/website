@@ -1,4 +1,5 @@
 ---
+import Arrow from "@components/Arrow.astro";
 import ExternalLink from "@components/ExternalLink.astro";
 import Base from "@layouts/Base.astro";
 import PageHeader from "@components/PageHeader.astro";
@@ -163,15 +164,17 @@ const next = machines[(index + 1) % machines.length];
 
     <p class="flex flex-wrap items-center gap-x-5 gap-y-2 px-3 text-sm">
       {source && (
-        <ExternalLink href={source}>its config on github →</ExternalLink>
+        <ExternalLink href={source}>
+          <Arrow dir="up-right">its config on github</Arrow>
+        </ExternalLink>
       )}
       <span class="text-muted text-xs">
         <a href={`${PAGES.fleet.path}/${prev.name}`} class="link">
-          ← {prev.name}
+          <Arrow dir="left">{prev.name}</Arrow>
         </a>{" "}
         ·{" "}
         <a href={`${PAGES.fleet.path}/${next.name}`} class="link">
-          {next.name} →
+          <Arrow>{next.name}</Arrow>
         </a>
       </span>
     </p>

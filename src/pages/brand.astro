@@ -1,4 +1,5 @@
 ---
+import Arrow from "@components/Arrow.astro";
 import { Image } from "astro:assets";
 import Base from "@layouts/Base.astro";
 import CopyButton from "@components/CopyButton.astro";
@@ -38,7 +39,7 @@ const grounds = [
           the picture on my profiles; if you need one of me, use this one.
         </p>
         <a href={pfp.src} download="isabel-pfp.webp" class="btn w-fit">
-          full size ↓
+          <Arrow dir="down">full size</Arrow>
         </a>
       </div>
       <figure class="sm:order-1">
@@ -77,7 +78,7 @@ const grounds = [
           tile.
         </p>
         <a href="/favicon.svg" download="isabel-mark.svg" class="btn">
-          svg ↓
+          <Arrow dir="down">svg</Arrow>
         </a>
       </div>
     </div>
@@ -189,7 +190,7 @@ const grounds = [
         href={`${PAGES.friends.path}#badge`}
         class="text-xs text-muted hover:text-fg"
       >
-        embed code on the coven page →
+        <Arrow>embed code on the coven page</Arrow>
       </a>
     </div>
   </section>

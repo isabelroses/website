@@ -1,4 +1,5 @@
 ---
+import Arrow from "@components/Arrow.astro";
 import CardFace from "@components/CardFace.astro";
 import { MAJOR_ARCANA } from "@data/tarot";
 import { FRIENDS } from "@data/friends";
@@ -65,7 +66,9 @@ const deck = MAJOR_ARCANA.map(({ numeral, name, keyword, slug }) => ({
         points you to <span data-draw-kind></span>:
       </p>
       <a href="/" class="display text-3xl link" data-draw-place>
-        somewhere →
+        <Arrow>
+          <span>somewhere</span>
+        </Arrow>
       </a>
     </div>
     <button type="button" class="btn" data-draw-button>
@@ -120,7 +123,7 @@ const deck = MAJOR_ARCANA.map(({ numeral, name, keyword, slug }) => ({
         .querySelector("[data-draw-card-link]")
         ?.setAttribute("href", `/craft/tarot/${card.slug}`);
       root.querySelector("[data-draw-kind]")!.textContent = to.kind;
-      place.textContent = `${to.title} →`;
+      place.querySelector("span")!.textContent = to.title;
       place.href = to.href;
       if (to.external) {
         place.target = "_blank";

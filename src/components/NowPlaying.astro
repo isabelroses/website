@@ -1,4 +1,6 @@
 ---
+import ExternalLink from "@components/ExternalLink.astro";
+import { Icon } from "astro-icon/components";
 import { placeholderCopy } from "@lib/listening";
 
 interface Props {
@@ -13,10 +15,8 @@ const copy = placeholderCopy;
     first two connections while the pds answers saves a round trip each */}
 <link rel="preconnect" href="https://coverartarchive.org" />
 <link rel="preconnect" href="https://archive.org" />
-<a
+<ExternalLink
   href={copy.href}
-  target="_blank"
-  rel="noopener noreferrer"
   data-nowplaying
   class:list={[
     "group flex items-center max-w-full",
@@ -43,8 +43,8 @@ const copy = placeholderCopy;
       hidden
       class="absolute inset-0 size-full object-cover"
     />
-    <span data-np-art-fallback class="text-xl" aria-hidden="true">
-      ♪
+    <span data-np-art-fallback aria-hidden="true">
+      <Icon name="hugeicons:music-note-02" class="size-6" />
     </span>
   </div>
   <div class="flex flex-col min-w-0 gap-0.5">
@@ -73,7 +73,7 @@ const copy = placeholderCopy;
       </span>
     )}
   </div>
-</a>
+</ExternalLink>
 
 <script>
   import { listening } from "@lib/listening";

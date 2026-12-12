@@ -1,4 +1,5 @@
 ---
+import ExternalLink from "@components/ExternalLink.astro";
 import Base from "@layouts/Base.astro";
 import PageHeader from "@components/PageHeader.astro";
 import Row from "@components/Row.astro";
@@ -38,7 +39,7 @@ const serviceFacts = (name: string, url?: string) => {
 <Base page={PAGES.fleet}>
   <PageHeader page={PAGES.fleet} meta={`${machines.length} machines`}>
     <!-- prettier-ignore -->
-    <p>nearly everything below is built from one nix flake: <a href={DOTFILES} class="link">isabelroses/dotfiles</a>.</p>
+    <p>nearly everything below is built from one nix flake: <ExternalLink href={DOTFILES}>isabelroses/dotfiles</ExternalLink>.</p>
   </PageHeader>
 
   <section class="pb-20">
@@ -132,7 +133,7 @@ const serviceFacts = (name: string, url?: string) => {
       </div>
     ))}
     <!-- prettier-ignore -->
-    <p class="px-3 text-xs text-muted" data-status-fallback hidden>live status is on{" "} <a href={STATUS_PAGE} class="link">status.isabelroses.com</a>.</p>
+    <p class="px-3 text-xs text-muted" data-status-fallback hidden>live status is on{" "} <ExternalLink href={STATUS_PAGE}>status.isabelroses.com</ExternalLink>.</p>
   </section>
 
   {/* what was /uses: the setup on the machines above, each line linking to
