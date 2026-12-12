@@ -10,7 +10,7 @@ const SHUT_LID = 25;
 // a stand-in for the upper lid's y: nothing else in the svg spells it
 const LID = "LID";
 
-function eyeIcon(lid: number | typeof LID): string {
+function eyeIcon(lid: string): string {
   const ink = PALETTE.dark.fg;
   const almond = `M3 16 C8.5 ${lid} 23.5 ${lid} 29 16 C23.5 25 8.5 25 3 16 Z`;
   return [
