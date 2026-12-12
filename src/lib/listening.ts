@@ -1,17 +1,16 @@
 import * as v from "valibot";
 import { ATPROTO, LASTFM_PROFILE } from "@data/site";
 import { ok } from "@lib/http";
+import type { Release } from "@lib/covers";
+import { playsUrl } from "@lib/listening-stats";
 import {
   artistNames,
-  baseTitle,
   collapse,
-  coverUrl,
   displayTitle,
   norm,
-  playsUrl,
   songKey,
   type PlayRecord,
-} from "@lib/listening-stats";
+} from "@lib/plays";
 
 // everything the now-playing card and the recent list show, resolved from
 // one status request and one play-list request per page. the longer view
@@ -37,21 +36,14 @@ const statusRecord = v.object({
 const playList = v.object({
   records: v.array(v.object({ value: playRecord })),
 });
-const itunesSearch = v.object({
-  results: v.optional(
-    v.array(v.object({ artistName: v.string(), artworkUrl100: text })),
-  ),
-});
-
 export interface Track {
   title: string;
   artist: string;
   album: string;
   href: string;
-  coverArt: string;
   firstArtist: string;
-  // musicbrainz release, for a small cover in the recent list
-  mbid?: string;
+  // what its cover is looked for by (lib/covers)
+  release: Release;
   // when it was played, if the record says; tells re-scrobbles from replays
   playedAt?: number;
 }
@@ -76,22 +68,22 @@ async function getJson<T>(
   return v.parse(schema, await (await ok(url)).json());
 }
 
-const coverArt = (releaseMbId?: string) =>
-  releaseMbId ? coverUrl(releaseMbId, 500) : "";
-
 function toTrack(record: PlayRecord | undefined): Track | null {
   const title = record?.trackName;
   if (!record || !title) return null;
+  const firstArtist = artistNames(record.artists?.slice(0, 1));
   return {
     title: displayTitle(title),
     artist: artistNames(record.artists) || "unknown artist",
     album: record.releaseName || title,
     href: record.originUri || LASTFM_PROFILE,
-    coverArt: coverArt(record.releaseMbId),
-    firstArtist: artistNames(record.artists?.slice(0, 1)),
-    ...(record.releaseMbId
-      ? { mbid: record.releaseMbId.replace(/^mbid:/, "") }
-      : {}),
+    firstArtist,
+    release: {
+      mbid: record.releaseMbId,
+      artist: firstArtist,
+      title,
+      kind: "song",
+    },
     ...(record.playedTime ? { playedAt: Date.parse(record.playedTime) } : {}),
   };
 }
@@ -165,26 +157,6 @@ export async function listening({
   ).slice(0, recent);
 
   return { state, track, recent: recentTracks, copy: copyFor(state, track) };
-}
-
-// keyless fallback for tracks musicbrainz couldn't match; only trust
-// results from the same artist so we never show someone else's cover
-export async function itunesArt(track: Track, size = 500) {
-  if (!track.firstArtist) return "";
-  const term = encodeURIComponent(
-    `${track.firstArtist} ${baseTitle(track.title)}`,
-  );
-  const data = await getJson(
-    `https://itunes.apple.com/search?media=music&entity=song&limit=10&term=${term}`,
-    itunesSearch,
-  ).catch(() => null);
-  const hit = data?.results?.find(
-    (r) => norm(r.artistName) === norm(track.firstArtist),
-  );
-  return (
-    hit?.artworkUrl100?.replace(/100x100bb\.\w+$/, `${size}x${size}bb.webp`) ??
-    ""
-  );
 }
 
 // back-to-back plays from one album, as rows for the recent list: an album

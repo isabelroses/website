@@ -26,9 +26,10 @@ function eyeIcon(lid: string): string {
   ].join("");
 }
 
-// the icon as a data url with the lid left as LID, for the head script to
-// fill in from the night's moon: it opens with the moon's lit fraction, so
-// it's shut at a new moon, half open at a quarter and wide at a full one
+// the icon as a data url with the lid left as LID, for dressSky in lib/sky to
+// fill in from the night's moon: it opens with the square root of the moon's
+// lit fraction, so it's shut only near a new moon and most of the way open by
+// a quarter
 export const EYE_ICON = {
   url: `data:image/svg+xml,${encodeURIComponent(eyeIcon(LID))}`,
   lid: LID,

@@ -1,10 +1,8 @@
 import { getCollection, type CollectionEntry } from "astro:content";
 import { numberPosts } from "@lib/identity";
-import { byTag } from "@lib/tags";
+import { neighbours, relatedPosts } from "@lib/post-nav";
 
 export type Post = CollectionEntry<"blog">;
-
-export const postPath = (post: Post) => `/blog/${post.id}`;
 
 export const lastChanged = (post: Post) => post.data.updated ?? post.data.date;
 
@@ -24,13 +22,16 @@ export const getPosts = async () =>
     .filter((post) => !post.data.draft)
     .sort(newestFirst);
 
-// posts grouped by the year they were written (utc), newest year and post
-// first, whatever order they arrive in
-export function byYear<T extends { data: { date: Date } }>(posts: T[]) {
+// numbered posts grouped by the year they were written (utc), newest year and
+// post first, whatever order they arrive in
+export function byYear<T extends { post: { data: { date: Date } } }>(
+  posts: T[],
+) {
   // a map keeps insertion order, so the newest year comes first
   return [
-    ...Map.groupBy([...posts].sort(newestFirst), (post) =>
-      post.data.date.getUTCFullYear(),
+    ...Map.groupBy(
+      [...posts].sort((a, b) => newestFirst(a.post, b.post)),
+      ({ post }) => post.data.date.getUTCFullYear(),
     ),
   ].map(([year, posts]) => ({ year, posts }));
 }
@@ -43,7 +44,7 @@ export const listed = (post: Post) => !post.data.archived;
 export const getListedPosts = async () => (await getPosts()).filter(listed);
 
 // each post with its stable number (oldest = 1), newest first
-export async function getNumberedPosts() {
+async function getNumberedPosts() {
   const posts = await getPosts();
   const numbers = numberPosts(posts);
   return posts.map((post) => ({ post, n: numbers.get(post.id)! }));
@@ -53,15 +54,36 @@ export async function getNumberedPosts() {
 export const getListedNumbered = async () =>
   (await getNumberedPosts()).filter(({ post }) => listed(post));
 
-// everything the blog index and tag pages filter over
-export async function getBlogIndex() {
-  const all = await getPosts();
-  const posts = all.filter(listed);
-  const groups = byTag(posts);
-  return {
-    posts,
-    numbers: numberPosts(all),
-    tags: groups.map((g) => g.tag),
-    counts: new Map(groups.map((g) => [g.tag, g.posts.length])),
-  };
+// each post's page: its number, and what "keep reading" offers. that only
+// offers listed posts; an archived post still finds the listed ones either
+// side of it
+export async function getPostRoutes() {
+  const numbered = await getNumberedPosts();
+  return numbered.map(({ post, n }) => {
+    const shelf = numbered.filter(
+      (entry) => listed(entry.post) || entry.post.id === post.id,
+    );
+    const { older, newer } = neighbours(
+      shelf,
+      shelf.findIndex((entry) => entry.post.id === post.id),
+    );
+    const related = relatedPosts(shelf, post.id, {
+      top: 2,
+      exclude: [older, newer].flatMap((entry) => entry?.post.id ?? []),
+    });
+    return { post, n, total: numbered.length, older, newer, related };
+  });
+}
+
+// a tag has a page while a listed post carries it: each such tag, a–z, with
+// the listed posts under it, numbered and newest first. a tag only an
+// archived post carries has none
+export async function getTagPages() {
+  const posts = await getListedNumbered();
+  return [...new Set(posts.flatMap(({ post }) => post.data.tags))]
+    .sort((a, b) => a.localeCompare(b))
+    .map((tag) => ({
+      tag,
+      posts: posts.filter(({ post }) => post.data.tags.includes(tag)),
+    }));
 }

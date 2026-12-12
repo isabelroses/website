@@ -9,7 +9,7 @@ export const TAG = "handmade · do not tumble dry";
 
 // the sky: the page ground for each season, a touch off the palette's, so the
 // ink keeps its contrast. it should read as a different day, not a new theme.
-// Base writes these out as the html[data-season] rules
+// SkyHead writes these out as the html[data-season] rules
 export const SKY = {
   spring: { light: "#fafcf6", dark: "#090b09" },
   summer: { light: "#fffcf4", dark: "#0c0b08" },

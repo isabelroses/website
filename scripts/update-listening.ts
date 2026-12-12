@@ -2,14 +2,7 @@
 // albums over the last 30 days, the hours they were played in, and the
 // month's totals, counted from pds records with re-scrobbles collapsed.
 // if the pds fails partway, nothing is written. commit the result.
-import {
-  fetchPlaysSince,
-  listeningRhythm,
-  topAlbums,
-  topArtists,
-  topTracks,
-  withCovers,
-} from "../src/lib/listening-stats.ts";
+import { fetchPlaysSince, summarise } from "../src/lib/listening-stats.ts";
 import { ATPROTO, TIME_ZONE } from "../src/data/site.ts";
 import { writeSnapshot } from "./lib/snapshot.ts";
 
@@ -18,16 +11,13 @@ const until = new Date();
 const since = new Date(until.getTime() - DAYS * 86_400_000);
 
 const plays = await fetchPlaysSince({ ...ATPROTO, since });
-const artists = topArtists(plays, { since, top: 10 });
-const tracks = topTracks(plays, { since, top: 5 });
-const albums = await withCovers(topAlbums(plays, { since, top: 8 }));
-const rhythm = listeningRhythm(plays, { since, timeZone: TIME_ZONE });
+const month = await summarise(plays, {
+  since,
+  timeZone: TIME_ZONE,
+  span: "month",
+});
 
-await writeSnapshot(
-  "on-repeat",
-  { days: DAYS, artists, tracks, albums, rhythm },
-  until,
-);
+await writeSnapshot("on-repeat", { days: DAYS, ...month }, until);
 console.log(
-  `on repeat: ${plays.length} plays over ${DAYS} days; top artist ${artists[0]?.artist ?? "—"}, top track ${tracks[0]?.track ?? "—"}`,
+  `on repeat: ${plays.length} plays over ${DAYS} days; top artist ${month.artists[0]?.artist ?? "—"}, top track ${month.tracks[0]?.track ?? "—"}`,
 );

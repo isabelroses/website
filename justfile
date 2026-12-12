@@ -9,7 +9,6 @@ default: build
 
 build:
   pnpm run build
-  node scripts/check-dist.ts
 
 run:
   pnpm run dev

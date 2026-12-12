@@ -11,15 +11,15 @@ import Stats from "@components/Stats.astro";
 import Row from "@components/Row.astro";
 import SectionHead from "@components/SectionHead.astro";
 import { PAGES } from "@data/pages";
+import { wrappedPath } from "@lib/routes";
+import { TEAL } from "@data/site";
 import { formatDate } from "@lib/format";
-import { onRepeat, TEAL } from "@lib/on-repeat";
+import { SNAPSHOTS } from "@lib/snapshot";
 import { WRAPPED } from "@lib/wrapped";
 
 // live up top (now playing, recently), then the month from the weekly
 // snapshot; once that's stale, only the teal.fm link stands in for it
-const month = onRepeat();
-// the same length side by side
-const TOP = 5;
+const month = SNAPSHOTS.onRepeat;
 ---
 
 <Base page={PAGES.listening}>
@@ -37,10 +37,7 @@ const TOP = 5;
     <section>
       <SectionHead title="on repeat" />
       {month ? (
-        <TopArtists
-          artists={month.artists.slice(0, TOP)}
-          tracks={month.tracks.slice(0, TOP)}
-        />
+        <TopArtists artists={month.artists} tracks={month.tracks} />
       ) : (
         <Row href={TEAL} external>
           see what's on repeat on teal.fm
@@ -53,18 +50,18 @@ const TOP = 5;
         <AlbumWall albums={month.albums} />
       </section>
     )}
-    {month?.rhythm && (
+    {month && (
       <section>
         <SectionHead title="around the clock" />
         <div class="flex flex-col gap-8 panel">
           <Stats
             items={[
-              { n: month.rhythm.plays, label: "plays" },
-              { n: month.rhythm.artists, label: "artists" },
-              { n: month.rhythm.albums, label: "albums" },
+              { n: month.totals.plays, label: "plays" },
+              { n: month.totals.artists, label: "artists" },
+              { n: month.totals.albums, label: "albums" },
             ]}
           />
-          <Rhythm hours={month.rhythm.hours} />
+          <Rhythm hours={month.hours} />
         </div>
       </section>
     )}
@@ -80,7 +77,7 @@ const TOP = 5;
         <ol>
           {WRAPPED.map((year) => (
             <li>
-              <Row href={`${PAGES.listening.path}/${year.year}`}>
+              <Row href={wrappedPath(year)}>
                 <span class="block display text-2xl">{year.year}</span>
                 <span class="block text-muted text-xs mt-1">
                   {year.totals.plays.toLocaleString("en-GB")} plays ·{" "}

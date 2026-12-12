@@ -1,17 +1,19 @@
 ---
 import type { Card } from "@data/tarot";
+import type { FaceSlot } from "@lib/card-face";
 
-// a major arcana card. `live` names the script that refills its slots:
-// "today", the craft page's card of the day (which also turns over on load,
-// see global.css), or "draw", a card drawn from the deck that starts face
-// down. with neither, a card page shows one fixed card face up
+// a major arcana card. `live` names the script that refills its slots
+// (lib/card-face): "today", the craft page's card of the day, which turns
+// over on load, or "draw", a card drawn from the deck that starts face down
+// and turns over each draw. with neither, a card page shows one fixed card
+// face up
 interface Props {
   card: Card;
   live?: "today" | "draw";
 }
 const { card, live } = Astro.props;
 // the slot attribute each script fills: data-today="…" or data-draw="…"
-const slot = (name: string) =>
+const slot = (name: FaceSlot) =>
   live ? { [`data-${live}`]: name } : ({} as Record<string, string>);
 ---
 
@@ -66,3 +68,36 @@ const slot = (name: string) =>
     </div>
   )}
 </figure>
+
+<style>
+  /* the card of the day turns over as the page opens */
+  [data-card-of-day] {
+    animation: turn 900ms cubic-bezier(0.2, 0.7, 0.2, 1) 250ms both;
+    transform-origin: left center;
+  }
+
+  /* a card drawn from the deck: face down (hatched, like a card back) until
+     it's drawn, then it turns over the same way, each draw (turnOver) */
+  [data-draw-card] .card-back {
+    background: repeating-linear-gradient(
+        45deg,
+        var(--color-rule) 0 1px,
+        transparent 1px 7px
+      )
+      var(--color-bg);
+  }
+  [data-draw-card][data-drawn] .card-back {
+    display: none;
+  }
+  [data-draw-card][data-drawn] {
+    animation: turn 900ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    transform-origin: left center;
+  }
+
+  @keyframes turn {
+    from {
+      opacity: 0;
+      transform: perspective(600px) rotateY(-70deg);
+    }
+  }
+</style>

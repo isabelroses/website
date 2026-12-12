@@ -1,3 +1,6 @@
+// the byline on the feeds, the author meta and the structured data
+export const AUTHOR = "isabel roses";
+
 export const ATPROTO = {
   did: "did:plc:qxichs7jsycphrsmbujwqbfb",
   pds: "https://pds.isabelroses.com",
@@ -6,6 +9,7 @@ export const ATPROTO = {
 // the hours on /listening are counted in this zone
 export const TIME_ZONE = "Europe/London";
 export const LASTFM_PROFILE = "https://www.last.fm/user/isabelroses";
+export const TEAL = "https://teal.fm/profile/isabelroses.com";
 export const INSTAGRAM = "https://www.instagram.com/isabel.roses";
 export const CV_PATH = "/isabel_roses_cv.pdf";
 export const TITLE_LINE =

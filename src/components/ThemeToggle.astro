@@ -27,30 +27,17 @@ const ICONS = {
   import {
     nextTheme,
     parseTheme,
-    themeColor,
+    showTheme,
+    storedTheme,
+    THEME_BG,
     THEME_KEY,
     type Theme,
   } from "@lib/theme";
 
-  const read = (): Theme => {
-    try {
-      return parseTheme(localStorage.getItem(THEME_KEY));
-    } catch {
-      return "system";
-    }
-  };
+  const read = (): Theme => parseTheme(storedTheme(THEME_KEY));
 
   const apply = (theme: Theme) => {
-    const root = document.documentElement;
-    if (theme === "system") delete root.dataset.theme;
-    else root.dataset.theme = theme;
-    for (const meta of document.querySelectorAll<HTMLMetaElement>(
-      'meta[name="theme-color"]',
-    ))
-      meta.content = themeColor(
-        theme,
-        meta.dataset.scheme === "dark" ? "dark" : "light",
-      );
+    showTheme(document, theme, THEME_BG);
     try {
       if (theme === "system") localStorage.removeItem(THEME_KEY);
       else localStorage.setItem(THEME_KEY, theme);

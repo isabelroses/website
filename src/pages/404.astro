@@ -4,7 +4,8 @@ import DrawCard from "@components/DrawCard.astro";
 import { PAGES } from "@data/pages";
 import { kicker, ordinal, pageMark } from "@lib/identity";
 import { navPages } from "@lib/label";
-import { getListedNumbered, postPath } from "@lib/posts";
+import { getListedNumbered } from "@lib/posts";
+import { postPath } from "@lib/routes";
 
 const latest = (await getListedNumbered())[0];
 const threads = navPages().filter((page) => page.key !== "home");

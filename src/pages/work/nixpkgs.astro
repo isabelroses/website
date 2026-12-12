@@ -8,20 +8,16 @@ import Row from "@components/Row.astro";
 import Stats from "@components/Stats.astro";
 import Bars from "@components/Bars.astro";
 import { PAGES } from "@data/pages";
-import countsSnapshot from "@data/counts.json";
-import snapshot from "@data/nixpkgs.json";
+import { NIXPKGS_INTRO } from "@data/work";
 import { formatDate, monthName } from "@lib/format";
-import { peaks } from "@lib/on-repeat";
-import { fresh } from "@lib/snapshot";
+import { MERGED_PRS } from "@lib/nixpkgs";
+import { SNAPSHOTS } from "@lib/snapshot";
 
 // refreshed weekly from github (scripts/update-nixpkgs.ts). once the job
 // stops, the lists give way to a link to the live search rather than show
 // numbers that no longer hold
-const data = fresh(snapshot);
-// lifetime totals: an old count is still true, just a little low
-const { counts } = countsSnapshot;
-const PRS =
-  "https://github.com/NixOS/nixpkgs/pulls?q=is%3Apr+author%3Aisabelroses+is%3Amerged";
+const data = SNAPSHOTS.nixpkgs;
+const { counts } = SNAPSHOTS.counts;
 const startOf = (month: string) => new Date(`${month}-01T00:00:00Z`);
 // a month's initial, except january, which shows its year ('25) so two
 // years of bars don't read as one
@@ -30,7 +26,6 @@ const monthLabel = (month: string) =>
     ? `'${month.slice(2, 4)}`
     : monthName(startOf(month), "short").slice(0, 1);
 const merged = data?.months.map((m) => m.merged) ?? [];
-const busiest = peaks(merged).busiest;
 const totalMerged = merged.reduce((sum, n) => sum + n, 0);
 ---
 
@@ -40,12 +35,7 @@ const totalMerged = merged.reduce((sum, n) => sum + n, 0);
   description="isabel's work in nixpkgs: maintained packages and modules, reviews and merged prs."
 >
   <PageHeader page={PAGES.work} title="nixpkgs" crumb="nixpkgs">
-    <p>
-      i've been a nixpkgs committer since april 2024 and sit on the darwin
-      maintainers team. most of the job is review: reading other people's
-      changes, building them, and merging what's ready. the rest is keeping my
-      own packages and modules current.
-    </p>
+    <p>{NIXPKGS_INTRO}</p>
   </PageHeader>
 
   <section class="pb-16">
@@ -73,12 +63,15 @@ const totalMerged = merged.reduce((sum, n) => sum + n, 0);
           <Bars
             values={merged}
             labels={data.months.map((m) => monthLabel(m.month))}
-            mark={busiest}
             every={3}
           >
-            {totalMerged} prs merged over the past two years; the most in{" "}
-            {monthName(startOf(data.months[busiest].month), "long", true)}, with{" "}
-            {merged[busiest]}.
+            {(busiest: number) => (
+              <>
+                {totalMerged} prs merged over the past two years; the most in{" "}
+                {monthName(startOf(data.months[busiest].month), "long", true)},
+                with {merged[busiest]}.
+              </>
+            )}
           </Bars>
         </div>
       </section>
@@ -138,7 +131,7 @@ const totalMerged = merged.reduce((sum, n) => sum + n, 0);
       </p>
     </>
   ) : (
-    <Row href={PRS} external>
+    <Row href={MERGED_PRS} external>
       see my merged prs on github
     </Row>
   )}

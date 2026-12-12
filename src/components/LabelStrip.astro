@@ -4,7 +4,7 @@ import ThemeToggle from "@components/ThemeToggle.astro";
 import type { SitePage } from "@data/pages";
 import { PAGES } from "@data/pages";
 import { navPages, stripGroups } from "@lib/label";
-import { SABBATS } from "@lib/sky";
+import { SKY_NOTES } from "@lib/sky";
 
 interface Props {
   page: SitePage;
@@ -103,47 +103,23 @@ const groups = [[PAGES.home], ...stripGroups(), [PAGES.support]];
   </ol>
 
   <div class="ml-auto flex items-center gap-4">
-    {/* the sky's notes: the night's moon when it's one worth naming, and a
-        sabbat on its day. the head script in Base decides, and css shows
-        only the note it names */}
-    {[
-      {
-        note: "full",
-        label: "full moon",
-        title: "a full moon tonight: the site's a little brighter for it",
-        href: "/craft",
-        kind: "moon",
-      },
-      {
-        note: "new",
-        label: "new moon",
-        title: "a new moon tonight: the site's a little darker for it",
-        href: "/craft",
-        kind: "moon",
-      },
-      ...SABBATS.map((s) => ({
-        note: s.name,
-        label: s.name,
-        title: `${s.name}: ${s.line}`,
-        href: "/craft#wheel",
-        kind: "sabbat",
-      })),
-    ].map(({ note, label, title, href, kind }) => (
+    {/* the sky's notes, from lib/sky: SkyHead's rules show only the one the
+        visitor's sky names */}
+    {SKY_NOTES.map(({ when, mark, label, title, href }) => (
       <a
         href={href}
-        data-sky-note={note}
+        data-sky-note={when}
         title={title}
         class="items-center p-1 -m-1 text-muted hover:text-fg"
       >
         <svg viewBox="-6 -6 12 12" class="size-3.5" aria-hidden="true">
-          {/* a full moon is filled, a new one an empty ring, a sabbat a wheel */}
           <circle
             r="5"
-            fill={note === "full" ? "currentColor" : "none"}
+            fill={mark === "full" ? "currentColor" : "none"}
             stroke="currentColor"
             stroke-width="1"
           />
-          {kind === "sabbat" && (
+          {mark === "wheel" && (
             <path
               d="M0-5V5M-5 0H5M-3.5-3.5L3.5 3.5M-3.5 3.5L3.5-3.5"
               stroke="currentColor"

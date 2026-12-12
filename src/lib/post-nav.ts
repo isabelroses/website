@@ -1,26 +1,35 @@
+// a post with its stable number
 export interface Neighbour<T> {
   post: T;
   n: number;
 }
 
-export interface Neighbours<T> {
-  previous: Neighbour<T> | null;
-  next: Neighbour<T> | null;
+interface Neighbours<T> {
+  older: T | null;
+  newer: T | null;
 }
 
-// `numbered` is newest first, as getNumberedPosts returns it: the previous
-// piece is older (the next index), the next piece is newer (the previous one)
-export function postNeighbours<T extends { id: string }>(
-  numbered: Neighbour<T>[],
-  id: string,
-): Neighbours<T> {
-  const i = numbered.findIndex((entry) => entry.post.id === id);
-  if (i === -1) return { previous: null, next: null };
-  return {
-    previous: numbered[i + 1] ?? null,
-    next: numbered[i - 1] ?? null,
-  };
-}
+// what lies either side of the item at `index` in a newest-first list, as
+// both catalogues keep theirs: older is the next index, newer the one before
+export const neighbours = <T>(
+  newestFirst: T[],
+  index: number,
+): Neighbours<T> =>
+  index === -1
+    ? { older: null, newer: null }
+    : {
+        older: newestFirst[index + 1] ?? null,
+        newer: newestFirst[index - 1] ?? null,
+      };
+
+// what lies either side of each item in a list that goes round, as the deck
+// and the fleet do: the first's prev is the last, the last's next the first
+export const around = <T>(list: T[]): { item: T; prev: T; next: T }[] =>
+  list.map((item, index) => ({
+    item,
+    prev: list[(index - 1 + list.length) % list.length],
+    next: list[(index + 1) % list.length],
+  }));
 
 // pieces on the same subjects: most tags in common first, newest first on a
 // tie. posts already linked (the older/newer pair) are left out, and so is

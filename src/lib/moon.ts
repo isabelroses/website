@@ -1,5 +1,5 @@
-export const SYNODIC_DAYS = 29.530588853;
-export const KNOWN_NEW_MOON = Date.UTC(2000, 0, 6, 18, 14); // 2000-01-06 18:14 utc
+import { SKY_INPUTS, SYNODIC_DAYS, skyAt } from "@lib/sky";
+
 const DAY = 86_400_000;
 
 const PHASES = [
@@ -21,17 +21,15 @@ export interface MoonPhase {
   fraction: number;
 }
 
-// a mean-cycle approximation: good to within a few hours, which is plenty
-// for naming the phase
+// the phase by name, from skyAt's reading of the mean cycle
 export function moonPhase(date: Date): MoonPhase {
-  const age = ((date.getTime() - KNOWN_NEW_MOON) / DAY) % SYNODIC_DAYS;
-  const fraction = (age < 0 ? age + SYNODIC_DAYS : age) / SYNODIC_DAYS;
-  return { name: PHASES[Math.round(fraction * 8) % 8], fraction };
+  const { step, fraction } = skyAt(date, SKY_INPUTS);
+  return { name: PHASES[step], fraction };
 }
 
 // when the next new or full moon falls, by the same mean cycle. a moon less
 // than a day off counts as already here, so tonight's never "next"
-export function nextMoon(date: Date, phase: "new moon" | "full moon"): Date {
+function nextMoon(date: Date, phase: "new moon" | "full moon"): Date {
   const target = phase === "new moon" ? 0 : 0.5;
   const age = moonPhase(date).fraction;
   let ahead = target - age;

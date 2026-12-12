@@ -10,25 +10,33 @@ import SectionHead from "@components/SectionHead.astro";
 import FilterNav from "@components/FilterNav.astro";
 import { PAGES } from "@data/pages";
 import { CV_PATH, DOTFILES, JOBS_EMAIL } from "@data/site";
-import { PROJECTS, SKILLS } from "@data/work";
-import countsSnapshot from "@data/counts.json";
-import nixpkgs from "@data/nixpkgs.json";
+import {
+  NIXPKGS_INTRO,
+  PROJECTS,
+  SKILLS,
+  type Project as ProjectEntry,
+} from "@data/work";
+import { defineFacet } from "@lib/facet";
+import { caseStudyPath } from "@lib/routes";
+import { SNAPSHOTS } from "@lib/snapshot";
 
 const featuredNames = ["dotfiles", "chessdle"];
 const otherProjects = PROJECTS.filter((p) => !featuredNames.includes(p.name));
-const projectLanguages = [
-  ...new Set(otherProjects.map((project) => project.lang.toLowerCase())),
-].sort();
+// the other projects filter by language, written in lower case on the buttons
+const LANGUAGES = defineFacet("project-lang", (p: ProjectEntry) => [
+  p.lang.toLowerCase(),
+]);
 const dotfiles = PROJECTS.find((p) => p.name === "dotfiles");
 const chessdle = PROJECTS.find((p) => p.name === "chessdle");
-// nixpkgs' numbers, from the weekly snapshots; one the job couldn't fetch
-// is left out rather than guessed
+// nixpkgs' numbers, from the weekly snapshots; one the job couldn't fetch,
+// or whose snapshot has gone stale, is left out rather than guessed
 const { nixpkgsReviews: reviews, nixpkgsMerged: merged } =
-  countsSnapshot.counts;
+  SNAPSHOTS.counts.counts;
+const packages = SNAPSHOTS.nixpkgs?.packages.length;
 const nixpkgsFacts = [
   reviews !== undefined && `${reviews} reviews`,
   merged !== undefined && `${merged} merged prs`,
-  `${nixpkgs.packages.length} packages`,
+  packages !== undefined && `${packages} packages`,
 ].filter(Boolean);
 ---
 
@@ -79,7 +87,7 @@ const nixpkgsFacts = [
         it.
       </p>
       <Fragment slot="links">
-        <a href="/work/chessdle" class="link">
+        <a href={caseStudyPath("chessdle")} class="link">
           <Arrow>read more</Arrow>
         </a>
         {chessdle?.href && (
@@ -91,13 +99,8 @@ const nixpkgsFacts = [
     </Project>
     <Project kicker="003 · open source" title="keeping nixpkgs moving">
       <Fragment slot="meta">{nixpkgsFacts.join(" · ")}</Fragment>
-      <p>
-        i've been a nixpkgs committer since april 2024 and sit on the darwin
-        maintainers team. most of the job is review: reading other people's
-        changes, building them, and merging what's ready. the rest is keeping my
-        own packages and modules current.
-      </p>
-      <a slot="links" href="/work/nixpkgs" class="link">
+      <p>{NIXPKGS_INTRO}</p>
+      <a slot="links" href={caseStudyPath("nixpkgs")} class="link">
         <Arrow>read more</Arrow>
       </a>
     </Project>
@@ -106,21 +109,15 @@ const nixpkgsFacts = [
   <section class="pb-16" data-facets="projects">
     <SectionHead title="other projects" />
     <FilterNav
-      facet="project-lang"
+      {...LANGUAGES.nav(otherProjects)}
       label="language"
       ariaLabel="filter projects by language"
       allAria="show all projects"
-      total={otherProjects.length}
-      options={projectLanguages.map((value) => ({
-        value,
-        count: otherProjects.filter((p) => p.lang.toLowerCase() === value)
-          .length,
-      }))}
       optionAria={(language) => `show ${language} projects`}
     />
     <ol>
       {otherProjects.map((p) => (
-        <li data-facet-item data-project-lang={p.lang.toLowerCase()}>
+        <li data-facet-item {...LANGUAGES.attrs(p)}>
           <Row href={p.href ?? p.repo} external={!p.href?.startsWith("/")}>
             <span class="block">
               {p.name}

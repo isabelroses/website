@@ -4,8 +4,8 @@
 // filters in place and keeps the url in step
 import PostRow from "@components/PostRow.astro";
 import { PAGES } from "@data/pages";
-import { byYear, getBlogIndex } from "@lib/posts";
-import { tagPath } from "@lib/tags";
+import { byYear, getListedNumbered, getTagPages } from "@lib/posts";
+import { tagPath } from "@lib/routes";
 import { documentTitle } from "@lib/identity";
 import { pieces } from "@lib/format";
 
@@ -13,19 +13,20 @@ interface Props {
   active?: string;
 }
 const { active } = Astro.props;
-const { posts, numbers, tags, counts } = await getBlogIndex();
+const posts = await getListedNumbered();
+const tags = await getTagPages();
 const filters = [
   { tag: "", label: "all", href: PAGES.blog.path, count: posts.length },
-  ...tags.map((tag) => ({
+  ...tags.map(({ tag, posts }) => ({
     tag,
     label: tag,
     href: tagPath(tag),
-    count: counts.get(tag),
+    count: posts.length,
   })),
 ];
 const selected = active ?? "";
 const shown = active
-  ? posts.filter((post) => post.data.tags.includes(active))
+  ? (tags.find(({ tag }) => tag === active)?.posts ?? [])
   : posts;
 ---
 
@@ -72,9 +73,9 @@ const shown = active
         </span>
       </h2>
       <ol>
-        {posts.map((post) => (
+        {posts.map(({ post, n }) => (
           <li data-blog-tags={JSON.stringify(post.data.tags)}>
-            <PostRow post={post} n={numbers.get(post.id)!} withYear={false} />
+            <PostRow post={post} n={n} withYear={false} />
           </li>
         ))}
       </ol>

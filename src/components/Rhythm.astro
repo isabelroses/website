@@ -1,7 +1,6 @@
 ---
 import Bars from "@components/Bars.astro";
 import { TIME_ZONE } from "@data/site";
-import { hourLabel, peaks } from "@lib/on-repeat";
 
 // when the listening happens: plays per hour over a 0–23 strip, the same
 // numbering as the label strip up top, with the busiest hour ringed
@@ -9,16 +8,16 @@ interface Props {
   hours: number[];
 }
 const { hours } = Astro.props;
-const { busiest, quietest } = peaks(hours);
+const quietest = hours.indexOf(Math.min(...hours));
 const place = TIME_ZONE.split("/").at(-1)!.replaceAll("_", " ").toLowerCase();
+const hourLabel = (hour: number) => `${String(hour).padStart(2, "0")}:00`;
 ---
 
-<Bars
-  values={hours}
-  labels={hours.map((_, hour) => String(hour))}
-  mark={busiest}
-  every={6}
->
-  plays by hour, {place} time: busiest around {hourLabel(busiest)}, quietest
-  around {hourLabel(quietest)}.
+<Bars values={hours} labels={hours.map((_, hour) => String(hour))} every={6}>
+  {(busiest: number) => (
+    <>
+      plays by hour, {place} time: busiest around {hourLabel(busiest)}, quietest
+      around {hourLabel(quietest)}.
+    </>
+  )}
 </Bars>

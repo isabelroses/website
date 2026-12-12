@@ -6,22 +6,23 @@ import SectionHead from "@components/SectionHead.astro";
 import CardFace from "@components/CardFace.astro";
 import { PAGES } from "@data/pages";
 import { MAJOR_ARCANA, type Card } from "@data/tarot";
+import { around } from "@lib/post-nav";
+import { cardPath } from "@lib/routes";
 
-export function getStaticPaths() {
-  return MAJOR_ARCANA.map((card, index) => ({
-    params: { card: card.slug },
-    props: { card, index },
+// each card with the cards either side: the deck goes round, so the world
+// leads back to the fool
+export const getStaticPaths = () =>
+  around(MAJOR_ARCANA).map(({ item, prev, next }) => ({
+    params: { card: item.slug },
+    props: { card: item, prev, next },
   }));
-}
 
 interface Props {
   card: Card;
-  index: number;
+  prev: Card;
+  next: Card;
 }
-const { card, index } = Astro.props;
-const n = MAJOR_ARCANA.length;
-const prev = MAJOR_ARCANA[(index - 1 + n) % n];
-const next = MAJOR_ARCANA[(index + 1) % n];
+const { card, prev, next } = Astro.props;
 const readings = [
   { title: "upright", text: card.upright },
   { title: "reversed", text: card.reversed },
@@ -63,17 +64,14 @@ const readings = [
   <nav aria-label="the deck" class="flex flex-col">
     <SectionHead title="in the deck" />
     <div class="grid grid-cols-2 border-t border-rule">
-      <a
-        href={`/craft/tarot/${prev.slug}`}
-        class="row-hover flex flex-col gap-1 px-3 py-3"
-      >
+      <a href={cardPath(prev)} class="row-hover flex flex-col gap-1 px-3 py-3">
         <span class="care">
           <Arrow dir="left">{prev.numeral}</Arrow>
         </span>
         <span class="display text-xl">{prev.name}</span>
       </a>
       <a
-        href={`/craft/tarot/${next.slug}`}
+        href={cardPath(next)}
         class="row-hover flex flex-col items-end gap-1 px-3 py-3 text-right"
       >
         <span class="care">

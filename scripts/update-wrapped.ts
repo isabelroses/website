@@ -12,16 +12,12 @@ import {
   ALPHA_PLAYS,
   PLAYS,
   fetchNewRecords,
-  listeningRhythm,
   playsByMonth,
   splitByMonth,
-  topAlbums,
-  topArtists,
-  topTracks,
+  summarise,
   uniqueRecentPlays,
-  withCovers,
-  type PlayRecord,
 } from "../src/lib/listening-stats.ts";
+import type { PlayRecord } from "../src/lib/plays.ts";
 import { ATPROTO, TIME_ZONE } from "../src/data/site.ts";
 import { readJson, writeJson, writeSnapshot } from "./lib/snapshot.ts";
 
@@ -61,9 +57,13 @@ await writeJson(CURSORS, cursors, { compact: true });
 const plays = [...months.values()]
   .flat()
   .sort((a, b) => (b.playedTime ?? "").localeCompare(a.playedTime ?? ""));
-const unique = uniqueRecentPlays(plays, since);
-const rhythm = listeningRhythm(plays, { since, timeZone: TIME_ZONE });
-const artists = topArtists(plays, { since, top: 10 });
+const summary = await summarise(plays, {
+  since,
+  timeZone: TIME_ZONE,
+  span: "year",
+});
+// what a year adds to a summary: its months, and where it really started
+const heard = uniqueRecentPlays(plays, since);
 
 await writeSnapshot(
   `wrapped/${year}`,
@@ -71,21 +71,13 @@ await writeSnapshot(
     year,
     // the first play counted, for a year that started partway (teal arrived
     // in 2025)
-    from: unique.at(-1)?.playedTime ?? since.toISOString(),
+    from: heard.at(-1)?.playedTime ?? since.toISOString(),
     complete: yearEnd <= now,
-    totals: {
-      plays: rhythm.plays,
-      artists: rhythm.artists,
-      albums: rhythm.albums,
-    },
-    hours: rhythm.hours,
-    months: playsByMonth(unique, { year, timeZone: TIME_ZONE }),
-    artists,
-    tracks: topTracks(plays, { since, top: 10 }),
-    albums: await withCovers(topAlbums(plays, { since, top: 12 })),
+    months: playsByMonth(heard, { year, timeZone: TIME_ZONE }),
+    ...summary,
   },
   yearEnd < now ? yearEnd : now,
 );
 console.log(
-  `wrapped ${year}: ${rhythm.plays} plays (${added} newly read), top artist ${artists[0]?.artist ?? "—"}`,
+  `wrapped ${year}: ${summary.totals.plays} plays (${added} newly read), top artist ${summary.artists[0]?.artist ?? "—"}`,
 );

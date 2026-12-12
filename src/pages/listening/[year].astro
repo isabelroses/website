@@ -8,8 +8,8 @@ import Rhythm from "@components/Rhythm.astro";
 import Stats from "@components/Stats.astro";
 import Bars from "@components/Bars.astro";
 import { PAGES } from "@data/pages";
+import { wrappedPath } from "@lib/routes";
 import { formatDate, monthName } from "@lib/format";
-import { peaks } from "@lib/on-repeat";
 import { WRAPPED, type Wrapped } from "@lib/wrapped";
 
 // a year in music, built from every play by `just wrapped`
@@ -28,7 +28,6 @@ const { year, totals, months } = wrapped;
 const MONTHS = Array.from({ length: 12 }, (_, i) =>
   monthName(new Date(Date.UTC(year, i, 1))),
 );
-const busiestMonth = peaks(months).busiest;
 const started = new Date(wrapped.from);
 const partStart = started > new Date(Date.UTC(year, 0, 7));
 const others = WRAPPED.filter((w) => w.year !== year);
@@ -83,11 +82,14 @@ const intro =
         <Bars
           values={months}
           labels={MONTHS.map((m) => m.slice(0, 1))}
-          mark={busiestMonth}
           every={3}
         >
-          the busiest month was {MONTHS[busiestMonth]}, with{" "}
-          {months[busiestMonth].toLocaleString("en-GB")} plays.
+          {(busiest: number) => (
+            <>
+              the busiest month was {MONTHS[busiest]}, with{" "}
+              {months[busiest].toLocaleString("en-GB")} plays.
+            </>
+          )}
         </Bars>
       </div>
     </section>
@@ -105,7 +107,7 @@ const intro =
         {others.map((w, i) => (
           <>
             {i > 0 && " · "}
-            <a href={`${PAGES.listening.path}/${w.year}`} class="link">
+            <a href={wrappedPath(w)} class="link">
               {w.year}
             </a>
           </>

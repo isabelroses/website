@@ -37,33 +37,35 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
 
+      # the warnings and failures from the run (a service gatus checks that
+      # isn't on /fleet, a feed that didn't answer), so the pr says what went
+      # wrong
+      - name: write the pr body
+        run: |
+          echo "weekly refresh from \`just refresh\`: stars, counts, fleet, nixpkgs, listening, wrapped, uptime, the coven and look palettes." > pr-body.md
+          if notes=$(grep -iE "^(warning|error)|failed" refresh.log); then
+            printf "\n**from this run:**\n\n\`\`\`\n%s\n\`\`\`\n" "$notes" >> pr-body.md
+          fi
+
+      # opens the pr, or updates last week's if it's still open; does nothing
+      # if no snapshot changed
+      - id: pr
+        uses: peter-evans/create-pull-request@197560e40247a4a511e4a792e6dbcfbcabd37b03 # v8.1.4
+        with:
+          branch: chore/refresh-snapshots
+          add-paths: |
+            src/data
+            src/content/looks
+          commit-message: "chore: refresh weekly snapshots"
+          title: "chore: refresh weekly snapshots"
+          body-path: pr-body.md
+          delete-branch: true
+
       # snapshots are data only, so the pr merges itself once it can. auto-merge
       # has to be allowed in the repo's settings; without it the pr just waits
-      - name: open a pr if anything changed, set to merge itself
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          paths=(src/data src/content/looks)
-          [ -z "$(git status --porcelain -- "${paths[@]}")" ] && exit 0
-          branch=chore/refresh-snapshots
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git switch -C "$branch"
-          git add -- "${paths[@]}"
-          git commit -m "chore: refresh weekly snapshots"
-          # checkout keeps no credentials, so the push is given the token itself
-          git push --force "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "$branch"
-          # the warnings and failures from the run (a service gatus checks that
-          # isn't on /fleet, a feed that didn't answer), so they're seen
-          notes=$(grep -iE "^(warning|error)|failed" refresh.log || true)
-          body="weekly refresh from \`just refresh\`: stars, counts, fleet, nixpkgs, listening, wrapped, uptime, the coven and look palettes."
-          fence=$(printf '\140\140\140')
-          [ -n "$notes" ] && body=$(printf '%s\n\n**from this run:**\n\n%s\n%s\n%s' "$body" "$fence" "$notes" "$fence")
-          # `gh pr view <branch>` also matches last week's merged pr, so only
-          # an open one counts as already there
-          if [ -n "$(gh pr list --head "$branch" --state open --json number --jq '.[]')" ]; then
-            gh pr edit "$branch" --body "$body"
-          else
-            gh pr create --title "chore: refresh weekly snapshots" --body "$body"
-          fi
-          gh pr merge "$branch" --auto --squash || echo "auto-merge isn't enabled; the pr waits for a review"
+      - if: steps.pr.outputs.pull-request-operation == 'created' || steps.pr.outputs.pull-request-operation == 'updated'
+        uses: peter-evans/enable-pull-request-automerge@a660677d5469627102a1c1e11409dd063606628d # v3.0.0
+        continue-on-error: true
+        with:
+          pull-request-number: ${{ steps.pr.outputs.pull-request-number }}
+          merge-method: squash

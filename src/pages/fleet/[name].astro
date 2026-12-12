@@ -7,35 +7,34 @@ import SectionHead from "@components/SectionHead.astro";
 import Row from "@components/Row.astro";
 import { PAGES } from "@data/pages";
 import { DOTFILES } from "@data/site";
-import { serviceRowLabel } from "@data/fleet-labels";
-import fleetJson from "@data/fleet.json";
-import uptimeSnapshot from "@data/uptime.json";
-import { ALIASES, type Fleet, type Machine } from "@lib/fleet";
-import { fresh } from "@lib/snapshot";
-import { formatUptime, type Uptimes } from "@lib/uptime";
+import { keyLabel, serviceKey, serviceLabel, type Machine } from "@lib/fleet";
+import { around } from "@lib/post-nav";
+import { machinePath } from "@lib/routes";
+import { SNAPSHOTS } from "@lib/snapshot";
+import { formatUptime } from "@lib/uptime";
 
 // one machine: what it is, where it sits on the tailnet, and what it runs.
 // everything here comes from fleet.json, which `just fleet` reads out of the
-// dotfiles' fleet.toml
-export function getStaticPaths() {
-  const { machines } = fleetJson as Fleet;
-  return machines.map((machine) => ({
-    params: { name: machine.name },
-    props: { machine },
+// dotfiles' fleet.toml. the machines go round, so the last leads to the first
+export const getStaticPaths = () =>
+  around(SNAPSHOTS.fleet.machines).map(({ item, prev, next }) => ({
+    params: { name: item.name },
+    props: { machine: item, prev, next },
   }));
-}
 
 interface Props {
   machine: Machine;
+  prev: Machine;
+  next: Machine;
 }
-const { machine } = Astro.props;
-const { machines, services } = fleetJson as Fleet;
-const uptime: Uptimes | null = fresh(uptimeSnapshot)?.services ?? null;
+const { machine, prev, next } = Astro.props;
+const { machines, services } = SNAPSHOTS.fleet;
+const uptime = SNAPSHOTS.uptime?.services ?? null;
 
 const hosted = services.filter((s) => s.host === machine.name);
 // the rest of what it runs: databases, backups, monitoring
-// (public services go by their gatus names; the flake keys some differently)
-const publicKeys = new Set(hosted.map((s) => ALIASES[s.name] ?? s.name));
+// (public services go by their gatus names, the machine by fleet.toml keys)
+const publicKeys = new Set(hosted.map((s) => serviceKey(s.name)));
 const internal = machine.services.filter((key) => !publicKeys.has(key));
 const relaying = machines.filter((m) => m.relayVia === machine.name);
 // the flake builds every machine but the oracle box; the installer iso is
@@ -55,14 +54,11 @@ const facts = [
         {
           label: "reached via",
           value: machine.relayVia,
-          href: machine.relayVia,
+          href: machinePath({ name: machine.relayVia }),
         },
       ]
     : []),
 ];
-const index = machines.findIndex((m) => m.name === machine.name);
-const prev = machines[(index - 1 + machines.length) % machines.length];
-const next = machines[(index + 1) % machines.length];
 ---
 
 <Base
@@ -82,7 +78,7 @@ const next = machines[(index + 1) % machines.length];
             <dt class="care">{fact.label}</dt>
             <dd class="display text-2xl">
               {fact.href ? (
-                <a href={`${PAGES.fleet.path}/${fact.href}`} class="link">
+                <a href={fact.href} class="link">
                   {fact.value}
                 </a>
               ) : (
@@ -101,7 +97,7 @@ const next = machines[(index + 1) % machines.length];
           {hosted.map((s) => (
             <li>
               <Row href={s.url} external>
-                <span class="block">{serviceRowLabel(s.name)}</span>
+                <span class="block">{serviceLabel(s.name)}</span>
                 <span class="block text-muted text-xs mt-1">
                   {[
                     s.url && new URL(s.url).host,
@@ -127,7 +123,7 @@ const next = machines[(index + 1) % machines.length];
         <SectionHead title="also runs" />
         <ul class="flex flex-wrap gap-x-4 gap-y-1 panel text-sm text-muted">
           {internal.map((key) => (
-            <li>{serviceRowLabel(key)}</li>
+            <li>{keyLabel(key)}</li>
           ))}
         </ul>
       </section>
@@ -139,7 +135,7 @@ const next = machines[(index + 1) % machines.length];
         <ol>
           {relaying.map((m) => (
             <li>
-              <Row href={`${PAGES.fleet.path}/${m.name}`}>
+              <Row href={machinePath(m)}>
                 <span class="block display text-lg">{m.name}</span>
                 <span class="block text-muted text-xs mt-1">
                   {m.description.toLowerCase()}
@@ -169,11 +165,11 @@ const next = machines[(index + 1) % machines.length];
         </ExternalLink>
       )}
       <span class="text-muted text-xs">
-        <a href={`${PAGES.fleet.path}/${prev.name}`} class="link">
+        <a href={machinePath(prev)} class="link">
           <Arrow dir="left">{prev.name}</Arrow>
         </a>{" "}
         ·{" "}
-        <a href={`${PAGES.fleet.path}/${next.name}`} class="link">
+        <a href={machinePath(next)} class="link">
           <Arrow>{next.name}</Arrow>
         </a>
       </span>

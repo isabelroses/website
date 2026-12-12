@@ -10,32 +10,23 @@ import { PAGES } from "@data/pages";
 import { formatDate } from "@lib/format";
 import {
   creditGroups,
-  getLooks,
+  getLookRoutes,
+  lookDescription,
   lookName,
-  lookPath,
   lookPhotosStyle,
   type Look,
 } from "@lib/looks";
+import { lookPath } from "@lib/routes";
 
 // one look at full size: every photo, what's worn, and its colour story with
 // the colours written out
-export async function getStaticPaths() {
-  const looks = await getLooks();
-  return looks.map((look, index) => ({
-    params: { look: look.id },
-    props: {
-      look,
-      newer: looks[index - 1] ?? null,
-      older: looks[index + 1] ?? null,
-    },
+export const getStaticPaths = async () =>
+  (await getLookRoutes()).map((route) => ({
+    params: { look: route.look.id },
+    props: route,
   }));
-}
 
-interface Props {
-  look: Look;
-  newer: Look | null;
-  older: Look | null;
-}
+type Props = Awaited<ReturnType<typeof getLookRoutes>>[number];
 const { look, newer, older } = Astro.props;
 const { text, date, url, source, photos, colours } = look.data;
 const name = lookName(look);
@@ -46,11 +37,7 @@ const row = (entry: Look) => ({
 });
 ---
 
-<Base
-  page={PAGES.collection}
-  title={name}
-  description={`${name}: a look from isabel's collection, ${formatDate(date, "long")}.`}
->
+<Base page={PAGES.collection} title={name} description={lookDescription(look)}>
   <PageHeader page={PAGES.collection} title={name} crumb={name}>
     <p>
       {formatDate(date, "long")}

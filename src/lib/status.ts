@@ -1,60 +1,87 @@
 import * as v from "valibot";
 
-export const STATUS_URL =
-  "https://status.isabelroses.com/api/v1/endpoints/statuses";
+// live status on /fleet, from gatus: a dot beside each service, a summary
+// line, and when gatus last checked. the markup it fills:
+//   - [data-status="<gatus name>"] dots, hidden until they have a state
+//   - [data-status-summary], [data-status-checked] holding a
+//     [data-status-checked-at] <time>, each hidden until filled
+//   - [data-status-fallback], shown instead when there's no live status
+
 export const STATUS_PAGE = "https://status.isabelroses.com";
+const STATUS_URL = `${STATUS_PAGE}/api/v1/endpoints/statuses`;
+// past this, gatus is taken to be down rather than slow
+const TIMEOUT_MS = 5000;
 
-const endpointSchema = v.object({
-  name: v.string(),
-  results: v.array(
-    v.object({
-      success: v.optional(v.boolean()),
-      timestamp: v.optional(v.string()),
-    }),
-  ),
-});
+type State = "up" | "down";
 
-// gatus only lets the real site read it (docs/dotfiles-gatus-cors.md), so dev
-// servers and previews skip the request instead of logging a cors error
-export const shouldFetchStatus = (
-  origin: string,
-  site: string = import.meta.env.SITE,
-) => origin === new URL(site).origin;
+const statuses = v.array(
+  v.object({
+    name: v.string(),
+    results: v.array(
+      v.object({
+        success: v.optional(v.boolean()),
+        timestamp: v.optional(v.string()),
+      }),
+    ),
+  }),
+);
 
-// gatus endpoint statuses -> up/down by endpoint name, from each one's latest
-// result. anything unexpected gives no statuses rather than wrong ones
-export function statusByName(json: unknown): Record<string, "up" | "down"> {
-  if (!Array.isArray(json)) return {};
-  const out: Record<string, "up" | "down"> = {};
-  for (const value of json) {
-    const endpoint = v.safeParse(endpointSchema, value);
+// each endpoint's latest result: up or down by name, and when the newest was
+// checked. an endpoint that doesn't parse is skipped, so a change on gatus'
+// side gives fewer statuses rather than wrong ones
+function readStatuses(json: unknown) {
+  const states: Record<string, State> = {};
+  let checked = Number.NEGATIVE_INFINITY;
+  for (const value of Array.isArray(json) ? json : []) {
+    const endpoint = v.safeParse(statuses.item, value);
     if (!endpoint.success) continue;
     const last = endpoint.output.results.at(-1);
     if (typeof last?.success === "boolean")
-      out[endpoint.output.name] = last.success ? "up" : "down";
+      states[endpoint.output.name] = last.success ? "up" : "down";
+    const time = last?.timestamp ? Date.parse(last.timestamp) : Number.NaN;
+    if (Number.isFinite(time)) checked = Math.max(checked, time);
   }
-  return out;
+  return {
+    states,
+    checkedAt: Number.isFinite(checked) ? new Date(checked) : null,
+  };
 }
 
-export function latestStatusAt(json: unknown): Date | null {
-  if (!Array.isArray(json)) return null;
-  let latest = Number.NEGATIVE_INFINITY;
-  for (const value of json) {
-    const endpoint = v.safeParse(endpointSchema, value);
-    if (!endpoint.success) continue;
-    const timestamp = endpoint.output.results.at(-1)?.timestamp;
-    const time = timestamp ? Date.parse(timestamp) : Number.NaN;
-    if (Number.isFinite(time)) latest = Math.max(latest, time);
+// gatus only lets the real site read it (docs/dotfiles-gatus-cors.md), so dev
+// servers and previews skip the request instead of logging a cors error
+const onRealSite = (origin: string) =>
+  origin === new URL(import.meta.env.SITE).origin;
+
+// gatus' statuses, or null when it isn't asked, fails or hangs
+const fetchStatuses = (origin: string) =>
+  onRealSite(origin)
+    ? fetch(STATUS_URL, { signal: AbortSignal.timeout(TIMEOUT_MS) })
+        .then((res) => (res.ok ? res.json() : null))
+        .catch(() => null)
+    : Promise.resolve(null);
+
+// in the browser: ask gatus, then fill the markup above, or show the
+// fallback when nothing came back
+export async function showStatus(root: ParentNode, origin: string) {
+  const { states, checkedAt } = readStatuses(await fetchStatuses(origin));
+  if (fillDots(root, states) === 0) {
+    root.querySelector("[data-status-fallback]")?.removeAttribute("hidden");
+    return;
   }
-  return Number.isFinite(latest) ? new Date(latest) : null;
+  const time = root.querySelector<HTMLTimeElement>("[data-status-checked-at]");
+  if (checkedAt && time) {
+    time.dateTime = checkedAt.toISOString();
+    time.textContent = new Intl.DateTimeFormat(undefined, {
+      dateStyle: "medium",
+      timeStyle: "short",
+    }).format(checkedAt);
+    time.closest("[data-status-checked]")?.removeAttribute("hidden");
+  }
 }
 
-// shows a labelled dot for every service with a status; returns how many, so
-// the page can fall back to the status-page link when it's none
-export function applyStatus(
-  root: ParentNode,
-  states: Record<string, "up" | "down">,
-): number {
+// a labelled dot for every service with a state, and the summary line;
+// returns how many dots it showed
+function fillDots(root: ParentNode, states: Record<string, State>): number {
   let shown = 0;
   let up = 0;
   let down = 0;

@@ -4,6 +4,7 @@ import Base from "@layouts/Base.astro";
 import BlogList from "@components/BlogList.astro";
 import { PAGES } from "@data/pages";
 import { getListedPosts } from "@lib/posts";
+import { FEEDS } from "@lib/routes";
 
 const posts = await getListedPosts();
 ---
@@ -11,7 +12,7 @@ const posts = await getListedPosts();
 <Base page={PAGES.blog}>
   <PageHeader page={PAGES.blog} meta={`${posts.length} pieces`}>
     <!-- prettier-ignore -->
-    <p>mostly nix: modules, shells, secrets, self-hosting. some years in review. <a href="/feed.xml" class="link">subscribe via atom</a>.</p>
+    <p>mostly nix: modules, shells, secrets, self-hosting. some years in review. <a href={FEEDS.posts} class="link">subscribe via atom</a>.</p>
   </PageHeader>
 
   <link rel="stylesheet" href="/pagefind/pagefind-component-ui.css" />

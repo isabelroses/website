@@ -5,12 +5,13 @@ import ExternalLink from "@components/ExternalLink.astro";
 import { Image } from "astro:assets";
 import { formatDate } from "@lib/format";
 import {
+  BRANDS,
   creditGroups,
   lookName,
-  lookPath,
   lookPhotosStyle,
   type Look,
 } from "@lib/looks";
+import { lookPath } from "@lib/routes";
 
 interface Props {
   look: Look;
@@ -20,13 +21,12 @@ const { look, eager = false } = Astro.props;
 const { text, date, url, source, photos, colours } = look.data;
 const name = lookName(look);
 const groups = creditGroups(look);
-const brands = (look.data.credits ?? []).map((c) => c.brand.toLowerCase());
 ---
 
 <article
   data-look-source={source}
   data-facet-item
-  data-look-brands={brands.join("|")}
+  {...BRANDS.attrs(look)}
   class="border-t border-rule pt-4 grid gap-5 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] sm:gap-8"
 >
   <div class="flex flex-col gap-3 sm:order-2 sm:pt-2">

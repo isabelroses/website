@@ -3,9 +3,10 @@ import Arrow from "@components/Arrow.astro";
 import CardFace from "@components/CardFace.astro";
 import { MAJOR_ARCANA } from "@data/tarot";
 import { FRIENDS } from "@data/friends";
-import { formatDate } from "@lib/format";
-import { getLooks, lookPath } from "@lib/looks";
-import { getListedPosts, postPath } from "@lib/posts";
+import { faceOf } from "@lib/card-face";
+import { getLooks, lookName } from "@lib/looks";
+import { getListedPosts } from "@lib/posts";
+import { lookPath, postPath } from "@lib/routes";
 
 // a card drawn at random, and somewhere it sends you: a piece of writing, a
 // look from the collection, or a coven member's corner of the web. a way to
@@ -24,7 +25,7 @@ const pool = [
   })),
   ...(await getLooks()).map((look) => ({
     kind: "a look from the collection",
-    title: look.data.theme ?? `untitled, ${formatDate(look.data.date)}`,
+    title: lookName(look),
     href: lookPath(look),
   })),
   ...FRIENDS.map((friend) => ({
@@ -34,12 +35,8 @@ const pool = [
     external: true,
   })),
 ];
-const deck = MAJOR_ARCANA.map(({ numeral, name, keyword, slug }) => ({
-  numeral,
-  name,
-  keyword,
-  slug,
-}));
+// only the faces go to the browser, not every card's readings
+const deck = MAJOR_ARCANA.map(faceOf);
 ---
 
 <div
@@ -78,17 +75,14 @@ const deck = MAJOR_ARCANA.map(({ numeral, name, keyword, slug }) => ({
 </div>
 
 <script>
+  import { faceText, fillSlots, turnOver, type FaceCard } from "@lib/card-face";
+  import { cardPath } from "@lib/routes";
+
   interface Place {
     kind: string;
     title: string;
     href: string;
     external?: boolean;
-  }
-  interface Drawn {
-    numeral: string;
-    name: string;
-    keyword: string;
-    slug: string;
   }
 
   const pick = <T,>(list: T[], not?: T): T => {
@@ -101,27 +95,22 @@ const deck = MAJOR_ARCANA.map(({ numeral, name, keyword, slug }) => ({
     "[data-draw-root]",
   )) {
     const pool: Place[] = JSON.parse(root.dataset.pool ?? "[]");
-    const deck: Drawn[] = JSON.parse(root.dataset.deck ?? "[]");
+    const deck: FaceCard[] = JSON.parse(root.dataset.deck ?? "[]");
     const figure = root.querySelector<HTMLElement>("[data-draw-card]")!;
     const button = root.querySelector<HTMLButtonElement>("[data-draw-button]")!;
     const result = root.querySelector<HTMLElement>("[data-draw-result]")!;
     const place = root.querySelector<HTMLAnchorElement>("[data-draw-place]")!;
-    let last: { card?: Drawn; place?: Place } = {};
+    let last: { card?: FaceCard; place?: Place } = {};
 
     const draw = () => {
       const card = pick(deck, last.card);
       const to = pick(pool, last.place);
       last = { card, place: to };
-      const text: Record<string, string> = {
-        "card.numeral": card.numeral,
-        "card.name": card.name,
-        "card.keyword": card.keyword,
-      };
-      for (const el of root.querySelectorAll<HTMLElement>("[data-draw]"))
-        el.textContent = text[el.dataset.draw ?? ""] ?? el.textContent;
+      // the face and the line beside it share the card's slots
+      fillSlots(root, "draw", faceText(card));
       root
         .querySelector("[data-draw-card-link]")
-        ?.setAttribute("href", `/craft/tarot/${card.slug}`);
+        ?.setAttribute("href", cardPath(card));
       root.querySelector("[data-draw-kind]")!.textContent = to.kind;
       place.querySelector("span")!.textContent = to.title;
       place.href = to.href;
@@ -132,11 +121,7 @@ const deck = MAJOR_ARCANA.map(({ numeral, name, keyword, slug }) => ({
         place.removeAttribute("target");
         place.removeAttribute("rel");
       }
-      // turn the card over again: drop the mark, let the browser see it
-      // gone, then set it so the animation replays
-      figure.removeAttribute("data-drawn");
-      void figure.offsetWidth;
-      figure.setAttribute("data-drawn", "");
+      turnOver(figure);
       result.hidden = false;
       root.querySelector("[data-draw-prompt]")?.remove();
       button.textContent = "draw again";

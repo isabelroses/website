@@ -10,46 +10,20 @@ import SectionHead from "@components/SectionHead.astro";
 import { ordinal, pageMark } from "@lib/identity";
 import { PAGES } from "@data/pages";
 import { formatDate, formatReadTime } from "@lib/format";
-import {
-  getNumberedPosts,
-  listed,
-  postPath,
-  readTime,
-  type Post,
-} from "@lib/posts";
-import { postNeighbours, relatedPosts, type Neighbour } from "@lib/post-nav";
+import { getPostRoutes, readTime, type Post } from "@lib/posts";
+import { postCardPath, postPath } from "@lib/routes";
+import type { Neighbour } from "@lib/post-nav";
 import { hasToc } from "@lib/prose";
 
-export async function getStaticPaths() {
-  const numbered = await getNumberedPosts();
-  return numbered.map(({ post, n }) => {
-    // "keep reading" only offers listed posts; an archived post still finds
-    // the listed ones either side of it
-    const shelf = numbered.filter(
-      (entry) => listed(entry.post) || entry.post.id === post.id,
-    );
-    const { previous, next } = postNeighbours(shelf, post.id);
-    const related = relatedPosts(shelf, post.id, {
-      top: 2,
-      exclude: [previous, next].flatMap((entry) => entry?.post.id ?? []),
-    });
-    return {
-      params: { slug: post.id },
-      props: { post, n, total: numbered.length, previous, next, related },
-    };
-  });
-}
+export const getStaticPaths = async () =>
+  (await getPostRoutes()).map((route) => ({
+    params: { slug: route.post.id },
+    props: route,
+  }));
 
-interface Props {
-  post: Post;
-  n: number;
-  total: number;
-  previous: Neighbour<Post> | null;
-  next: Neighbour<Post> | null;
-  related: Neighbour<Post>[];
-}
+type Props = Awaited<ReturnType<typeof getPostRoutes>>[number];
 
-const { post, n, total, previous, next, related } = Astro.props;
+const { post, n, total, older, newer, related } = Astro.props;
 const { Content, headings } = await render(post);
 const { title, description, date, updated, tags, archived, atUri } = post.data;
 const postUrl = new URL(postPath(post), Astro.site).href;
@@ -59,7 +33,7 @@ const row = ({ n, post }: Neighbour<Post>) => ({
   href: postPath(post),
   title: post.data.title,
 });
-const keepReading = previous || next || related.length > 0;
+const keepReading = older || newer || related.length > 0;
 ---
 
 <Base
@@ -69,7 +43,7 @@ const keepReading = previous || next || related.length > 0;
   aturi={atUri}
   published={date}
   updated={updated}
-  image={`${postPath(post)}.png`}
+  image={postCardPath(post)}
 >
   <article
     data-pagefind-body={archived ? undefined : ""}
@@ -196,8 +170,8 @@ const keepReading = previous || next || related.length > 0;
         />
         <ol>
           <NeighbourRows
-            older={previous && row(previous)}
-            newer={next && row(next)}
+            older={older && row(older)}
+            newer={newer && row(newer)}
             related={related.map(row)}
             titleClass="underline-offset-4 group-hover:underline"
           />

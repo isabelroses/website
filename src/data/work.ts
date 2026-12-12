@@ -1,6 +1,8 @@
 // relative imports here on purpose: `just stars` runs this under plain node,
 // which doesn't know the tsconfig path aliases
-import { repoSlug, type Stars } from "../lib/stars.ts";
+import { caseStudyPath } from "../lib/routes.ts";
+import { repoSlug } from "../lib/stars.ts";
+import type { Snapshot } from "../lib/snapshot-kinds.ts";
 import starCounts from "./stars.json" with { type: "json" };
 import { DOTFILES } from "./site.ts";
 
@@ -13,7 +15,8 @@ export interface Project {
   lang: string;
 }
 
-const STARS: Stars = starCounts;
+// shown however old the snapshot is: a star count only drifts up
+const STARS = (starCounts as Snapshot<"stars">).stars;
 export const PROJECTS: Project[] = (
   [
     {
@@ -36,7 +39,7 @@ export const PROJECTS: Project[] = (
       description:
         "turns nix store diff-closures output into a readable summary",
       repo: "https://github.com/isabelroses/lix-diff",
-      href: "/work/lix-diff",
+      href: caseStudyPath("lix-diff"),
       lang: "rust",
     },
     {
@@ -73,6 +76,10 @@ export const PROJECTS: Project[] = (
     },
   ] satisfies Omit<Project, "stars">[]
 ).map((p) => ({ ...p, stars: STARS[repoSlug(p.repo) ?? ""] ?? 0 }));
+
+// what the nixpkgs work is, on /work and atop /work/nixpkgs
+export const NIXPKGS_INTRO =
+  "i've been a nixpkgs committer since april 2024 and sit on the darwin maintainers team. most of the job is review: reading other people's changes, building them, and merging what's ready. the rest is keeping my own packages and modules current.";
 
 export const SKILLS: {
   group: "languages" | "infra" | "frameworks" | "tools";

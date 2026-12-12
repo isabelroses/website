@@ -8,13 +8,12 @@ import Row from "@components/Row.astro";
 import SectionHead from "@components/SectionHead.astro";
 import { PAGES } from "@data/pages";
 import { FRIENDS, WEBRINGS } from "@data/friends";
-import coven from "@data/coven.json";
 import { formatDate } from "@lib/format";
-import { fresh } from "@lib/snapshot";
+import { SNAPSHOTS } from "@lib/snapshot";
 
 const site = Astro.site!.origin;
 // friends' newest posts, gathered weekly from their feeds (just coven)
-const lately = fresh(coven)?.posts ?? [];
+const lately = SNAPSHOTS.coven?.posts ?? [];
 // the circle: members sit on two ellipses around the sigil, wider than tall
 // since the badges are. the outer ring takes most of them; the inner one is
 // turned half a step so no badge hides behind another. the rings start at

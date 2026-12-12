@@ -1,5 +1,6 @@
 ---
 import type { Machine } from "@lib/fleet";
+import { machinePath } from "@lib/routes";
 import { layoutTopology, NODE, relayPath, topologyLabel } from "@lib/topology";
 
 interface Props {
@@ -66,7 +67,7 @@ const label = topologyLabel(machines);
 
     {layout.nodes.map((n) => (
       <a
-        href={`/fleet/${n.name}`}
+        href={machinePath(n)}
         aria-label={`${n.name} (${n.role}, ${n.zone})`}
         class="group outline-none"
       >

@@ -1,0 +1,25 @@
+---
+import { PALETTE } from "@data/brand";
+import { inlineJson } from "@lib/inline";
+import { THEME_BG, THEME_KEY, showTheme, storedTheme } from "@lib/theme";
+
+// the theme's part of the head: each scheme's theme-color, and a script that
+// shows a pinned theme before first paint so there's no flash. the script
+// can't import, so it's lib/theme's own functions, inlined by their source and
+// called with their data as json
+const script = `(${showTheme})(document,(${storedTheme})(${inlineJson(THEME_KEY)}),${inlineJson(THEME_BG)})`;
+---
+
+<meta
+  name="theme-color"
+  content={PALETTE.light.bg}
+  data-scheme="light"
+  media="(prefers-color-scheme: light)"
+/>
+<meta
+  name="theme-color"
+  content={PALETTE.dark.bg}
+  data-scheme="dark"
+  media="(prefers-color-scheme: dark)"
+/>
+<script is:inline set:html={script} />

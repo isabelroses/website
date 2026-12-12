@@ -1,6 +1,37 @@
 {
   "until": "2026-12-15T00:05:50.133Z",
   "days": 30,
+  "totals": {
+    "plays": 5974,
+    "artists": 818,
+    "albums": 1737
+  },
+  "hours": [
+    146,
+    134,
+    86,
+    47,
+    43,
+    57,
+    88,
+    160,
+    276,
+    396,
+    425,
+    356,
+    359,
+    407,
+    390,
+    290,
+    293,
+    393,
+    341,
+    268,
+    286,
+    297,
+    276,
+    160
+  ],
   "artists": [
     {
       "artist": "Deftones",
@@ -21,26 +52,6 @@
     {
       "artist": "VIOLENT VIRA",
       "plays": 73
-    },
-    {
-      "artist": "Lambrini Girls",
-      "plays": 67
-    },
-    {
-      "artist": "Babe Haven",
-      "plays": 58
-    },
-    {
-      "artist": "Paramore",
-      "plays": 58
-    },
-    {
-      "artist": "Die Spitz",
-      "plays": 55
-    },
-    {
-      "artist": "The Rat Utopia Experiment",
-      "plays": 52
     }
   ],
   "tracks": [
@@ -127,36 +138,5 @@
       "mbid": "594563b5-0fc0-4a2f-92b6-9508e274c14d",
       "cover": "https://coverartarchive.org/release/594563b5-0fc0-4a2f-92b6-9508e274c14d/front-250"
     }
-  ],
-  "rhythm": {
-    "hours": [
-      146,
-      134,
-      86,
-      47,
-      43,
-      57,
-      88,
-      160,
-      276,
-      396,
-      425,
-      356,
-      359,
-      407,
-      390,
-      290,
-      293,
-      393,
-      341,
-      268,
-      286,
-      297,
-      276,
-      160
-    ],
-    "plays": 5974,
-    "artists": 818,
-    "albums": 1737
-  }
+  ]
 }

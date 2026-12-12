@@ -11,14 +11,15 @@ import { kicker } from "@lib/identity";
 import { TITLE_LINE } from "@data/site";
 import { PROJECTS } from "@data/work";
 import { formatDate } from "@lib/format";
-import { getListedNumbered, postPath } from "@lib/posts";
-import { onRepeat } from "@lib/on-repeat";
+import { getListedNumbered } from "@lib/posts";
+import { caseStudyPath, postPath } from "@lib/routes";
+import { SNAPSHOTS } from "@lib/snapshot";
 
 const posts = (await getListedNumbered()).slice(0, 3);
 const projects = PROJECTS.slice(0, 3);
 // a line from the month's snapshot, so the music shows up for visitors who
 // never open /listening
-const month = onRepeat();
+const month = SNAPSHOTS.onRepeat;
 const topArtist = month?.artists[0]?.artist;
 const topAlbum = month?.albums[0];
 ---
@@ -36,7 +37,7 @@ const topAlbum = month?.albums[0];
       <p class="text-lg">{TITLE_LINE}</p>
       <p class="care">
         software engineer ·{" "}
-        <a href="/work/nixpkgs" class="link hover:text-fg">
+        <a href={caseStudyPath("nixpkgs")} class="link hover:text-fg">
           nixpkgs committer
         </a>
       </p>

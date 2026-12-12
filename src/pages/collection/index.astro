@@ -6,20 +6,9 @@ import Look from "@components/Look.astro";
 import FilterNav from "@components/FilterNav.astro";
 import { PAGES } from "@data/pages";
 import { INSTAGRAM } from "@data/site";
-import { getLooks } from "@lib/looks";
+import { BRANDS, getLooks } from "@lib/looks";
 
 const looks = await getLooks();
-const brands = [
-  ...new Set(
-    looks.flatMap((look) =>
-      (look.data.credits ?? []).map((credit) => credit.brand),
-    ),
-  ),
-].sort();
-const wears = (look: (typeof looks)[number], brand: string) =>
-  (look.data.credits ?? []).some(
-    (credit) => credit.brand.toLowerCase() === brand.toLowerCase(),
-  );
 ---
 
 <Base page={PAGES.collection}>
@@ -32,16 +21,10 @@ const wears = (look: (typeof looks)[number], brand: string) =>
 
   <div data-facets="looks">
     <FilterNav
-      facet="look-brands"
+      {...BRANDS.nav(looks)}
       label="brand"
       ariaLabel="filter looks by brand"
       allAria="show all brands"
-      total={looks.length}
-      options={brands.map((brand) => ({
-        value: brand.toLowerCase(),
-        label: brand,
-        count: looks.filter((look) => wears(look, brand)).length,
-      }))}
       optionAria={(brand) => `show ${brand} looks`}
     />
 

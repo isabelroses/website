@@ -3,16 +3,14 @@ import Base from "@layouts/Base.astro";
 import PageHeader from "@components/PageHeader.astro";
 import BlogList from "@components/BlogList.astro";
 import { PAGES } from "@data/pages";
-import { getBlogIndex } from "@lib/posts";
+import { getTagPages } from "@lib/posts";
 import { pieces } from "@lib/format";
 
-export async function getStaticPaths() {
-  const { tags, counts } = await getBlogIndex();
-  return tags.map((tag) => ({
+export const getStaticPaths = async () =>
+  (await getTagPages()).map(({ tag, posts }) => ({
     params: { tag },
-    props: { tag, count: counts.get(tag)! },
+    props: { tag, count: posts.length },
   }));
-}
 
 const { tag, count } = Astro.props;
 ---

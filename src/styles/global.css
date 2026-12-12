@@ -147,13 +147,6 @@
   }
 }
 
-@keyframes turn {
-  from {
-    opacity: 0;
-    transform: perspective(600px) rotateY(-70deg);
-  }
-}
-
 .rise {
   animation: rise 600ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
   animation-delay: var(--rise-delay, 0ms);
@@ -172,30 +165,6 @@ main > :nth-child(n + 4) {
 main > :nth-child(n + 2) {
   animation: rise 700ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
   animation-delay: var(--rise-delay);
-}
-
-/* the tarot card turns over */
-[data-card-of-day]:is(figure) {
-  animation: turn 900ms cubic-bezier(0.2, 0.7, 0.2, 1) 250ms both;
-  transform-origin: left center;
-}
-
-/* a card drawn from the deck: face down (hatched, like a card back) until
-   it's drawn, then it turns over the way the card of the day does */
-[data-draw-card] .card-back {
-  background: repeating-linear-gradient(
-      45deg,
-      var(--color-rule) 0 1px,
-      transparent 1px 7px
-    )
-    var(--color-bg);
-}
-[data-draw-card][data-drawn] .card-back {
-  display: none;
-}
-[data-draw-card][data-drawn] {
-  animation: turn 900ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
-  transform-origin: left center;
 }
 
 /* the coven sits in a circle on wide screens: each badge at its seat
@@ -289,9 +258,9 @@ main > :nth-child(n + 2) {
   background: color-mix(in srgb, var(--color-fg) 6%, var(--color-bg));
 }
 
-/* the sky: Base's head script sets data-season and data-moon from the
-   visitor's own date. the season grounds (--sky-light, --sky-dark) and the
-   new moon's come from SKY in data/brand.ts, written out by Base */
+/* the sky: SkyHead sets data-season, data-moon and data-sabbat from the
+   visitor's own date, and writes out the grounds (--sky-light, --sky-dark)
+   and which nav note shows, from SKY in data/brand.ts and lib/sky */
 /* a full moon: a soft halo rises over the top of the page */
 html[data-moon="full"] body {
   background-image: radial-gradient(
@@ -300,14 +269,6 @@ html[data-moon="full"] body {
     transparent 70%
   );
   background-repeat: no-repeat;
-}
-/* the header's note, shown only on the night it names */
-[data-sky-note] {
-  display: none;
-}
-html[data-moon="full"] [data-sky-note="full"],
-html[data-moon="new"] [data-sky-note="new"] {
-  display: inline-flex;
 }
 
 /* page swaps: native cross-document view transitions (no js router). the

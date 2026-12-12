@@ -1,16 +1,17 @@
-// play-record helpers shared by the live now-playing code and `just listening`.
+// counting plays: the listening summaries `just listening` and `just wrapped`
+// write, and reading plays back from the pds.
 // only relative imports: the script runs this under plain node
 
+import { findCover } from "./covers.ts";
 import { ok } from "./http.ts";
-
-export interface PlayRecord {
-  trackName?: string;
-  artists?: (string | { artistName?: string })[];
-  releaseName?: string;
-  releaseMbId?: string;
-  originUri?: string;
-  playedTime?: string;
-}
+import {
+  baseTitle,
+  collapse,
+  firstArtist,
+  norm,
+  songKey,
+  type PlayRecord,
+} from "./plays.ts";
 
 export interface ArtistStats {
   artist: string;
@@ -29,80 +30,19 @@ export interface AlbumStats {
   plays: number;
   // musicbrainz release of the edition heard most, for its cover
   mbid?: string;
-  // set by withCovers once the archive is known to have one
+  // set by withCovers once a cover is known to be there
   cover?: string;
 }
 
-export interface Rhythm {
+// a stretch of listening summed up. the month on /listening and each wrapped
+// year are both one of these, written by `just listening` and `just wrapped`
+export interface ListeningSummary {
+  totals: { plays: number; artists: number; albums: number };
   // plays in each local hour, 0–23
   hours: number[];
-  plays: number;
-  artists: number;
-  albums: number;
-}
-
-// letters and digits in any script, so non-latin titles stay distinct
-export const norm = (s: string) =>
-  s
-    .normalize("NFKD")
-    .toLowerCase()
-    .replace(/[^\p{L}\p{N}]/gu, "");
-
-// drop "(feat. …)", "[…]" and " - 2021 Remaster" style suffixes
-export const baseTitle = (s: string) =>
-  s.replace(/\s*[([].*?[)\]]|\s+-\s+.*$/g, "");
-
-// what a title is shown as: just the "remastered" noise dropped, unlike
-// baseTitle, which also folds live takes and features together for counting
-export const displayTitle = (s: string) =>
-  s
-    .replace(/\s*[([][^)\]]*\bremaster(ed)?\b[^)\]]*[)\]]/gi, "")
-    .replace(/\s+-\s+(\d{4}\s+)?remaster(ed)?(\s+\d{4})?(\s+version)?$/i, "");
-
-export const artistNames = (artists: PlayRecord["artists"]): string =>
-  Array.isArray(artists)
-    ? artists
-        .map((a) => (typeof a === "string" ? a : a?.artistName))
-        .filter(Boolean)
-        .join(", ")
-    : "";
-
-const firstArtist = (record: PlayRecord) =>
-  artistNames(record.artists?.slice(0, 1));
-
-// same song, however the scrobbler spelled it: first artist + base title
-export const songKey = (title: string, artist: string) =>
-  `${norm(artist)}|${norm(baseTitle(title))}`;
-
-// the scrobbler often sends a play twice, a minute or so apart; a real
-// replay can't start sooner than this after the last one
-const RESCROBBLE_MS = 120_000;
-
-// every play once: the same song again within RESCROBBLE_MS of the play before
-// is a re-scrobble. with no timestamps to compare (e.g. a live status), any
-// back-to-back repeat is treated as one
-export function collapse<T>(
-  items: T[],
-  key: (item: T) => string,
-  at?: (item: T) => number | undefined,
-): T[] {
-  const out: T[] = [];
-  let prev: T | undefined;
-  for (const item of items) {
-    if (prev !== undefined && key(item) === key(prev)) {
-      const a = at?.(prev);
-      const b = at?.(item);
-      const near =
-        a === undefined || b === undefined || Math.abs(a - b) < RESCROBBLE_MS;
-      if (near) {
-        prev = item;
-        continue;
-      }
-    }
-    prev = item;
-    out.push(item);
-  }
-  return out;
+  artists: ArtistStats[];
+  tracks: TrackStats[];
+  albums: AlbumStats[];
 }
 
 const playedAt = (p: PlayRecord) =>
@@ -119,12 +59,38 @@ export function uniqueRecentPlays(plays: PlayRecord[], since: Date) {
   );
 }
 
-export function topArtists(
+// how many of each a summary keeps. the month's artists and tracks sit side
+// by side, so they're the same length; a year has room for more
+const TOP = {
+  month: { artists: 5, tracks: 5, albums: 8 },
+  year: { artists: 10, tracks: 10, albums: 12 },
+};
+
+// the plays since `since`, each counted once, summed up for a month or a year.
+// albums keep a cover only when one is really there (see withCovers)
+export async function summarise(
   plays: PlayRecord[],
-  { since, top }: { since: Date; top: number },
-): ArtistStats[] {
+  {
+    since,
+    timeZone,
+    span,
+  }: { since: Date; timeZone: string; span: keyof typeof TOP },
+): Promise<ListeningSummary> {
+  const heard = uniqueRecentPlays(plays, since);
+  const top = TOP[span];
+  return {
+    ...rhythm(heard, timeZone),
+    artists: topArtists(heard, top.artists),
+    tracks: topTracks(heard, top.tracks),
+    albums: await withCovers(topAlbums(heard, top.albums)),
+  };
+}
+
+// the counts below all take plays already through uniqueRecentPlays
+
+function topArtists(heard: PlayRecord[], top: number): ArtistStats[] {
   const counts = new Map<string, number>();
-  for (const p of uniqueRecentPlays(plays, since)) {
+  for (const p of heard) {
     const artist = firstArtist(p);
     if (artist) counts.set(artist, (counts.get(artist) ?? 0) + 1);
   }
@@ -134,12 +100,9 @@ export function topArtists(
     .map(([artist, plays]) => ({ artist, plays }));
 }
 
-export function topTracks(
-  plays: PlayRecord[],
-  { since, top }: { since: Date; top: number },
-): TrackStats[] {
+function topTracks(heard: PlayRecord[], top: number): TrackStats[] {
   const counts = new Map<string, TrackStats>();
-  for (const play of uniqueRecentPlays(plays, since)) {
+  for (const play of heard) {
     const track = play.trackName!;
     const artist = firstArtist(play) || "unknown artist";
     const key = songKey(track, artist);
@@ -155,12 +118,9 @@ export function topTracks(
 const albumKey = (album: string, artist: string) =>
   `${norm(artist)}|${norm(baseTitle(album))}`;
 
-export function topAlbums(
-  plays: PlayRecord[],
-  { since, top }: { since: Date; top: number },
-): AlbumStats[] {
+function topAlbums(heard: PlayRecord[], top: number): AlbumStats[] {
   const counts = new Map<string, AlbumStats>();
-  for (const play of uniqueRecentPlays(plays, since)) {
+  for (const play of heard) {
     const album = play.releaseName;
     const artist = firstArtist(play);
     if (!album || !artist) continue;
@@ -180,49 +140,30 @@ export function topAlbums(
   return [...counts.values()].sort((a, b) => b.plays - a.plays).slice(0, top);
 }
 
-export const coverUrl = (mbid: string, size: 250 | 500) =>
-  `https://coverartarchive.org/release/${mbid.replace(/^mbid:/, "")}/front-${size}`;
-
-const archiveCover = async (mbid: string) => {
-  const cover = coverUrl(mbid, 250);
-  const res = await fetch(cover, { method: "HEAD" });
-  return res.ok ? cover : undefined;
-};
-
-// keyless fallback for albums musicbrainz doesn't know; only the same artist's
-// art is trusted, so another band's cover never turns up
-async function itunesCover({ album, artist }: AlbumStats) {
-  const term = encodeURIComponent(`${artist} ${album}`);
-  const res = await fetch(
-    `https://itunes.apple.com/search?media=music&entity=album&limit=10&term=${term}`,
-  );
-  if (!res.ok) return undefined;
-  const { results = [] } = (await res.json()) as {
-    results?: { artistName?: string; artworkUrl100?: string }[];
-  };
-  const hit = results.find((r) => norm(r.artistName ?? "") === norm(artist));
-  return hit?.artworkUrl100?.replace(/100x100bb/, "250x250bb");
-}
-
 // asks once a week, so the page never shows a broken cover: an album keeps a
-// cover only when one is really there. the archive first, then itunes
-export async function withCovers(albums: AlbumStats[]): Promise<AlbumStats[]> {
+// cover only when one is really there (lib/covers)
+async function withCovers(albums: AlbumStats[]): Promise<AlbumStats[]> {
   return Promise.all(
     albums.map(async (album) => {
-      const cover =
-        (album.mbid &&
-          (await archiveCover(album.mbid).catch(() => undefined))) ||
-        (await itunesCover(album).catch(() => undefined));
+      const cover = await findCover(
+        {
+          mbid: album.mbid,
+          artist: album.artist,
+          title: album.album,
+          kind: "album",
+        },
+        250,
+      );
       return cover ? { ...album, cover } : album;
     }),
   );
 }
 
-// when the listening happens, in local time, plus the month's totals
-export function listeningRhythm(
-  plays: PlayRecord[],
-  { since, timeZone }: { since: Date; timeZone: string },
-): Rhythm {
+// when the listening happens, in local time, and how much of it there was
+function rhythm(
+  heard: PlayRecord[],
+  timeZone: string,
+): Pick<ListeningSummary, "totals" | "hours"> {
   const hourOf = new Intl.DateTimeFormat("en-GB", {
     hour: "numeric",
     hourCycle: "h23",
@@ -231,8 +172,7 @@ export function listeningRhythm(
   const hours = Array.from({ length: 24 }, () => 0);
   const artists = new Set<string>();
   const albums = new Set<string>();
-  const unique = uniqueRecentPlays(plays, since);
-  for (const play of unique) {
+  for (const play of heard) {
     hours[Number(hourOf.format(playedAt(play)))]++;
     const artist = firstArtist(play);
     if (artist) artists.add(norm(artist));
@@ -240,10 +180,8 @@ export function listeningRhythm(
       albums.add(albumKey(play.releaseName, artist));
   }
   return {
+    totals: { plays: heard.length, artists: artists.size, albums: albums.size },
     hours,
-    plays: unique.length,
-    artists: artists.size,
-    albums: albums.size,
   };
 }
 

@@ -4,14 +4,16 @@ import { Font } from "astro:assets";
 import type { SitePage } from "@data/pages";
 import LabelStrip from "@components/LabelStrip.astro";
 import Footer from "@components/Footer.astro";
+import SkyHead from "@components/SkyHead.astro";
+import ThemeHead from "@components/ThemeHead.astro";
 import { publicationUri } from "../../sequoia.json";
-import { THEME_KEY } from "@lib/theme";
-import { NEW_MOON_DARK, PALETTE, SKY } from "@data/brand";
-import { ATPROTO, LINKS } from "@data/site";
+import { PALETTE } from "@data/brand";
+import { ATPROTO, AUTHOR, LINKS } from "@data/site";
 import { documentTitle } from "@lib/identity";
-import { KNOWN_NEW_MOON, SYNODIC_DAYS } from "@lib/moon";
-import { SABBATS, SEASON_BY_MONTH, sabbatOn, sky } from "@lib/sky";
-import { EYE_ICON } from "@lib/favicon";
+import { inlineJson } from "@lib/inline";
+import { OG_SIZE } from "@lib/og";
+import { FEEDS, pageCardPath } from "@lib/routes";
+import { skyAttributes } from "@lib/sky";
 
 interface Props {
   page: SitePage;
@@ -31,7 +33,7 @@ const {
   aturi,
   published,
   updated,
-  image = `/og/${page.key}.png`,
+  image = pageCardPath(page.key),
 } = Astro.props;
 const imageUrl = new URL(image, Astro.site);
 const fullTitle = documentTitle(page, title);
@@ -48,30 +50,7 @@ const paletteStyles = Object.entries(PALETTE)
     ),
   )
   .join("; ");
-// the sky's grounds, from SKY in data/brand. the head script sets
-// data-season and data-moon; the new moon comes last so it wins
-const skyStyles = [
-  ...Object.entries(SKY).map(
-    ([season, { light, dark }]) =>
-      `html[data-season="${season}"]{--sky-light:${light};--sky-dark:${dark}}`,
-  ),
-  `html[data-moon="new"]{--sky-dark:${NEW_MOON_DARK}}`,
-  // each sabbat's note in the nav shows only on its day
-  ...SABBATS.map(
-    (s) =>
-      `html[data-sabbat="${s.name}"] [data-sky-note="${s.name}"]{display:inline-flex}`,
-  ),
-].join("");
-// what the head script needs of the wheel: just the dates
-const sabbatDates = SABBATS.map(({ name, month, day }) => ({
-  name,
-  month,
-  day,
-}));
 const siteOrigin = Astro.site!.origin;
-// the build day's sky, for anyone without scripts; the head script redoes it
-const builtSky = sky(new Date());
-const builtSabbat = sabbatOn(new Date())?.name;
 const structuredData = published
   ? {
       "@context": "https://schema.org",
@@ -84,7 +63,7 @@ const structuredData = published
       ...(updated ? { dateModified: updated.toISOString() } : {}),
       author: {
         "@type": "Person",
-        name: "isabel roses",
+        name: AUTHOR,
         url: siteOrigin,
       },
     }
@@ -92,7 +71,7 @@ const structuredData = published
     ? {
         "@context": "https://schema.org",
         "@type": "Person",
-        name: "isabel roses",
+        name: AUTHOR,
         url: siteOrigin,
         description,
         sameAs: LINKS.filter((l) => !l.href.startsWith("mailto:")).map(
@@ -103,90 +82,14 @@ const structuredData = published
 ---
 
 <!doctype html>
-<html
-  lang="en"
-  style={paletteStyles}
-  data-season={builtSky.season}
-  data-moon={builtSky.moon || undefined}
-  data-sabbat={builtSabbat}
->
+<html lang="en" style={paletteStyles} {...skyAttributes(new Date())}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta name="color-scheme" content="light dark" />
-    <meta
-      name="theme-color"
-      content={PALETTE.light.bg}
-      data-scheme="light"
-      media="(prefers-color-scheme: light)"
-    />
-    <meta
-      name="theme-color"
-      content={PALETTE.dark.bg}
-      data-scheme="dark"
-      media="(prefers-color-scheme: dark)"
-    />
-    {/* apply a pinned theme before first paint so there's no flash */}
-    <script
-      is:inline
-      define:vars={{
-        key: THEME_KEY,
-        bg: { light: PALETTE.light.bg, dark: PALETTE.dark.bg },
-      }}
-    >
-      try {
-        const theme = localStorage.getItem(key);
-        if (theme === "light" || theme === "dark") {
-          document.documentElement.dataset.theme = theme;
-          for (const meta of document.querySelectorAll(
-            'meta[name="theme-color"]',
-          ))
-            meta.content = bg[theme];
-        }
-      } catch {
-        /* storage may be blocked */
-      }
-    </script>
-    {/* dress for the visitor's sky before first paint: the season tints the
-        paper, a full or new moon changes the light. the moon sum is
-        moonPhase's in lib/moon, which an inline script can't import. the eye
-        in the tab opens as the moon fills and shuts on a new one, and a sabbat
-        gets its note in the nav. the icon link sits above so it's there to
-        swap */}
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" data-moon-icon />
-    <script
-      is:inline
-      define:vars={{
-        seasons: SEASON_BY_MONTH,
-        synodic: SYNODIC_DAYS,
-        knownNew: KNOWN_NEW_MOON,
-        eye: EYE_ICON,
-        sabbats: sabbatDates,
-      }}
-    >
-      const html = document.documentElement;
-      const now = new Date();
-      html.dataset.season = seasons[now.getMonth()];
-      const age =
-        ((((now.getTime() - knownNew) / 86400000) % synodic) + synodic) %
-        synodic;
-      const step = Math.round((age / synodic) * 8) % 8;
-      if (step === 4) html.dataset.moon = "full";
-      else if (step === 0) html.dataset.moon = "new";
-      else delete html.dataset.moon;
-      // lit fraction: 0 new, 0.5 at a quarter, 1 full
-      const lit = (1 - Math.cos((2 * Math.PI * age) / synodic)) / 2;
-      const lid = eye.open + (1 - lit) * (eye.shut - eye.open);
-      document.querySelector("[data-moon-icon]").href = eye.url.replaceAll(
-        eye.lid,
-        lid.toFixed(2),
-      );
-      const sabbat = sabbats.find(
-        (s) => s.month === now.getMonth() + 1 && s.day === now.getDate(),
-      );
-      if (sabbat) html.dataset.sabbat = sabbat.name;
-      else delete html.dataset.sabbat;
-    </script>
+    {/* before first paint: a pinned theme, then the visitor's sky */}
+    <ThemeHead />
+    <SkyHead />
     {/* preload the display and primary body faces so first paint doesn't swap */}
     <Font cssVariable="--font-serif" preload />
     <Font
@@ -194,19 +97,18 @@ const structuredData = published
       preload={[{ weight: 400, style: "normal" }]}
     />
     <link rel="dns-prefetch" href={ATPROTO.pds} />
-    <style is:inline set:html={skyStyles} />
     <link rel="sitemap" href="/sitemap-index.xml" />
     <link
       rel="alternate"
       type="application/atom+xml"
       title="isabel"
-      href={new URL("feed.xml", Astro.site)}
+      href={new URL(FEEDS.posts, Astro.site)}
     />
     <link
       rel="alternate"
       type="application/atom+xml"
       title="isabel · collection"
-      href={new URL("collection/feed.xml", Astro.site)}
+      href={new URL(FEEDS.looks, Astro.site)}
     />
     {indexable ? (
       <link rel="canonical" href={canonical} />
@@ -215,7 +117,7 @@ const structuredData = published
     )}
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
-    <meta name="author" content="isabel roses" />
+    <meta name="author" content={AUTHOR} />
     <meta property="og:type" content={published ? "article" : "website"} />
     {published && (
       <meta
@@ -231,8 +133,8 @@ const structuredData = published
       <meta property="article:modified_time" content={updated.toISOString()} />
     )}
     <meta property="og:image" content={imageUrl} />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
+    <meta property="og:image:width" content={String(OG_SIZE.width)} />
+    <meta property="og:image:height" content={String(OG_SIZE.height)} />
     <meta property="og:image:alt" content={fullTitle} />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={fullTitle} />
@@ -245,7 +147,7 @@ const structuredData = published
       <script
         is:inline
         type="application/ld+json"
-        set:html={JSON.stringify(structuredData).replaceAll("<", "\\u003c")}
+        set:html={inlineJson(structuredData)}
       />
     )}
   </head>

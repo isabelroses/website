@@ -1,18 +1,15 @@
-import type { AlbumStats, ArtistStats, TrackStats } from "@lib/listening-stats";
+import type { ListeningSummary } from "@lib/listening-stats";
 
-// one file per year in src/data/wrapped, written by `just wrapped`
-export interface Wrapped {
+// one file per year in src/data/wrapped, written by `just wrapped`: a year's
+// listening summary, plus what only a year has
+export interface Wrapped extends ListeningSummary {
   year: number;
   // the first play counted: teal arrived partway through 2025
   from: string;
   until: string;
   complete: boolean;
-  totals: { plays: number; artists: number; albums: number };
-  hours: number[];
+  // plays in each local month, january first
   months: number[];
-  artists: ArtistStats[];
-  tracks: TrackStats[];
-  albums: AlbumStats[];
 }
 
 const files = import.meta.glob<Wrapped>("../data/wrapped/*.json", {

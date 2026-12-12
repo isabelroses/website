@@ -2,8 +2,6 @@
   "until": "2026-12-15T00:05:49.214Z",
   "counts": {
     "nixpkgsMerged": 177,
-    "nixpkgsReviews": 582,
-    "catppuccinMerged": 117,
-    "catppuccinReviews": 163
+    "nixpkgsReviews": 582
   }
 }

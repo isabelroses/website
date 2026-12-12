@@ -1,49 +1,34 @@
 import type { APIRoute } from "astro";
-import { Feed } from "feed";
 
-import { feedHtml } from "@lib/feed";
+import { atomFeed, feedHtml } from "@lib/feed";
 import { PAGES } from "@data/pages";
-import { getListedPosts, lastChanged, postPath } from "@lib/posts";
+import { getListedPosts, lastChanged } from "@lib/posts";
+import { FEEDS, postPath } from "@lib/routes";
 
 export const GET: APIRoute = async ({ site }) => {
   const posts = await getListedPosts();
-  const siteUrl = site!.origin;
-
-  const feed = new Feed({
-    title: "isabel",
-    description: PAGES.blog.description,
-    id: siteUrl,
-    link: siteUrl,
-    language: "en",
-    favicon: `${siteUrl}/favicon.svg`,
-    copyright: "content licensed under CC BY-NC-SA 4.0",
-    feedLinks: {
-      atom: `${siteUrl}/feed.xml`,
+  return atomFeed(
+    site!,
+    {
+      title: "isabel",
+      description: PAGES.blog.description,
+      link: "/",
+      path: FEEDS.posts,
+      copyright: "content licensed under CC BY-NC-SA 4.0",
+      updated: posts
+        .map(lastChanged)
+        .sort((a, b) => b.getTime() - a.getTime())[0],
     },
-    author: {
-      name: "isabel roses",
-    },
-    updated: posts
-      .map(lastChanged)
-      .sort((a, b) => b.getTime() - a.getTime())[0],
-  });
-
-  for (const post of posts) {
-    const postUrl = new URL(postPath(post), site).href;
-
-    feed.addItem({
-      title: post.data.title,
-      description: post.data.description,
-      date: lastChanged(post),
-      published: post.data.date,
-      content: feedHtml(post.rendered?.html ?? "", postUrl),
-      link: postUrl,
-    });
-  }
-
-  return new Response(feed.atom1(), {
-    headers: {
-      "Content-Type": "application/atom+xml; charset=utf-8",
-    },
-  });
+    posts.map((post) => {
+      const postUrl = new URL(postPath(post), site).href;
+      return {
+        title: post.data.title,
+        description: post.data.description,
+        date: lastChanged(post),
+        published: post.data.date,
+        content: feedHtml(post.rendered?.html ?? "", postUrl),
+        link: postUrl,
+      };
+    }),
+  );
 };

@@ -2,7 +2,15 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import satori from "satori";
 import { PALETTE, TAG } from "@data/brand";
+import { PAGES, type SitePage } from "@data/pages";
+import { TITLE_LINE } from "@data/site";
+import { kicker } from "@lib/identity";
+import type { Post } from "@lib/posts";
 import { Resvg } from "@resvg/resvg-js";
+
+// every link preview card: what each says, and the png it's drawn as. the
+// endpoints at routes' postCardPath and pageCardPath only serve these, and
+// Base gives the size in its og meta tags
 
 export const OG_SIZE = { width: 1200, height: 630 };
 
@@ -45,13 +53,33 @@ const h = (
   extra: Record<string, unknown> = {},
 ): Node => ({ type, props: { style, children, ...extra } });
 
-export interface OgCard {
+interface OgCard {
   kicker: string;
   title: string;
   subtitle?: string;
 }
 
-export async function renderOg({ kicker, title, subtitle }: OgCard) {
+// a top-level page's card: the home page carries the title line, the rest
+// their description
+export const pageCard = (page: SitePage): OgCard => ({
+  kicker: kicker(page),
+  title: page.title,
+  subtitle: page.key === "home" ? TITLE_LINE : page.description,
+});
+
+export const postCard = (post: Post): OgCard => ({
+  kicker: kicker(PAGES.blog),
+  title: post.data.title,
+  subtitle: post.data.description,
+});
+
+// a card as the png its endpoint serves
+export const ogResponse = async (card: OgCard) =>
+  new Response(new Uint8Array(await renderOg(card)), {
+    headers: { "Content-Type": "image/png" },
+  });
+
+async function renderOg({ kicker, title, subtitle }: OgCard) {
   const size = title.length > 48 ? 76 : title.length > 24 ? 96 : 128;
   const eye = await loadEye();
 

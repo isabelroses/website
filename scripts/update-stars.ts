@@ -1,30 +1,23 @@
 // refreshes src/data/stars.json and src/data/counts.json (the numbers in the
 // record on /work) from github. set GH_TOKEN (or GITHUB_TOKEN) to avoid the
 // anonymous rate limit; commit the result.
-import {
-  fetchCounts,
-  fetchStars,
-  repoSlug,
-  type Counts,
-  type Stars,
-} from "../src/lib/stars.ts";
+import { fetchCounts } from "../src/lib/nixpkgs.ts";
+import { fetchStars, repoSlug } from "../src/lib/stars.ts";
 import { PROJECTS } from "../src/data/work.ts";
 import {
   GITHUB_TOKEN,
-  readData,
+  readSnapshot,
   warn,
-  writeData,
   writeSnapshot,
 } from "./lib/snapshot.ts";
 
-const previous = (await readData<Stars>("stars")) ?? {};
+const previous = (await readSnapshot("stars"))?.stars ?? {};
 const slugs = PROJECTS.flatMap((p) => repoSlug(p.repo) ?? []);
 const { stars, warnings } = await fetchStars(slugs, previous, GITHUB_TOKEN);
-await writeData("stars", stars);
+await writeSnapshot("stars", { stars });
 warn(warnings);
 
-const previousCounts =
-  (await readData<{ counts: Counts }>("counts"))?.counts ?? {};
+const previousCounts = (await readSnapshot("counts"))?.counts ?? {};
 const counted = await fetchCounts(previousCounts, GITHUB_TOKEN);
 await writeSnapshot("counts", { counts: counted.counts });
 warn(counted.warnings);

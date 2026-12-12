@@ -1,14 +1,21 @@
 import { MAJOR_ARCANA, type Card } from "@data/tarot";
+import { faceText } from "@lib/card-face";
 import { formatDate } from "@lib/format";
-import { moonPath, moonPhase, nextMoon, type PhaseName } from "@lib/moon";
+import { moonPath, moonPhase, upcomingMoons, type PhaseName } from "@lib/moon";
+import { nextSabbat } from "@lib/sky";
 
 // what "today" is on the craft page: the card of the day, its place in the
-// deck, and tonight's moon. the server renders the build day (offset 0); the page
-// script asks again with the visitor's getTimezoneOffset()
+// deck, tonight's moon and the next sabbat. the server renders the build day
+// (offset 0); the page script asks again with the visitor's own date and
+// getTimezoneOffset(), and lib/today-view puts it on the page
 
 const DAY = 86_400_000;
 const MINUTE = 60_000;
 const MOON_RADIUS = 10;
+
+// how many of the moons ahead the page lists. the server builds twice as
+// many, so some are spare for the weeks between builds
+export const MOONS_SHOWN = 4;
 
 // A small integer mixer gives each local day its own stable draw without
 // walking through the deck in order.
@@ -20,6 +27,8 @@ function daySeed(day: number): number {
 }
 
 export interface Today {
+  // the moment it was asked for, which the moons ahead are counted from
+  at: Date;
   cardIndex: number;
   card: Card;
   moon: {
@@ -28,14 +37,8 @@ export interface Today {
     // whichever of the full and new moons comes first
     next: { name: "full moon" | "new moon"; date: Date };
   };
-}
-
-function soonest(date: Date): Today["moon"]["next"] {
-  const full = nextMoon(date, "full moon");
-  const fresh = nextMoon(date, "new moon");
-  return full < fresh
-    ? { name: "full moon", date: full }
-    : { name: "new moon", date: fresh };
+  // the next sabbat's name, today's on the day
+  sabbat: string;
 }
 
 export function today(date: Date, offsetMinutes = 0): Today {
@@ -45,21 +48,21 @@ export function today(date: Date, offsetMinutes = 0): Today {
   const cardIndex = daySeed(days) % n;
   const phase = moonPhase(date);
   return {
+    at: date,
     cardIndex,
     card: MAJOR_ARCANA[cardIndex],
     moon: {
       name: phase.name,
       path: moonPath(phase.fraction, MOON_RADIUS),
-      next: soonest(date),
+      next: upcomingMoons(date, 1)[0],
     },
+    sabbat: nextSabbat(date).name,
   };
 }
 
-// text for each [data-today="…"] slot
+// text for each [data-today="…"] slot: the card face's, and the moon's
 export const slotText = ({ card, moon }: Today): Record<string, string> => ({
-  "card.numeral": card.numeral,
-  "card.name": card.name,
-  "card.keyword": card.keyword,
+  ...faceText(card),
   "moon.name": moon.name,
   "moon.next": `${moon.next.name}, ${formatDate(moon.next.date, "short", false)}`,
 });

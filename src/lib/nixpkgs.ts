@@ -1,12 +1,45 @@
-// what /work/nixpkgs shows, gathered from github once a week
-// (scripts/update-nixpkgs.ts): the packages and modules that name me as a
-// maintainer, my recent merged prs, and how many were merged each month.
-// only relative imports: the script runs this under plain node
+// my nixpkgs record, gathered from github once a week: the packages and
+// modules that name me as a maintainer, my recent merged prs and how many
+// were merged each month (scripts/update-nixpkgs.ts), and the lifetime
+// counts of reviews and merges (scripts/update-stars.ts). only relative
+// imports: the scripts run this under plain node
 
-import { githubHeaders, githubUrl, ok } from "./http.ts";
+import { githubHeaders, githubUrl, ok, readEach } from "./http.ts";
 
 const HANDLE = "isabelroses";
 const REPO = "NixOS/nixpkgs";
+
+// the github searches the record is counted from
+const SEARCHES = {
+  nixpkgsMerged: `repo:${REPO} is:pr author:${HANDLE} is:merged`,
+  nixpkgsReviews: `repo:${REPO} is:pr reviewed-by:${HANDLE}`,
+} as const;
+
+// my merged prs on github, for when the snapshot's too old to list them
+export const MERGED_PRS = `https://github.com/${REPO}/pulls?q=${encodeURIComponent(
+  SEARCHES.nixpkgsMerged.replace(`repo:${REPO} `, ""),
+)}`;
+
+export type Counts = Partial<Record<keyof typeof SEARCHES, number>>;
+
+// one search per number. one github won't answer keeps its last value rather
+// than dropping to nothing
+export async function fetchCounts(
+  previous: Counts,
+  token?: string,
+): Promise<{ counts: Counts; warnings: string[] }> {
+  const headers = githubHeaders(token);
+  const keys = Object.keys(SEARCHES) as (keyof typeof SEARCHES)[];
+  const { values, warnings } = await readEach(keys, previous, async (key) => {
+    const url = githubUrl("/search/issues", {
+      q: SEARCHES[key],
+      per_page: "1",
+    });
+    const res = await ok(url, { headers });
+    return ((await res.json()) as { total_count: number }).total_count;
+  });
+  return { counts: values, warnings };
+}
 
 export interface MergedPr {
   title: string;
@@ -93,7 +126,7 @@ export async function fetchNixpkgs({
   for (let page = 1; page <= 10; page++) {
     const items = await search<(typeof merged)[number]>(
       "issues",
-      `repo:${REPO} is:pr author:${HANDLE} is:merged`,
+      SEARCHES.nixpkgsMerged,
       page,
     );
     merged.push(...items);

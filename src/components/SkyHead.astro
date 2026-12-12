@@ -1,0 +1,39 @@
+---
+import { NEW_MOON_DARK, SKY } from "@data/brand";
+import { EYE_ICON } from "@lib/favicon";
+import { inlineJson } from "@lib/inline";
+import { SKY_INPUTS, SKY_NOTES, dressSky, skyAt, type Season } from "@lib/sky";
+
+// the sky's part of the head: the eye in the tab, a script that dresses the
+// page for the visitor's own sky before first paint, and the rules that turn
+// that sky into grounds and nav notes. Base puts the build day's sky on html
+// (skyAttributes) for anyone without scripts
+
+// data/brand can't import Season (astro.config reads it), so it's held to
+// every season here
+const grounds: Record<Season, { light: string; dark: string }> = SKY;
+
+const styles = [
+  ...Object.entries(grounds).map(
+    ([season, { light, dark }]) =>
+      `html[data-season="${season}"]{--sky-light:${light};--sky-dark:${dark}}`,
+  ),
+  // the new moon comes after the seasons, so it wins
+  `html[data-moon="new"]{--sky-dark:${NEW_MOON_DARK}}`,
+  // each note shows only while the sky it names is out
+  `[data-sky-note]{display:none}`,
+  ...SKY_NOTES.map(
+    ({ on, when }) =>
+      `html[data-${on}="${when}"] [data-sky-note="${when}"]{display:inline-flex}`,
+  ),
+].join("");
+
+// the script can't import, so it's lib/sky's own functions, inlined by their
+// source and called with their data as json
+const script = `(${dressSky})(document,(${skyAt})(new Date(),${inlineJson(SKY_INPUTS)}),${inlineJson(EYE_ICON)})`;
+---
+
+{/* the icon link comes first so it's there for the script to swap */}
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" data-moon-icon />
+<script is:inline set:html={script} />
+<style is:inline set:html={styles} />

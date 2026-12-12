@@ -1,10 +1,6 @@
-import {
-  groupByAlbum,
-  itunesArt,
-  type Listening,
-  type Track,
-} from "@lib/listening";
-import { coverUrl, norm } from "@lib/listening-stats";
+import { showCover } from "@lib/covers";
+import { groupByAlbum, type Listening, type Track } from "@lib/listening";
+import { norm } from "@lib/plays";
 
 // rows in the recent list; plays from one album share a row
 const RECENT_ROWS = 10;
@@ -53,24 +49,12 @@ export function renderListening(root: ParentNode, result: Listening) {
   });
 }
 
-// a small musicbrainz cover, then the same itunes match the card uses; a
-// track with neither keeps the blank square
+// a small cover; a track with none keeps the blank square
 function showThumb(row: ParentNode, track: Track) {
   const img = row.querySelector<HTMLImageElement>("[data-cover]");
   if (!img) return;
   img.onload = () => img.classList.remove("opacity-0");
-  const tryItunes = async () => {
-    img.onerror = () => img.remove();
-    const src = await itunesArt(track, 100);
-    if (src) img.src = src;
-    else img.remove();
-  };
-  if (track.mbid) {
-    img.onerror = tryItunes;
-    img.src = coverUrl(track.mbid, 250);
-  } else {
-    void tryItunes();
-  }
+  showCover(img, track.release, 100, () => img.remove());
 }
 
 const setText = (root: ParentNode, selector: string, text: string) => {
@@ -121,7 +105,7 @@ function compactAge(timestamp: number, now = Date.now()) {
     : `in ${amount}${abbreviation}`;
 }
 
-// musicbrainz cover first, then a same-artist itunes match if that 404s
+// the card's cover; without one, the card keeps its stand-in
 function showArt(card: HTMLAnchorElement, track: Track) {
   const art = card.querySelector<HTMLImageElement>("[data-np-art]");
   const fallback = card.querySelector<HTMLElement>("[data-np-art-fallback]");
@@ -131,17 +115,7 @@ function showArt(card: HTMLAnchorElement, track: Track) {
     art.hidden = false;
     if (fallback) fallback.hidden = true;
   };
-  const tryItunes = async () => {
-    art.onerror = null;
-    const src = await itunesArt(track);
-    if (src) art.src = src;
-  };
-  if (track.coverArt) {
-    art.onerror = tryItunes;
-    art.src = track.coverArt;
-  } else {
-    void tryItunes();
-  }
+  showCover(art, track.release, 500);
 }
 
 function fillList<T>(

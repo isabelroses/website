@@ -86,7 +86,7 @@ export const SERVICE_LABELS: Record<string, string> = {
 export const ALLOW = new Set(Object.keys(SERVICE_LABELS));
 
 // gatus endpoint name -> the fleet.toml service that provides it
-export const ALIASES: Record<string, string> = {
+const ALIASES: Record<string, string> = {
   website: "isabelroses-website",
   "tranquil pds": "tranquil",
   analytics: "umami",
@@ -97,12 +97,30 @@ export const ALIASES: Record<string, string> = {
   smtp: "mailserver",
 };
 
+// a public service goes by its gatus name, and a machine's services by their
+// fleet.toml keys; most are the same, the aliases above aren't. these are the
+// only places the two are told apart
+
+// the fleet.toml key behind a gatus endpoint
+export const serviceKey = (gatusName: string) =>
+  ALIASES[gatusName] ?? gatusName;
+
+// how a machine's service reads on the page, by its fleet.toml key
+export const keyLabel = (key: string) => SERVICE_LABELS[key] ?? key;
+
+// the mail endpoints keep their own names: by key they'd all read "mail"
+const MAIL = new Set(["webmail", "imap", "smtp"]);
+
+// how a public service reads on the page, by its gatus name
+export const serviceLabel = (gatusName: string) =>
+  MAIL.has(gatusName) ? gatusName : keyLabel(serviceKey(gatusName));
+
 // gatus checks the allow-list keeps off the page, so a new service that
 // gatus watches doesn't go missing from /fleet without anyone noticing.
 // the media stack is left out: it's hidden on purpose and stays quiet
 export const unpublished = (endpoints: GatusEndpoint[]): string[] =>
   endpoints
-    .map((e) => ({ name: e.name, key: ALIASES[e.name] ?? e.name }))
+    .map((e) => ({ name: e.name, key: serviceKey(e.name) }))
     .filter(({ key }) => !ALLOW.has(key) && !DENY.includes(key))
     .map(({ name, key }) => (name === key ? name : `${name} (${key})`));
 
@@ -213,9 +231,9 @@ export function buildFleet(
     .map(([name, host]) => toMachine(name, table(host)));
 
   const services = endpoints
-    .filter((e) => ALLOW.has(ALIASES[e.name] ?? e.name))
+    .filter((e) => ALLOW.has(serviceKey(e.name)))
     .map((e) => {
-      const key = ALIASES[e.name] ?? e.name;
+      const key = serviceKey(e.name);
       const host = machines.find((m) => m.services.includes(key))?.name;
       const url = origin(e.url);
       return {
