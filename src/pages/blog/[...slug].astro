@@ -1,10 +1,11 @@
 ---
+import NeighbourRows from "@components/NeighbourRows.astro";
+import { Icon } from "astro-icon/components";
 import { render } from "astro:content";
 import Base from "@layouts/Base.astro";
 import Tags from "@components/Tags.astro";
 import TableOfContents from "@components/TableOfContents.astro";
 import SharePost from "@components/SharePost.astro";
-import Row from "@components/Row.astro";
 import SectionHead from "@components/SectionHead.astro";
 import { ordinal, pageMark } from "@lib/identity";
 import { PAGES } from "@data/pages";
@@ -53,15 +54,12 @@ const { Content, headings } = await render(post);
 const { title, description, date, updated, tags, archived, atUri } = post.data;
 const postUrl = new URL(postPath(post), Astro.site).href;
 const showToc = hasToc(headings);
-const neighbours = [
-  { entry: previous, label: "← older" },
-  { entry: next, label: "newer →" },
-]
-  .filter(
-    (item): item is { entry: Neighbour<Post>; label: string } =>
-      item.entry !== null,
-  )
-  .concat(related.map((entry) => ({ entry, label: "related" })));
+const row = ({ n, post }: Neighbour<Post>) => ({
+  n,
+  href: postPath(post),
+  title: post.data.title,
+});
+const keepReading = previous || next || related.length > 0;
 ---
 
 <Base
@@ -90,7 +88,10 @@ const neighbours = [
       <span>
         isabel roses · pattern {ordinal(n)} of {ordinal(total)}
       </span>
-      <span>✂ cut along the line</span>
+      <span class="inline-flex items-center gap-1.5">
+        <Icon name="hugeicons:scissor" class="size-[1.2em]" />
+        cut along the line
+      </span>
     </p>
     <header
       class:list={[
@@ -179,7 +180,7 @@ const neighbours = [
       />
     </div>
 
-    {neighbours.length > 0 && (
+    {keepReading && (
       <nav
         aria-label="more writing"
         data-pagefind-ignore
@@ -194,18 +195,12 @@ const neighbours = [
           more="all writing"
         />
         <ol>
-          {neighbours.map(({ entry, label }) => (
-            <li>
-              <Row n={entry.n} href={postPath(entry.post)}>
-                <span class="block underline-offset-4 group-hover:underline">
-                  {entry.post.data.title}
-                </span>
-                <span slot="aside" class="text-xs">
-                  {label}
-                </span>
-              </Row>
-            </li>
-          ))}
+          <NeighbourRows
+            older={previous && row(previous)}
+            newer={next && row(next)}
+            related={related.map(row)}
+            titleClass="underline-offset-4 group-hover:underline"
+          />
         </ol>
       </nav>
     )}

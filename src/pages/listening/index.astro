@@ -1,5 +1,5 @@
 ---
-import ExternalLink from "@components/ExternalLink.astro";
+import Arrow from "@components/Arrow.astro";
 import PageHeader from "@components/PageHeader.astro";
 import Base from "@layouts/Base.astro";
 import NowPlaying from "@components/NowPlaying.astro";
@@ -42,11 +42,9 @@ const TOP = 5;
           tracks={month.tracks.slice(0, TOP)}
         />
       ) : (
-        <p class="border-t border-rule px-3 py-3 text-sm text-muted">
-          <ExternalLink href={TEAL}>
-            see what's on repeat on teal.fm →
-          </ExternalLink>
-        </p>
+        <Row href={TEAL} external>
+          see what's on repeat on teal.fm
+        </Row>
       )}
     </section>
     {month && month.albums.length > 0 && (
@@ -89,7 +87,7 @@ const TOP = 5;
                   {year.artists[0]?.artist ?? "nothing yet"} on top
                 </span>
                 <span slot="aside" class="text-xs">
-                  {year.complete ? "→" : "so far →"}
+                  <Arrow>{!year.complete && "so far"}</Arrow>
                 </span>
               </Row>
             </li>

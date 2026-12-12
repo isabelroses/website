@@ -1,0 +1,27 @@
+---
+// one of the selected projects on /work: what it is on the left (with an
+// optional line of facts), what it does and where to go next on the right
+interface Props {
+  kicker: string;
+  title: string;
+}
+const { kicker, title } = Astro.props;
+---
+
+<article class="grid gap-3 border-t border-rule px-3 py-5 sm:grid-cols-[minmax(0,1fr)_2fr] sm:gap-8">
+  <div class="flex flex-col gap-2">
+    <p class="care">{kicker}</p>
+    <h3 class="display text-3xl">{title}</h3>
+    {Astro.slots.has("meta") && (
+      <p class="text-xs text-muted">
+        <slot name="meta" />
+      </p>
+    )}
+  </div>
+  <div class="flex flex-col items-start gap-3 text-sm">
+    <slot />
+    <span class="flex flex-wrap gap-x-5 gap-y-1">
+      <slot name="links" />
+    </span>
+  </div>
+</article>

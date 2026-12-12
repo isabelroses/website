@@ -1,4 +1,6 @@
 ---
+import Arrow from "@components/Arrow.astro";
+import ExternalLink from "@components/ExternalLink.astro";
 import { ordinal } from "@lib/identity";
 
 interface Props {
@@ -6,18 +8,18 @@ interface Props {
   // (shown as 008) or a page's strip label (e.g. "no. 3")
   n?: number | string;
   href?: string;
+  // off the site: opens like any ExternalLink, and shows ↗ when there's no
+  // aside of its own
   external?: boolean;
   divided?: boolean;
 }
 const { n, href, external = false, divided = true } = Astro.props;
-const Tag = href ? "a" : "div";
+const Tag = !href ? "div" : external ? ExternalLink : "a";
 const mark = typeof n === "number" ? ordinal(n) : n;
 ---
 
 <Tag
   href={href}
-  target={external ? "_blank" : undefined}
-  rel={external ? "noopener noreferrer" : undefined}
   class:list={[
     "group grid gap-x-3 px-3 py-3 text-sm",
     divided && "border-t border-rule",
@@ -32,6 +34,10 @@ const mark = typeof n === "number" ? ordinal(n) : n;
     <slot />
   </span>
   <span class="text-muted text-right whitespace-nowrap group-hover:text-fg">
-    <slot name="aside" />
+    {Astro.slots.has("aside") ? (
+      <slot name="aside" />
+    ) : (
+      external && <Arrow dir="up-right" />
+    )}
   </span>
 </Tag>

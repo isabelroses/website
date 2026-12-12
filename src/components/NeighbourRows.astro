@@ -1,0 +1,37 @@
+---
+import Arrow from "@components/Arrow.astro";
+import Row from "@components/Row.astro";
+
+// what sits either side of a post or look, as rows in the caller's list: its
+// title, and on the right which way it lies ("← older", "newer →") or why
+// it's offered ("related"). a missing neighbour is skipped
+interface Item {
+  href: string;
+  title: string;
+  n?: number;
+}
+interface Props {
+  older?: Item | null;
+  newer?: Item | null;
+  related?: Item[];
+  // the title's style: a look's name is set in the display face
+  titleClass?: string;
+}
+const { older, newer, related = [], titleClass } = Astro.props;
+const items = [
+  older && { ...older, label: "older", dir: "left" as const },
+  newer && { ...newer, label: "newer", dir: "right" as const },
+  ...related.map((item) => ({ ...item, label: "related", dir: undefined })),
+].filter((item) => item != null);
+---
+
+{items.map(({ href, title, label, dir, n }) => (
+  <li>
+    <Row n={n} href={href}>
+      <span class:list={["block", titleClass]}>{title}</span>
+      <span slot="aside" class="text-xs">
+        {dir ? <Arrow dir={dir}>{label}</Arrow> : label}
+      </span>
+    </Row>
+  </li>
+))}
