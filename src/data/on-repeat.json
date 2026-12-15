@@ -1,161 +1,162 @@
 {
-  "until": "2026-12-07T18:03:07.233Z",
+  "until": "2026-12-15T00:05:50.133Z",
   "days": 30,
   "artists": [
     {
-      "artist": "Destroy Boys",
-      "plays": 164
-    },
-    {
-      "artist": "HAARPER",
-      "plays": 104
-    },
-    {
       "artist": "Deftones",
-      "plays": 98
+      "plays": 118
+    },
+    {
+      "artist": "Destroy Boys",
+      "plays": 109
     },
     {
       "artist": "Nirvana",
-      "plays": 89
+      "plays": 96
     },
     {
       "artist": "Tool",
-      "plays": 78
+      "plays": 84
     },
     {
-      "artist": "Aberdeen is Dead",
+      "artist": "VIOLENT VIRA",
       "plays": 73
     },
     {
       "artist": "Lambrini Girls",
-      "plays": 70
-    },
-    {
-      "artist": "The Rat Utopia Experiment",
-      "plays": 65
-    },
-    {
-      "artist": "Cowboy Hunters",
-      "plays": 59
+      "plays": 67
     },
     {
       "artist": "Babe Haven",
       "plays": 58
+    },
+    {
+      "artist": "Paramore",
+      "plays": 58
+    },
+    {
+      "artist": "Die Spitz",
+      "plays": 55
+    },
+    {
+      "artist": "The Rat Utopia Experiment",
+      "plays": 52
     }
   ],
   "tracks": [
     {
-      "track": "Drink",
-      "artist": "Destroy Boys",
-      "plays": 17
-    },
-    {
       "track": "How Soon Is Now? - 2011 Remaster",
       "artist": "The Smiths",
-      "plays": 16
+      "plays": 17
     },
     {
       "track": "Smells Like Teen Spirit",
       "artist": "Nirvana",
+      "plays": 15
+    },
+    {
+      "track": "Take Me Out",
+      "artist": "Franz Ferdinand",
+      "plays": 15
+    },
+    {
+      "track": "Creep",
+      "artist": "Radiohead",
       "plays": 14
     },
     {
-      "track": "We're All Mad Here",
-      "artist": "Aberdeen is Dead",
-      "plays": 13
-    },
-    {
-      "track": "The Chain - 2004 Remaster",
-      "artist": "Fleetwood Mac",
+      "track": "Say It Ain't So - Original Mix",
+      "artist": "Weezer",
       "plays": 13
     }
   ],
   "albums": [
     {
-      "album": "Open Mouth, Open Heart",
-      "artist": "Destroy Boys",
-      "plays": 52,
-      "mbid": "0ea82f12-513a-4ffc-b6b6-26d8ce0c0e47",
-      "cover": "https://coverartarchive.org/release/0ea82f12-513a-4ffc-b6b6-26d8ce0c0e47/front-250"
-    },
-    {
       "album": "Nevermind",
       "artist": "Nirvana",
-      "plays": 42,
+      "plays": 49,
       "mbid": "201d5e28-2de4-4e6f-830a-d55c98e57641",
       "cover": "https://coverartarchive.org/release/201d5e28-2de4-4e6f-830a-d55c98e57641/front-250"
     },
     {
-      "album": "Who Let the Dogs Out",
-      "artist": "Lambrini Girls",
-      "plays": 38,
-      "mbid": "091e6f6a-cf0f-4d95-9985-0042bbc4a2d7",
-      "cover": "https://coverartarchive.org/release/091e6f6a-cf0f-4d95-9985-0042bbc4a2d7/front-250"
-    },
-    {
-      "album": "Make Room",
-      "artist": "Destroy Boys",
+      "album": "Nuisance",
+      "artist": "Babe Haven",
       "plays": 36,
-      "mbid": "d0fd0cce-1803-4829-94ab-26b0768a885c",
-      "cover": "https://coverartarchive.org/release/d0fd0cce-1803-4829-94ab-26b0768a885c/front-250"
-    },
-    {
-      "album": "A Million Knives",
-      "artist": "The Velveteers",
-      "plays": 35,
-      "mbid": "590a00e4-5506-4bee-9f98-db75781f5281",
-      "cover": "https://coverartarchive.org/release/590a00e4-5506-4bee-9f98-db75781f5281/front-250"
+      "mbid": "f0f20a2a-60d8-4632-9021-802bfe94b867",
+      "cover": "https://coverartarchive.org/release/f0f20a2a-60d8-4632-9021-802bfe94b867/front-250"
     },
     {
       "album": "Superunknown",
       "artist": "Soundgarden",
-      "plays": 34,
+      "plays": 35,
       "mbid": "8fc75fbf-0651-4f13-8624-492bc84d2208",
       "cover": "https://coverartarchive.org/release/8fc75fbf-0651-4f13-8624-492bc84d2208/front-250"
     },
     {
-      "album": "Erasure",
-      "artist": "SAP",
-      "plays": 33,
-      "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/e6/12/82/e6128211-3d3b-a7e1-06e4-fbca041cbb26/823000039555.png/250x250bb.jpg"
+      "album": "Who Let the Dogs Out",
+      "artist": "Lambrini Girls",
+      "plays": 35,
+      "mbid": "091e6f6a-cf0f-4d95-9985-0042bbc4a2d7",
+      "cover": "https://coverartarchive.org/release/091e6f6a-cf0f-4d95-9985-0042bbc4a2d7/front-250"
     },
     {
-      "album": "Nuisance",
-      "artist": "Babe Haven",
+      "album": "A Million Knives",
+      "artist": "The Velveteers",
+      "plays": 33,
+      "mbid": "590a00e4-5506-4bee-9f98-db75781f5281",
+      "cover": "https://coverartarchive.org/release/590a00e4-5506-4bee-9f98-db75781f5281/front-250"
+    },
+    {
+      "album": "Around the Fur",
+      "artist": "Deftones",
       "plays": 32,
-      "mbid": "f0f20a2a-60d8-4632-9021-802bfe94b867",
-      "cover": "https://coverartarchive.org/release/f0f20a2a-60d8-4632-9021-802bfe94b867/front-250"
+      "mbid": "2148735a-d5d1-437b-b184-643bdf20656f",
+      "cover": "https://coverartarchive.org/release/2148735a-d5d1-437b-b184-643bdf20656f/front-250"
+    },
+    {
+      "album": "Ænima",
+      "artist": "Tool",
+      "plays": 31,
+      "mbid": "0dd6e3a7-3480-4a45-80fc-86c51ac24e44",
+      "cover": "https://coverartarchive.org/release/0dd6e3a7-3480-4a45-80fc-86c51ac24e44/front-250"
+    },
+    {
+      "album": "Lover of a Ghost",
+      "artist": "VIOLENT VIRA",
+      "plays": 30,
+      "mbid": "594563b5-0fc0-4a2f-92b6-9508e274c14d",
+      "cover": "https://coverartarchive.org/release/594563b5-0fc0-4a2f-92b6-9508e274c14d/front-250"
     }
   ],
   "rhythm": {
     "hours": [
-      158,
-      143,
-      89,
-      76,
-      61,
-      53,
+      146,
+      134,
+      86,
       47,
-      106,
-      195,
+      43,
+      57,
+      88,
+      160,
+      276,
+      396,
+      425,
       356,
-      382,
-      331,
+      359,
+      407,
       390,
-      421,
-      441,
-      318,
-      361,
-      403,
-      351,
-      262,
-      259,
-      283,
-      283,
-      170
+      290,
+      293,
+      393,
+      341,
+      268,
+      286,
+      297,
+      276,
+      160
     ],
-    "plays": 5939,
-    "artists": 767,
-    "albums": 1678
+    "plays": 5974,
+    "artists": 818,
+    "albums": 1737
   }
 }
