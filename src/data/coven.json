@@ -1,12 +1,12 @@
 {
-  "until": "2026-12-07T18:05:56.481Z",
+  "until": "2026-12-15T00:10:04.593Z",
   "posts": [
     {
       "name": "lyna",
       "site": "https://blooym.dev",
-      "title": "They're talking to you, not your secretary",
-      "url": "https://blooym.dev/blog/not-asking-your-secretary/",
-      "date": "2026-08-20T00:00:00.000Z"
+      "title": "How to run the FFXIV benchmark on Linux/SteamOS",
+      "url": "https://blooym.dev/blog/ffxiv-benchmark-linux-guide/",
+      "date": "2026-12-08T00:00:00.000Z"
     },
     {
       "name": "notnite",
