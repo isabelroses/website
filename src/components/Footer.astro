@@ -4,6 +4,7 @@ import { Icon } from "astro-icon/components";
 import { EMAIL, LINKS } from "@data/site";
 import { TAG } from "@data/brand";
 import { PAGES } from "@data/pages";
+import { DRAW_PATH } from "@lib/routes";
 ---
 
 <footer class="mt-16 border-t border-rule py-10 flex flex-wrap items-end justify-between gap-8 text-sm">
@@ -28,7 +29,7 @@ import { PAGES } from "@data/pages";
       © isabel roses ·
       {/* set:text, so formatting can never put a space inside the link */}
       <a href={PAGES.brand.path} class="link" set:text="brand" /> ·
-      <a href="/craft#draw" class="link">
+      <a href={DRAW_PATH} class="link">
         lost? draw a card
       </a>
     </p>

@@ -1,0 +1,95 @@
+---
+import Arrow from "@components/Arrow.astro";
+import Base from "@layouts/Base.astro";
+import PageHeader from "@components/PageHeader.astro";
+import SectionHead from "@components/SectionHead.astro";
+import { PAGES } from "@data/pages";
+import { MINOR_ARCANA, RANKS, SUITS, type Suit } from "@data/minor-arcana";
+import { around } from "@lib/post-nav";
+import { cardPath, suitPath } from "@lib/routes";
+
+// a suit of the minor arcana: its fourteen cards, then what each rank means.
+// under its own suit/ segment, so a suit can never shadow a card page. the
+// suits go round, pentacles back to wands
+export const getStaticPaths = () =>
+  around(SUITS).map(({ item, prev, next }) => ({
+    params: { suit: item.name },
+    props: { suit: item, prev, next },
+  }));
+
+interface Props {
+  suit: Suit;
+  prev: Suit;
+  next: Suit;
+}
+const { suit, prev, next } = Astro.props;
+const cards = MINOR_ARCANA.filter((card) => card.suit.name === suit.name);
+---
+
+<Base
+  page={PAGES.craft}
+  title={`the ${suit.name}`}
+  description={`the ${suit.name}, the minor arcana's suit of ${suit.element}: ${suit.line}`}
+>
+  <PageHeader page={PAGES.craft} title={suit.name} crumb={suit.name}>
+    <p>
+      the minor arcana's suit of {suit.element}. {suit.line}
+    </p>
+  </PageHeader>
+
+  <section class="pb-16">
+    <SectionHead title="the cards" />
+    <ol class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 border-l border-t border-rule">
+      {cards.map((card) => (
+        <li class="border-r border-b border-rule">
+          <a
+            href={cardPath(card)}
+            class="row-hover flex flex-col gap-1 p-3 h-full"
+          >
+            <span class="text-xs tracking-[0.25em] text-muted">
+              {card.numeral}
+            </span>
+            <span class="display text-xl">{card.name}</span>
+            <span class="text-xs text-muted">{card.keyword}</span>
+          </a>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  {/* the ranks mean the same in every suit; this is how they read here */}
+  <section class="pb-16">
+    <SectionHead title="the ranks" />
+    <ol class="panel grid gap-x-8 sm:grid-cols-2">
+      {RANKS.map((rank) => (
+        <li class="flex items-baseline gap-3 border-b border-rule py-2 text-sm">
+          <span class="display w-20 shrink-0 text-2xl">
+            {rank.name.toLowerCase()}
+          </span>
+          <span class="flex-1 text-xs text-muted">{rank.line}</span>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <nav aria-label="the suits" class="flex flex-col">
+    <SectionHead title="the other suits" />
+    <div class="grid grid-cols-2 border-t border-rule">
+      <a href={suitPath(prev)} class="row-hover flex flex-col gap-1 px-3 py-3">
+        <span class="care">
+          <Arrow dir="left">{prev.element}</Arrow>
+        </span>
+        <span class="display text-xl">{prev.name}</span>
+      </a>
+      <a
+        href={suitPath(next)}
+        class="row-hover flex flex-col items-end gap-1 px-3 py-3 text-right"
+      >
+        <span class="care">
+          <Arrow>{next.element}</Arrow>
+        </span>
+        <span class="display text-xl">{next.name}</span>
+      </a>
+    </div>
+  </nav>
+</Base>

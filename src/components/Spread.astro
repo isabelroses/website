@@ -1,0 +1,225 @@
+---
+import { getImage } from "astro:assets";
+import { MAJOR_ARCANA } from "@data/tarot";
+import { MINOR_ARCANA } from "@data/minor-arcana";
+import Arrow from "@components/Arrow.astro";
+import ExternalLink from "@components/ExternalLink.astro";
+import { cardArt } from "@lib/card-art";
+import { cardPath } from "@lib/routes";
+import { READING_CREDIT } from "@lib/usual-reading";
+
+// a three-card reading from the whole deck, majors and minors together. each
+// card can come up reversed, and then it's read reversed and its art turned
+// over; under the three, the usual reading of them together. the art is
+// sized as on the card pages, so it's the same files
+const POSITIONS = ["what's behind you", "where you stand", "what's ahead"];
+
+const deck = await Promise.all(
+  [...MAJOR_ARCANA, ...MINOR_ARCANA].map(async (card) => {
+    const art = await getImage({
+      src: cardArt(card.slug),
+      width: 224,
+      densities: [1, 2],
+    });
+    return {
+      name: card.name,
+      slug: card.slug,
+      href: cardPath(card),
+      upright: card.upright,
+      reversed: card.reversed,
+      src: art.src,
+      srcset: art.srcSet.attribute,
+    };
+  }),
+);
+---
+
+<div
+  class="flex flex-col gap-8"
+  data-spread-root
+  data-deck={JSON.stringify(deck)}
+>
+  <div class="flex max-w-prose flex-col items-start gap-4">
+    <p class="text-sm text-muted" data-spread-prompt>
+      three cards from all 78: what's behind you, where you stand, and what's
+      ahead. any of them can turn up reversed.
+    </p>
+    <button type="button" class="btn" data-spread-button>
+      read the cards
+    </button>
+  </div>
+  {/* laid out face down until read: a hatched back in each place, the art
+      and the words underneath it hidden */}
+  <ol class="grid gap-6 sm:grid-cols-3 sm:gap-8" aria-live="polite">
+    {POSITIONS.map((position) => (
+      <li class="flex flex-col gap-3" data-spread-slot>
+        <p class="care">{position}</p>
+        <div class="flex gap-4 sm:flex-col sm:gap-3">
+          <div
+            class="w-20 sm:w-40 shrink-0 aspect-[224/393]"
+            data-turns
+            data-spread-frame
+          >
+            <div
+              class="card-back size-full border border-fg/70"
+              aria-hidden="true"
+            ></div>
+            <img
+              alt=""
+              width="224"
+              height="393"
+              class="w-full h-auto border border-fg/70"
+              data-spread-art
+              hidden
+            />
+          </div>
+          <div class="flex flex-col gap-3" data-spread-words hidden>
+            <a
+              href="/craft"
+              class="display text-xl sm:text-2xl link"
+              data-spread-name
+            >
+              a card
+            </a>
+            <p class="care" data-spread-reversed hidden>
+              reversed
+            </p>
+            <p class="text-sm text-muted" data-spread-text></p>
+          </div>
+        </div>
+      </li>
+    ))}
+  </ol>
+  {/* the three read as one, once they're all face up */}
+  <div
+    class="flex flex-col gap-4 border-t border-rule pt-8"
+    aria-live="polite"
+    data-spread-whole
+    hidden
+  >
+    <p class="care">the usual reading</p>
+    <div
+      class="flex max-w-3xl flex-col gap-3 text-base leading-relaxed"
+      data-spread-usual
+    ></div>
+    <!-- prettier-ignore -->
+    <p class="text-xs text-muted">from <ExternalLink href={READING_CREDIT.href}><Arrow dir="up-right">{READING_CREDIT.text}</Arrow></ExternalLink>, <ExternalLink href={READING_CREDIT.licenceHref}><Arrow dir="up-right">{READING_CREDIT.licence}</Arrow></ExternalLink>.</p>
+  </div>
+</div>
+
+<script>
+  import { turnOver } from "@lib/card-face";
+  import { mulberry32, randomSeed, seededShuffle } from "tarot-spread-sdk";
+  import { usualSpread } from "@lib/usual-reading";
+
+  interface SpreadCard {
+    slug: string;
+    name: string;
+    href: string;
+    upright: string;
+    reversed: string;
+    src: string;
+    srcset: string;
+  }
+
+  // n different cards off the top of the sdk's shuffle
+  const deal = <T,>(list: T[], n: number): T[] =>
+    seededShuffle(list, mulberry32(randomSeed())).slice(0, n);
+
+  // let the reading rise in again on each new deal
+  const riseIn = (el: HTMLElement) => {
+    el.removeAttribute("data-risen");
+    void el.offsetWidth;
+    el.setAttribute("data-risen", "");
+  };
+
+  for (const root of document.querySelectorAll<HTMLElement>(
+    "[data-spread-root]",
+  )) {
+    const deck: SpreadCard[] = JSON.parse(root.dataset.deck ?? "[]");
+    const button = root.querySelector<HTMLButtonElement>(
+      "[data-spread-button]",
+    )!;
+    const slots = [...root.querySelectorAll<HTMLElement>("[data-spread-slot]")];
+    const whole = root.querySelector<HTMLElement>("[data-spread-whole]")!;
+
+    // each click's own number: a reading still loading when the next click
+    // comes is dropped, so only the newest ever turns over
+    let reading = 0;
+
+    // fetch and decode a card's art off-screen, at the size the slot will
+    // pick, so the slots show nothing new until they can turn over
+    const sizes =
+      slots[0]?.querySelector<HTMLImageElement>("[data-spread-art]")?.sizes ??
+      "";
+    const ready = (card: SpreadCard) => {
+      const img = new Image();
+      img.sizes = sizes;
+      img.srcset = card.srcset;
+      img.src = card.src;
+      return img.decode().catch(() => {});
+    };
+
+    button.addEventListener("click", async () => {
+      const mine = ++reading;
+      const cards = deal(deck, slots.length);
+      const reversals = cards.map(() => Math.random() < 0.5);
+      await Promise.all(cards.map(ready));
+      if (mine !== reading) return;
+      slots.forEach((slot, i) => {
+        const card = cards[i];
+        const reversed = reversals[i];
+        const art = slot.querySelector<HTMLImageElement>("[data-spread-art]")!;
+        art.src = card.src;
+        art.srcset = card.srcset;
+        art.alt = reversed ? `${card.name}, reversed` : card.name;
+        art.classList.toggle("rotate-180", reversed);
+        art.hidden = false;
+        slot.querySelector<HTMLElement>("[data-spread-words]")!.hidden = false;
+        // all three are ready, so they turn together, each a beat after the
+        // last; the words rise in once their card is face up
+        slot.style.setProperty("--i", String(i));
+        turnOver(
+          slot.querySelector<HTMLElement>("[data-spread-frame]")!,
+          i * 180,
+        );
+        const name =
+          slot.querySelector<HTMLAnchorElement>("[data-spread-name]")!;
+        name.textContent = card.name;
+        name.href = card.href;
+        slot.querySelector<HTMLElement>("[data-spread-reversed]")!.hidden =
+          !reversed;
+        slot.querySelector("[data-spread-text]")!.textContent = reversed
+          ? card.reversed
+          : card.upright;
+      });
+      // then the three together, as the sdk reads them
+      whole.querySelector("[data-spread-usual]")!.replaceChildren(
+        ...usualSpread(
+          cards.map((card, i) => ({ slug: card.slug, reversed: reversals[i] })),
+        ).map((text) => {
+          const p = document.createElement("p");
+          p.textContent = text;
+          return p;
+        }),
+      );
+      whole.hidden = false;
+      riseIn(whole);
+      root.querySelector("[data-spread-prompt]")?.remove();
+      button.textContent = "read again";
+    });
+  }
+</script>
+
+<style>
+  /* the cards turn as lib/card-face's turning cards; each card's words rise
+     in once it's face up, then the reading under all three */
+  [data-spread-slot]:has([data-turns][data-drawn]) [data-spread-words] {
+    animation: rise 600ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    animation-delay: calc(var(--i) * 180ms + 450ms);
+  }
+  [data-spread-whole][data-risen] {
+    animation: rise 600ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    animation-delay: 1100ms;
+  }
+</style>

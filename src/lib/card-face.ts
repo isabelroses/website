@@ -32,14 +32,27 @@ export function fillSlots(
 ) {
   for (const el of root.querySelectorAll<HTMLElement>(`[data-${live}]`)) {
     const value = text[el.getAttribute(`data-${live}`) ?? ""];
-    if (value) el.textContent = value;
+    if (value !== undefined) el.textContent = value;
   }
 }
 
-// turn a drawn face over again: drop the mark, let the browser see it gone,
-// then set it, so the animation replays (CardFace's styles)
-export function turnOver(face: HTMLElement) {
-  face.removeAttribute("data-drawn");
-  void face.offsetWidth;
-  face.setAttribute("data-drawn", "");
+// a card that turns: anything marked data-turns, styled by global.css's card
+// turn (a hatched .card-back inside it until it's drawn). the card of the
+// day, the draw and the spread all turn this way
+
+// turn a card over (again): drop the mark, let the browser see it gone, then
+// set it, so the animation replays; `delayMs` holds it back, to deal cards
+// one after another
+export function turnOver(card: HTMLElement, delayMs = 0) {
+  card.removeAttribute("data-shuffling");
+  card.removeAttribute("data-drawn");
+  card.style.setProperty("--turn-delay", `${delayMs}ms`);
+  void card.offsetWidth;
+  card.setAttribute("data-drawn", "");
+}
+
+// face down again and jostled, as if cut from the deck, before it turns
+export function shuffleCard(card: HTMLElement) {
+  card.removeAttribute("data-drawn");
+  card.setAttribute("data-shuffling", "");
 }

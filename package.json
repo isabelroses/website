@@ -15,10 +15,10 @@
   "dependencies": {
     "@astrojs/markdown-satteri": "0.5.0",
     "@astrojs/sitemap": "3.7.7",
+    "@cometpisces/tarot-kit-images": "0.2.0",
     "@fontsource/bodoni-moda": "^5.3.0",
     "@fontsource/ibm-plex-mono": "^5.3.0",
     "@iconify-json/fa7-brands": "^1.2.4",
-    "@iconify-json/fa7-solid": "^1.2.5",
     "@iconify-json/hugeicons": "^1.2.36",
     "@resvg/resvg-js": "2.6.2",
     "@tailwindcss/typography": "^0.5.20",
@@ -28,6 +28,7 @@
     "astro": "7.5.0",
     "astro-compress": "^2.4.3",
     "astro-icon": "^1.2.0",
+    "astronomy-engine": "2.1.19",
     "feed": "^6.0.0",
     "sanitize-html": "^2.18.1",
     "satori": "0.63.2",
@@ -37,6 +38,7 @@
     "satteri-heading-link": "0.3.0",
     "sharp": "^0.35.5",
     "tailwindcss": "^4.3.3",
+    "tarot-spread-sdk": "0.1.0",
     "valibot": "^1.6.0"
   },
   "devDependencies": {

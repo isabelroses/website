@@ -63,7 +63,7 @@ export const PAGES: Record<PageKey, SitePage> = {
     strip: "personal",
     path: "/craft",
     title: "the craft",
-    description: "tarot, the moon, the evil eye and the pentacle.",
+    description: "tarot, the moon, and the wheel of the year.",
   },
   listening: {
     key: "listening",

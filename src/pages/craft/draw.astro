@@ -1,0 +1,29 @@
+---
+import Base from "@layouts/Base.astro";
+import PageHeader from "@components/PageHeader.astro";
+import DrawCard from "@components/DrawCard.astro";
+import { PAGES } from "@data/pages";
+
+// a card drawn at random, and somewhere on the site it sends you: the
+// footer's "lost? draw a card", with the last few draws kept below. the 404
+// draws the same way, on its own
+---
+
+<Base
+  page={PAGES.craft}
+  title="draw a card"
+  description="turn over a card and let it send you somewhere on the site."
+>
+  <PageHeader page={PAGES.craft} title="draw a card" crumb="draw a card">
+    <p>
+      a way to wander the site rather than search it. each card points
+      somewhere: a piece of writing, a look, or a friend's corner of the web.
+    </p>
+  </PageHeader>
+
+  <section class="pb-20">
+    <div class="panel">
+      <DrawCard history />
+    </div>
+  </section>
+</Base>

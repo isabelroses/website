@@ -11,11 +11,13 @@ import { lookPath, postPath } from "@lib/routes";
 // a card drawn at random, and somewhere it sends you: a piece of writing, a
 // look from the collection, or a coven member's corner of the web. a way to
 // wander the site rather than search it. `auto` draws as the page opens (the
-// 404 does, so a dead link leads somewhere)
+// 404 does, so a dead link leads somewhere). `history` keeps the visitor's
+// last few draws in this browser and lists them under the card
 interface Props {
   auto?: boolean;
+  history?: boolean;
 }
-const { auto = false } = Astro.props;
+const { auto = false, history = false } = Astro.props;
 
 const pool = [
   ...(await getListedPosts()).map((post) => ({
@@ -40,42 +42,62 @@ const deck = MAJOR_ARCANA.map(faceOf);
 ---
 
 <div
-  class="flex flex-col gap-8 sm:flex-row sm:items-center"
+  class="flex flex-col gap-10"
   data-draw-root
   data-auto={auto ? "" : undefined}
+  data-history={history ? "" : undefined}
   data-pool={JSON.stringify(pool)}
   data-deck={JSON.stringify(deck)}
 >
-  <CardFace card={MAJOR_ARCANA[0]} live="draw" />
-  <div class="flex max-w-prose flex-col items-start gap-4">
-    <p class="text-sm text-muted" data-draw-prompt>
-      shuffle the deck and turn one over; it'll point you somewhere on the site,
-      or out to a friend's.
-    </p>
-    <div class="flex flex-col gap-2" aria-live="polite" data-draw-result hidden>
-      <p class="care">
-        <a href="/craft" class="hover:text-fg" data-draw-card-link>
-          <span data-draw="card.name"></span>
+  <div class="flex flex-col gap-8 sm:flex-row sm:items-center">
+    <CardFace card={MAJOR_ARCANA[0]} live="draw" />
+    <div class="flex max-w-prose flex-col items-start gap-4">
+      <p class="text-sm text-muted" data-draw-prompt>
+        shuffle the deck and turn one over; it'll point you somewhere on the
+        site, or out to a friend's.
+      </p>
+      <div
+        class="flex flex-col gap-2"
+        aria-live="polite"
+        data-draw-result
+        hidden
+      >
+        <p class="care">
+          <a href="/craft" class="hover:text-fg" data-draw-card-link>
+            <span data-draw="card.name"></span>
+          </a>
+          · <span data-draw="card.keyword"></span>
+        </p>
+        <p class="text-sm">
+          points you to <span data-draw-kind></span>:
+        </p>
+        <a href="/" class="nudge display text-3xl link" data-draw-place>
+          <Arrow>
+            <span>somewhere</span>
+          </Arrow>
         </a>
-        · <span data-draw="card.keyword"></span>
-      </p>
-      <p class="text-sm">
-        points you to <span data-draw-kind></span>:
-      </p>
-      <a href="/" class="display text-3xl link" data-draw-place>
-        <Arrow>
-          <span>somewhere</span>
-        </Arrow>
-      </a>
+      </div>
+      <button type="button" class="btn" data-draw-button>
+        draw a card
+      </button>
     </div>
-    <button type="button" class="btn" data-draw-button>
-      draw a card
-    </button>
   </div>
+  {history && (
+    <div class="flex flex-col gap-3" data-draw-history-wrap hidden>
+      <p class="care">your last draws</p>
+      <ol class="border-t border-rule text-sm" data-draw-history></ol>
+    </div>
+  )}
 </div>
 
 <script>
-  import { faceText, fillSlots, turnOver, type FaceCard } from "@lib/card-face";
+  import {
+    faceText,
+    fillSlots,
+    shuffleCard,
+    turnOver,
+    type FaceCard,
+  } from "@lib/card-face";
   import { cardPath } from "@lib/routes";
 
   interface Place {
@@ -85,10 +107,56 @@ const deck = MAJOR_ARCANA.map(faceOf);
     external?: boolean;
   }
 
+  // one past draw, kept in this browser: the card and where it pointed
+  interface Drawn {
+    card: string;
+    slug: string;
+    title: string;
+    href: string;
+    external?: boolean;
+  }
+  const HISTORY_KEY = "draws";
+  const HISTORY_KEPT = 5;
+  // how long the deck shuffles before the card turns
+  const SHUFFLE_MS = 500;
+
   const pick = <T,>(list: T[], not?: T): T => {
     const choices =
       list.length > 1 ? list.filter((item) => item !== not) : list;
     return choices[Math.floor(Math.random() * choices.length)];
+  };
+
+  // a stored draw is only trusted if it has every field, and points on-site
+  // or to an http(s) page: storage is shared with anything on the origin
+  const isDrawn = (d: unknown): d is Drawn => {
+    if (typeof d !== "object" || d === null) return false;
+    const { card, slug, title, href } = d as Record<string, unknown>;
+    return (
+      [card, slug, title, href].every((v) => typeof v === "string") &&
+      /^(\/(?!\/)|https?:\/\/)/.test(href as string)
+    );
+  };
+
+  const readHistory = (): Drawn[] => {
+    try {
+      const saved = JSON.parse(localStorage.getItem(HISTORY_KEY) ?? "[]");
+      return Array.isArray(saved)
+        ? saved.filter(isDrawn).slice(0, HISTORY_KEPT)
+        : [];
+    } catch {
+      return [];
+    }
+  };
+
+  const linkTo = (a: HTMLAnchorElement, href: string, external?: boolean) => {
+    a.href = href;
+    if (external) {
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+    } else {
+      a.removeAttribute("target");
+      a.removeAttribute("rel");
+    }
   };
 
   for (const root of document.querySelectorAll<HTMLElement>(
@@ -100,9 +168,36 @@ const deck = MAJOR_ARCANA.map(faceOf);
     const button = root.querySelector<HTMLButtonElement>("[data-draw-button]")!;
     const result = root.querySelector<HTMLElement>("[data-draw-result]")!;
     const place = root.querySelector<HTMLAnchorElement>("[data-draw-place]")!;
+    const historyWrap = root.querySelector<HTMLElement>(
+      "[data-draw-history-wrap]",
+    );
+    const historyList = root.querySelector<HTMLElement>("[data-draw-history]");
     let last: { card?: FaceCard; place?: Place } = {};
 
-    const draw = () => {
+    // the past draws, newest first: the card, then where it pointed
+    const showHistory = (draws: Drawn[]) => {
+      if (!historyWrap || !historyList) return;
+      historyList.replaceChildren(
+        ...draws.map((d) => {
+          const li = document.createElement("li");
+          li.className =
+            "flex flex-wrap items-baseline gap-x-3 border-b border-rule py-2";
+          const card = document.createElement("a");
+          card.className = "care hover:text-fg";
+          card.textContent = d.card;
+          card.href = cardPath(d);
+          const to = document.createElement("a");
+          to.className = "link";
+          to.textContent = d.title;
+          linkTo(to, d.href, d.external);
+          li.append(card, to);
+          return li;
+        }),
+      );
+      historyWrap.hidden = draws.length === 0;
+    };
+
+    const reveal = () => {
       const card = pick(deck, last.card);
       const to = pick(pool, last.place);
       last = { card, place: to };
@@ -113,20 +208,35 @@ const deck = MAJOR_ARCANA.map(faceOf);
         ?.setAttribute("href", cardPath(card));
       root.querySelector("[data-draw-kind]")!.textContent = to.kind;
       place.querySelector("span")!.textContent = to.title;
-      place.href = to.href;
-      if (to.external) {
-        place.target = "_blank";
-        place.rel = "noopener noreferrer";
-      } else {
-        place.removeAttribute("target");
-        place.removeAttribute("rel");
-      }
+      linkTo(place, to.href, to.external);
       turnOver(figure);
       result.hidden = false;
       root.querySelector("[data-draw-prompt]")?.remove();
       button.textContent = "draw again";
+      button.disabled = false;
+      if (historyList) {
+        const draws = [
+          { card: card.name, slug: card.slug, ...to },
+          ...readHistory(),
+        ].slice(0, HISTORY_KEPT);
+        try {
+          localStorage.setItem(HISTORY_KEY, JSON.stringify(draws));
+        } catch {
+          // storage refused (private mode, full): the list just won't last
+        }
+        showHistory(draws);
+      }
     };
 
+    // face down, a quick shuffle, then the card turns over
+    const draw = () => {
+      button.disabled = true;
+      shuffleCard(figure);
+      const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      setTimeout(reveal, still ? 0 : SHUFFLE_MS);
+    };
+
+    showHistory(readHistory());
     button.addEventListener("click", draw);
     if (root.dataset.auto !== undefined) draw();
   }

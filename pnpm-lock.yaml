@@ -14,6 +14,9 @@ importers:
       '@astrojs/sitemap':
         specifier: 3.7.7
         version: 3.7.7
+      '@cometpisces/tarot-kit-images':
+        specifier: 0.2.0
+        version: 0.2.0
       '@fontsource/bodoni-moda':
         specifier: ^5.3.0
         version: 5.3.0
@@ -23,9 +26,6 @@ importers:
       '@iconify-json/fa7-brands':
         specifier: ^1.2.4
         version: 1.2.4
-      '@iconify-json/fa7-solid':
-        specifier: ^1.2.5
-        version: 1.2.5
       '@iconify-json/hugeicons':
         specifier: ^1.2.36
         version: 1.2.36
@@ -53,6 +53,9 @@ importers:
       astro-icon:
         specifier: ^1.2.0
         version: 1.2.0
+      astronomy-engine:
+        specifier: 2.1.19
+        version: 2.1.19
       feed:
         specifier: ^6.0.0
         version: 6.0.0
@@ -80,6 +83,9 @@ importers:
       tailwindcss:
         specifier: ^4.3.3
         version: 4.3.3
+      tarot-spread-sdk:
+        specifier: 0.1.0
+        version: 0.1.0
       valibot:
         specifier: ^1.6.0
         version: 1.6.0(typescript@6.0.3)
@@ -434,6 +440,9 @@ packages:
     resolution: {integrity: sha512-tEj8X2No2A1c9NDnZECxiiJ8TP3vmFlN9tLlLeSaMqVW4tUmVG2R4qpv/eP4zymWxnymYLkLcIYVV0VcWj3RCQ==}
     engines: {node: '>= 20.12.0'}
 
+  '@cometpisces/tarot-kit-images@0.2.0':
+    resolution: {integrity: sha512-F2RK3bqBoBFwVkBpRJJeQBJD4vc2uMsEvS4naW6d2Zn9lyVv8sujY9Cgs0htBPrCngzRIsck1ulHuR80eDkZfA==}
+
   '@ctrl/tinycolor@4.2.1':
     resolution: {integrity: sha512-Vh5uy9Y1JBMId6J1f68TMXnZrTCvNdo9Fu2k0d1YnJngR+sM5kWTKl441c/3TFs+cG0NWOjRWgQ/iaWhbYx+7A==}
     engines: {node: '>=14'}
@@ -571,9 +580,6 @@ packages:
 
   '@iconify-json/fa7-brands@1.2.4':
     resolution: {integrity: sha512-60acXyxhQl1lddBH5YGzfQLkzlP9jqNcblFmgel7lJpgsVx/4QmrXAL90ARb8XhHX7dFMGRDmlqER9mq8aaz2g==}
-
-  '@iconify-json/fa7-solid@1.2.5':
-    resolution: {integrity: sha512-e9EOtXuvDhiv6gBjbuW1q4bSR2tU5HmsDxqbLElQt2w2dR1Byh2mXfPLdRgEVwEr50uQV5tKxE3YAL6LTa+1fA==}
 
   '@iconify-json/hugeicons@1.2.36':
     resolution: {integrity: sha512-AN5LVEmU7X/ynnA+HItRZq+YtFLtbjeFezRI3cPwpAuHerzi5WhwaH7ChoXakJqVLL/CvorDWl9rUFJBSG4nEA==}
@@ -1579,6 +1585,9 @@ packages:
     peerDependenciesMeta:
       '@astrojs/markdown-remark':
         optional: true
+
+  astronomy-engine@2.1.19:
+    resolution: {integrity: sha512-8yWKNf7UeNbH458h3sAJ6ZgAjE5jTXp/mNNRFoC20j2SHwZIjAQeEsBB2Q3uCFRaTCCJRv33K2XhkhZQMXoX6w==}
 
   async-retry@1.3.3:
     resolution: {integrity: sha512-wfr/jstw9xNi/0teMHrRW7dsz3Lt5ARhYNZ2ewpadnhaIp5mbALhOAP+EAdsC7t4Z6wqsDVv9+W6gm1Dk9mEyw==}
@@ -2885,6 +2894,10 @@ packages:
     resolution: {integrity: sha512-uxc/zpqFg6x7C8vOE7lh6Lbda8eEL9zmVm/PLeTPBRhh1xCgdWaQ+J1CUieGpIfm2HdtsUpRv+HshiasBMcc6A==}
     engines: {node: '>=6'}
 
+  tarot-spread-sdk@0.1.0:
+    resolution: {integrity: sha512-MIRuFeaXErvtN33GaSwS+BeGNBc89EmKZcIH7L6OYn5V8cnicoUxb+d5ZPPaCjKMhkSQBOk6I54m4Tzm7HgwYQ==}
+    engines: {node: '>=18'}
+
   terser@5.49.2:
     resolution: {integrity: sha512-rGbJiKeQ4WDe3EXlDAIaQcwftVfv2Q8o1awFNfvXolJYKkb1AuZY1RTOmqx4LJXZENbWZA7eIsYGHuEzHsi1nQ==}
     engines: {node: '>=10'}
@@ -3617,6 +3630,8 @@ snapshots:
       fast-wrap-ansi: 0.2.2
       sisteransi: 2.0.1
 
+  '@cometpisces/tarot-kit-images@0.2.0': {}
+
   '@ctrl/tinycolor@4.2.1': {}
 
   '@cyberalien/svg-utils@1.2.21':
@@ -3773,10 +3788,6 @@ snapshots:
   '@humanwhocodes/retry@0.4.3': {}
 
   '@iconify-json/fa7-brands@1.2.4':
-    dependencies:
-      '@iconify/types': 2.0.0
-
-  '@iconify-json/fa7-solid@1.2.5':
     dependencies:
       '@iconify/types': 2.0.0
 
@@ -4781,6 +4792,8 @@ snapshots:
       - tsx
       - uploadthing
       - yaml
+
+  astronomy-engine@2.1.19: {}
 
   async-retry@1.3.3:
     dependencies:
@@ -6114,6 +6127,8 @@ snapshots:
   tailwindcss@4.3.3: {}
 
   tapable@2.3.3: {}
+
+  tarot-spread-sdk@0.1.0: {}
 
   terser@5.49.2:
     dependencies:

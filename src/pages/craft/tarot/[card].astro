@@ -3,19 +3,26 @@ import Arrow from "@components/Arrow.astro";
 import Base from "@layouts/Base.astro";
 import PageHeader from "@components/PageHeader.astro";
 import SectionHead from "@components/SectionHead.astro";
-import CardFace from "@components/CardFace.astro";
+import ExternalLink from "@components/ExternalLink.astro";
+import { Image } from "astro:assets";
 import { PAGES } from "@data/pages";
 import { MAJOR_ARCANA, type Card } from "@data/tarot";
+import { MINOR_ARCANA, isMinor } from "@data/minor-arcana";
 import { around } from "@lib/post-nav";
-import { cardPath } from "@lib/routes";
+import { cardPath, suitPath } from "@lib/routes";
+import { cardArt } from "@lib/card-art";
+import { READING_CREDIT, usualReading } from "@lib/usual-reading";
 
-// each card with the cards either side: the deck goes round, so the world
-// leads back to the fool
+// each card with the cards either side, within its own arcana. each goes
+// round: the world leads back to the fool, the king of pentacles to the ace
+// of wands
 export const getStaticPaths = () =>
-  around(MAJOR_ARCANA).map(({ item, prev, next }) => ({
-    params: { card: item.slug },
-    props: { card: item, prev, next },
-  }));
+  [...around(MAJOR_ARCANA), ...around<Card>(MINOR_ARCANA)].map(
+    ({ item, prev, next }) => ({
+      params: { card: item.slug },
+      props: { card: item, prev, next },
+    }),
+  );
 
 interface Props {
   card: Card;
@@ -27,6 +34,14 @@ const readings = [
   { title: "upright", text: card.upright },
   { title: "reversed", text: card.reversed },
 ];
+const minor = isMinor(card) ? card : undefined;
+// a court's element is the usual modern reading; the rest are the golden
+// dawn's
+const source = minor?.rank.element
+  ? "the court's element, within its suit's."
+  : "in the golden dawn's attributions.";
+// the reading most books would give, set under the site's own
+const usual = usualReading(card.slug);
 ---
 
 <Base
@@ -40,12 +55,26 @@ const readings = [
     crumb={card.name.toLowerCase()}
   >
     <p>
-      card {card.numeral} of the major arcana: {card.keyword}.
+      {minor
+        ? `the ${minor.rank.name.toLowerCase()} of ${minor.suit.name}, in the minor arcana: ${card.keyword}.`
+        : `card ${card.numeral} of the major arcana: ${card.keyword}.`}
     </p>
   </PageHeader>
 
   <section class="pb-16 flex flex-col sm:flex-row gap-10 sm:items-start">
-    <CardFace card={card} />
+    <figure class="flex flex-col gap-2 w-56 shrink-0">
+      <Image
+        src={cardArt(card.slug)}
+        alt={`${card.name}, as pamela colman smith drew it for the 1909 rider–waite–smith deck.`}
+        width={224}
+        densities={[1, 2]}
+        loading="eager"
+        class="w-full h-auto border border-fg/70"
+      />
+      <figcaption class="text-xs text-muted">
+        pamela colman smith, 1909. public domain.
+      </figcaption>
+    </figure>
     <div class="flex flex-col gap-8 max-w-prose">
       {readings.map(({ title, text }) => (
         <div class="flex flex-col gap-2">
@@ -53,11 +82,49 @@ const readings = [
           <p class="text-sm">{text}</p>
         </div>
       ))}
+      {minor && (
+        /* how the card is built: its suit meeting its rank */
+        <div class="flex flex-col gap-2">
+          <p class="care">reading it</p>
+          {/* one line each, so no space lands before the colon */}
+          <!-- prettier-ignore -->
+          <p class="text-sm"><span class="display text-lg">{minor.suit.name}</span>{`: ${minor.suit.line}`}</p>
+          <!-- prettier-ignore -->
+          <p class="text-sm"><span class="display text-lg">{minor.rank.name.toLowerCase()}</span>{`: ${minor.rank.line}`}</p>
+          <a href={suitPath(minor.suit)} class="link text-xs w-fit">
+            <Arrow>the rest of the {minor.suit.name}</Arrow>
+          </a>
+        </div>
+      )}
       <div class="flex flex-col gap-2">
         <p class="care">correspondence</p>
         <p class="display text-2xl">{card.correspondence}</p>
-        <p class="text-xs text-muted">in the golden dawn's attributions.</p>
+        <p class="text-xs text-muted">{source}</p>
       </div>
+    </div>
+  </section>
+
+  {/* the common reading, after the site's own: where the two differ is the
+      interesting part */}
+  <section class="pb-16">
+    <SectionHead title="the usual reading" />
+    {/* the full width of the page, upright and reversed side by side */}
+    <div class="panel flex flex-col gap-6">
+      <p class="care">{usual.keywords.join(" · ")}</p>
+      <div class="grid gap-6 sm:grid-cols-2">
+        {[
+          { title: "upright", text: usual.upright },
+          { title: "reversed", text: usual.reversed },
+        ].map(({ title, text }) => (
+          <div class="flex flex-col gap-2">
+            <p class="care">{title}</p>
+            <p class="text-sm text-muted">{text}</p>
+          </div>
+        ))}
+      </div>
+      {/* one line, so no space lands inside the link or before the comma */}
+      <!-- prettier-ignore -->
+      <p class="text-xs text-muted">from <ExternalLink href={READING_CREDIT.href}><Arrow dir="up-right">{READING_CREDIT.text}</Arrow></ExternalLink>, <ExternalLink href={READING_CREDIT.licenceHref}><Arrow dir="up-right">{READING_CREDIT.licence}</Arrow></ExternalLink>.</p>
     </div>
   </section>
 

@@ -9,8 +9,13 @@ export const tagPath = (tag: string) => `/blog/tag/${tag}`;
 
 export const lookPath = ({ id }: { id: string }) => `/collection/${id}`;
 
-// a major arcana card's page: /craft/tarot/the-fool
+// a tarot card's page: /craft/tarot/the-fool, /craft/tarot/ace-of-cups
 export const cardPath = ({ slug }: { slug: string }) => `/craft/tarot/${slug}`;
+// a suit of the minor arcana: /craft/tarot/suit/cups
+export const suitPath = ({ name }: { name: string }) =>
+  `/craft/tarot/suit/${name}`;
+// a card drawn at random, and somewhere on the site it sends you
+export const DRAW_PATH = "/craft/draw";
 
 // a machine's page on /fleet
 export const machinePath = ({ name }: { name: string }) => `/fleet/${name}`;

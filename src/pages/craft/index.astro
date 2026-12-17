@@ -3,42 +3,57 @@ import Arrow from "@components/Arrow.astro";
 import Base from "@layouts/Base.astro";
 import PageHeader from "@components/PageHeader.astro";
 import SectionHead from "@components/SectionHead.astro";
-import CardOfDay from "@components/CardOfDay.astro";
+import CardFace from "@components/CardFace.astro";
+import TodayScript from "@components/TodayScript.astro";
 import Arcana from "@components/Arcana.astro";
+import { SUITS } from "@data/minor-arcana";
 import Moon from "@components/Moon.astro";
-import DrawCard from "@components/DrawCard.astro";
-import { Icon } from "astro-icon/components";
+import Spread from "@components/Spread.astro";
 import { PAGES } from "@data/pages";
-import { SYMBOLS } from "@data/craft";
-import { cardPath } from "@lib/routes";
-import { MOONS_SHOWN, today } from "@lib/today";
-import { upcomingMoons } from "@lib/moon";
+import { DRAW_PATH, cardPath, suitPath } from "@lib/routes";
+import { MOONS_SHOWN, isToday, todayHook } from "@lib/today";
+import { MAIN_PHASES, moonPath, type MainPhase } from "@lib/moon";
+
 import { SABBATS } from "@lib/sky";
 import { formatDate } from "@lib/format";
 
-// the build day: its card, its next sabbat, and twice the moons on show, so
-// there are spares for the weeks between builds. the page script redoes it
-// all with the visitor's own date (lib/today-view)
-const built = today(new Date());
-const moons = upcomingMoons(built.at, MOONS_SHOWN * 2);
-
-const icons = {
-  eye: "evil-eye",
-  pentacle: "pentacle",
-  rose: "hugeicons:rose",
+// the page's day and its sky calendar (the middleware's, so the whole page
+// shares one clock): the moons as they really fall, and this year's wheel
+// with its solstices and equinoxes on their real days. TodayScript redoes
+// the day with the visitor's own date (lib/today-view)
+const { today: built, calendar } = Astro.locals;
+// how much of each moon's icon is lit. waxing lights the right side, waning
+// the left; the crescents are drawn a touch thinner than their date's moon,
+// so they read as slivers at this size
+const LIT: Record<MainPhase, number> = {
+  ...MAIN_PHASES,
+  "waxing crescent": 0.15,
+  "waning crescent": 0.85,
 };
+const moons = calendar.moons as { name: MainPhase; at: number }[];
+// the wheel's days from the calendar, each with its line from lib/sky
+const wheel = calendar.sabbats.map((day) => ({
+  ...SABBATS.find((s) => s.name === day.name)!,
+  ...day,
+}));
+
+// the sections in page order, for the links under the card of the day
+const SECTIONS = [
+  ["reading", "a reading"],
+  ["the-deck", "the deck"],
+  ["sky", "the sky"],
+] as const;
 ---
 
 <Base page={PAGES.craft}>
   <PageHeader page={PAGES.craft}>
     <p>
-      tarot, the moon, and a lot of protective symbols. a practice, not a
-      costume.
+      tarot, the moon, and the wheel of the year. a practice, not a costume.
     </p>
   </PageHeader>
 
-  <section class="pb-20 flex flex-col sm:flex-row gap-10 sm:items-center">
-    <CardOfDay />
+  <section class="pb-12 flex flex-col sm:flex-row gap-10 sm:items-center">
+    <CardFace card={built.card} live="today" />
     <div class="flex flex-col gap-8">
       <div class="flex flex-col gap-2 max-w-prose">
         <p class="care">card of the day</p>
@@ -48,7 +63,7 @@ const icons = {
         </p>
         <a
           href={cardPath(built.card)}
-          data-today-card-link
+          {...todayHook.cardLink}
           class="link text-sm w-fit"
         >
           <Arrow>read today's card</Arrow>
@@ -58,105 +73,150 @@ const icons = {
     </div>
   </section>
 
-  {/* the moons ahead. built with spares: the page script drops any that
-      have passed by the visitor's date and shows the next MOONS_SHOWN */}
-  <section id="moons" class="pb-20 scroll-mt-8">
-    <SectionHead title="the moons ahead" />
-    <ol class="panel grid gap-x-8 sm:grid-cols-2" data-moons>
-      {moons.map((m, i) => (
-        <li
-          data-moon-at={m.date.toISOString()}
-          hidden={i >= MOONS_SHOWN}
-          class="flex items-center gap-3 border-b border-rule py-2 text-sm"
-        >
-          <svg viewBox="-6 -6 12 12" class="size-3 shrink-0" aria-hidden="true">
-            <circle
-              r="5"
-              fill={m.name === "full moon" ? "currentColor" : "none"}
-              stroke="currentColor"
-              stroke-width="1"
-            />
-          </svg>
-          <span class="flex-1">{m.name}</span>
-          <time class="text-muted text-xs" datetime={m.date.toISOString()}>
-            {formatDate(m.date, "long")}
-          </time>
+  {/* the way down the page, tarot first, then the sky, and out to the draw */}
+  <nav aria-label="on this page" class="pb-20 px-3">
+    <ul class="flex flex-wrap gap-x-5 gap-y-2 text-xs text-muted">
+      {SECTIONS.map(([id, title]) => (
+        <li>
+          <a href={`#${id}`} class="nudge-down hover:text-fg">
+            <Arrow dir="down">{title}</Arrow>
+          </a>
         </li>
       ))}
-    </ol>
-    <p class="px-3 pt-4 text-xs text-muted max-w-prose">
-      on a new moon the site goes a shade darker, and on a full moon a soft
-      light rises over the top of every page.
-    </p>
+      <li>
+        <a href={DRAW_PATH} class="nudge hover:text-fg">
+          <Arrow>draw a card</Arrow>
+        </a>
+      </li>
+    </ul>
+  </nav>
+
+  <section id="reading" class="pb-20 scroll-mt-8">
+    <SectionHead title="a reading" />
+    <div class="panel">
+      <Spread />
+    </div>
   </section>
 
-  {/* the wheel of the year. the next sabbat is lit; the page script moves
-      the light to the visitor's own next one */}
-  <section id="wheel" class="pb-20 scroll-mt-8">
-    <SectionHead title="the wheel of the year" />
-    <ol class="panel grid gap-x-8 sm:grid-cols-2">
-      {SABBATS.map((s) => (
-        <li
-          data-sabbat-row={s.name}
-          aria-current={s.name === built.sabbat ? "date" : undefined}
-          class="flex items-baseline gap-3 border-b border-rule py-2 text-sm text-muted aria-[current]:text-fg"
-        >
-          <span class="display w-28 shrink-0 text-2xl text-fg">{s.name}</span>
-          <span class="flex-1 text-xs">{s.line}</span>
-          <span class="shrink-0 text-xs tabular-nums">
-            {formatDate(
-              new Date(Date.UTC(2000, s.month - 1, s.day)),
-              "short",
-              false,
-            )}
-          </span>
-        </li>
-      ))}
-    </ol>
-    <p class="px-3 pt-4 text-xs text-muted max-w-prose">
-      on each one, a small wheel turns up in the nav beside the moon.
+  <section id="the-deck" class="pb-20 scroll-mt-8">
+    <SectionHead title="the deck" />
+    <p class="px-3 pb-8 text-sm text-muted max-w-prose">
+      78 cards in two parts: the 22 major arcana, the big turns, and the 56
+      minor arcana, the everyday ones.
     </p>
-  </section>
-
-  <section class="pb-20">
-    <SectionHead title="symbols" />
-    <ul class="grid sm:grid-cols-3 border-l border-t border-rule">
-      {SYMBOLS.map((s) => (
-        <li class="border-r border-b border-rule p-5 flex flex-col gap-4">
-          <Icon
-            name={icons[s.glyph]}
-            class="size-11 text-fg"
-            aria-hidden="true"
-          />
-          <h3 class="display text-3xl">{s.name}</h3>
-          <p class="text-muted text-sm">{s.line}</p>
+    <h3 class="care px-3 pb-3">the major arcana</h3>
+    <Arcana />
+    <h3 id="minor-arcana" class="care px-3 pt-10 pb-1 scroll-mt-8">
+      the minor arcana
+    </h3>
+    <p class="px-3 pb-4 text-xs text-muted max-w-prose">
+      the suit says what the card is about, and the rank says where in the story
+      it falls.
+    </p>
+    <ul class="on-view grid sm:grid-cols-2 lg:grid-cols-4 border-l border-t border-rule">
+      {SUITS.map((suit, i) => (
+        <li class="border-r border-b border-rule" style={`--i: ${i}`}>
+          <a
+            href={suitPath(suit)}
+            class="nudge row-hover p-5 flex flex-col gap-3 h-full"
+          >
+            <span class="care">{suit.element}</span>
+            <span class="display text-3xl">{suit.name}</span>
+            <span class="text-muted text-sm flex-1">{suit.line}</span>
+            <span class="text-xs">
+              <Arrow>the fourteen cards</Arrow>
+            </span>
+          </a>
         </li>
       ))}
     </ul>
   </section>
 
-  <section id="draw" class="pb-20 scroll-mt-8">
-    <SectionHead title="draw a card" />
-    <div class="panel">
-      <DrawCard />
+  {/* the sky: the moon's month beside the sun's year */}
+  <section id="sky" class="pb-20 scroll-mt-8">
+    <SectionHead title="the sky" />
+    <div class="grid gap-10 lg:grid-cols-2">
+      {/* the moons ahead. built with spares: the page script drops any that
+      have passed by the visitor's date and shows the next MOONS_SHOWN */}
+      <div id="moons" class="scroll-mt-8">
+        <h3 class="care px-3 pb-3">the moons ahead</h3>
+        <ol class="on-view panel" data-moons>
+          {moons.map((m, i) => (
+            <li
+              {...todayHook.moonAt(m.at)}
+
+              hidden={i >= MOONS_SHOWN}
+              class="flex items-center gap-3 border-b border-rule py-2 text-sm"
+            >
+              <svg
+                viewBox="-6 -6 12 12"
+                class="size-3 shrink-0"
+                aria-hidden="true"
+              >
+                {/* the outline, and whatever part of it is lit: none at the new
+                moon, a sliver or half either side, all of it at the full */}
+                <circle
+                  r="5"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1"
+                />
+                {m.name !== "new moon" && (
+                  <path d={moonPath(LIT[m.name], 5)} fill="currentColor" />
+                )}
+              </svg>
+              <span class="flex-1">{m.name}</span>
+              <time
+                class="text-muted text-xs"
+                datetime={new Date(m.at).toISOString()}
+              >
+                {formatDate(new Date(m.at), "long")}
+              </time>
+            </li>
+          ))}
+        </ol>
+        <p class="px-3 pt-4 text-xs text-muted max-w-prose">
+          on a new moon the site goes a shade darker, and on a full moon a soft
+          light rises over the top of every page.
+        </p>
+      </div>
+
+      {/* the wheel of the year. the next sabbat is lit; the page script moves
+      the light to the visitor's own next one */}
+      <div id="wheel" class="scroll-mt-8">
+        <h3 class="care px-3 pb-3">the wheel of the year</h3>
+        <ol class="on-view panel">
+          {wheel.map((s) => (
+            <li
+              {...todayHook.sabbatRow(s.name)}
+
+              aria-current={isToday.sabbat(built, s.name) ? "date" : undefined}
+              class="flex items-baseline gap-3 border-b border-rule py-2 text-sm text-muted aria-[current]:text-fg"
+            >
+              <span class="display w-36 shrink-0 text-2xl text-fg">
+                {s.name}
+              </span>
+              <span class="flex-1 text-xs">{s.line}</span>
+              <span class="shrink-0 text-xs tabular-nums">
+                {formatDate(
+                  new Date(Date.UTC(2000, s.month - 1, s.day)),
+                  "short",
+                  false,
+                )}
+              </span>
+            </li>
+          ))}
+        </ol>
+        <p class="px-3 pt-4 text-xs text-muted max-w-prose">
+          on each one, a small wheel turns up in the nav beside the moon.
+        </p>
+      </div>
     </div>
   </section>
-
-  <section id="the-deck" class="scroll-mt-8">
-    <SectionHead title="the deck" />
-    <p class="px-3 pb-5 text-sm text-muted max-w-prose">
-      the 22 cards of the major arcana, each with a word to start from. the
-      minor arcana isn't included here.
-    </p>
-    <Arcana />
-  </section>
+  <TodayScript />
 </Base>
 
-<script>
-  // the server rendered the build day; re-ask with the visitor's own date
-  import { today } from "@lib/today";
-  import { applyToday } from "@lib/today-view";
-
-  const now = new Date();
-  applyToday(document, today(now, now.getTimezoneOffset()));
+{/* the draw used to live here, at #draw: old links follow it to its page */}
+<script is:inline define:vars={{ DRAW_PATH }}>
+  if (location.hash === "#draw") location.replace(DRAW_PATH);
 </script>
