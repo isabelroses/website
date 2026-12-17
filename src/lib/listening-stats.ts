@@ -5,10 +5,14 @@
 import { findCover } from "./covers.ts";
 import { ok } from "./http.ts";
 import {
+  PLAYS,
+  albumKey,
   baseTitle,
   collapse,
   firstArtist,
   norm,
+  playsUrl,
+  releaseMbid,
   songKey,
   type PlayRecord,
 } from "./plays.ts";
@@ -113,11 +117,6 @@ function topTracks(heard: PlayRecord[], top: number): TrackStats[] {
   return [...counts.values()].sort((a, b) => b.plays - a.plays).slice(0, top);
 }
 
-// albums by name and first artist, so the deluxe and standard editions of one
-// record count together
-const albumKey = (album: string, artist: string) =>
-  `${norm(artist)}|${norm(baseTitle(album))}`;
-
 function topAlbums(heard: PlayRecord[], top: number): AlbumStats[] {
   const counts = new Map<string, AlbumStats>();
   for (const play of heard) {
@@ -128,7 +127,7 @@ function topAlbums(heard: PlayRecord[], top: number): AlbumStats[] {
     const existing = counts.get(key);
     if (existing) existing.plays++;
     else {
-      const mbid = play.releaseMbId?.replace(/^mbid:/, "");
+      const mbid = releaseMbid(play.releaseMbId);
       counts.set(key, {
         album: baseTitle(album) || album,
         artist,
@@ -183,30 +182,6 @@ function rhythm(
     totals: { plays: heard.length, artists: artists.size, albums: albums.size },
     hours,
   };
-}
-
-// teal's play records. the alpha collection holds plays from before teal
-// moved to the stable one (august 2026); a whole year can span both
-export const PLAYS = "fm.teal.feed.play";
-export const ALPHA_PLAYS = "fm.teal.alpha.feed.play";
-
-// newest first: the pds's default order. never set `reverse`, which would
-// start from the oldest records
-export function playsUrl(
-  pds: string,
-  did: string,
-  {
-    limit,
-    cursor,
-    collection = PLAYS,
-  }: { limit: number; cursor?: string; collection?: string },
-): string {
-  const url = new URL(`${pds}/xrpc/com.atproto.repo.listRecords`);
-  url.searchParams.set("repo", did);
-  url.searchParams.set("collection", collection);
-  url.searchParams.set("limit", String(limit));
-  if (cursor) url.searchParams.set("cursor", cursor);
-  return url.toString();
 }
 
 interface PlayPage {

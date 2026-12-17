@@ -1,5 +1,8 @@
 import { getCollection, type CollectionEntry } from "astro:content";
-import { numberPosts } from "@lib/identity";
+import { PAGES } from "@data/pages";
+import { ordinal, pageMark } from "@lib/identity";
+import { postCardPath } from "@lib/routes";
+import { defineFacet, facetKey } from "@lib/facet";
 import { neighbours, relatedPosts } from "@lib/post-nav";
 
 export type Post = CollectionEntry<"blog">;
@@ -16,10 +19,22 @@ export const readTime = (post: Post) =>
 const newestFirst = <T extends { data: { date: Date } }>(a: T, b: T) =>
   b.data.date.getTime() - a.data.date.getTime();
 
-// every post but drafts, newest first
+// every post but drafts, newest first. a post that names its own card in
+// its frontmatter (sequoia's cover image) must name the one this site
+// serves for it, or the build stops here rather than ship a broken image
+const checkCard = (post: Post) => {
+  const card = postCardPath(post).split("/").pop();
+  if (post.data.image !== undefined && post.data.image !== card)
+    throw new Error(
+      `${post.id}: frontmatter image is "${post.data.image}", but its card is "${card}"`,
+    );
+  return post;
+};
+
 export const getPosts = async () =>
   (await getCollection("blog"))
     .filter((post) => !post.data.draft)
+    .map(checkCard)
     .sort(newestFirst);
 
 // numbered posts grouped by the year they were written (utc), newest year and
@@ -43,8 +58,29 @@ export const listed = (post: Post) => !post.data.archived;
 
 export const getListedPosts = async () => (await getPosts()).filter(listed);
 
-// each post with its stable number (oldest = 1), newest first
-async function getNumberedPosts() {
+// a post's number: oldest is 1, so a post keeps its number as new ones are
+// written
+function numberPosts(posts: Post[]): Map<string, number> {
+  const oldestFirst = [...posts].sort(
+    (a, b) => a.data.date.getTime() - b.data.date.getTime(),
+  );
+  return new Map(oldestFirst.map((post, i) => [post.id, i + 1]));
+}
+
+// how a post is named by its number, on its page and on its card: "piece
+// 007", after the writing page's "no. 1"
+export const postPiece = (n: number) => `piece ${ordinal(n)}`;
+export const postKicker = (n: number) =>
+  `${pageMark(PAGES.blog)} · ${postPiece(n)}`;
+
+// a post with its stable number (oldest = 1)
+export interface NumberedPost {
+  post: Post;
+  n: number;
+}
+
+// each post with its number, newest first
+export async function getNumberedPosts(): Promise<NumberedPost[]> {
   const posts = await getPosts();
   const numbers = numberPosts(posts);
   return posts.map((post) => ({ post, n: numbers.get(post.id)! }));
@@ -75,15 +111,25 @@ export async function getPostRoutes() {
   });
 }
 
-// a tag has a page while a listed post carries it: each such tag, a–z, with
+// a tag has a page while a listed post carries it: each such tag (by the
+// facet rule, lowercase), a–z, with
 // the listed posts under it, numbered and newest first. a tag only an
 // archived post carries has none
 export async function getTagPages() {
   const posts = await getListedNumbered();
-  return [...new Set(posts.flatMap(({ post }) => post.data.tags))]
+  return [...new Set(posts.flatMap(({ post }) => post.data.tags.map(facetKey)))]
     .sort((a, b) => a.localeCompare(b))
     .map((tag) => ({
       tag,
-      posts: posts.filter(({ post }) => post.data.tags.includes(tag)),
+      posts: posts.filter(({ post }) =>
+        post.data.tags.map(facetKey).includes(tag),
+      ),
     }));
 }
+
+// the blog's tag filter: a post's tags, by the facet rule, so the filter and
+// the tag pages name a tag alike
+export const TAGS = defineFacet(
+  "post-tags",
+  ({ post }: NumberedPost) => post.data.tags,
+);

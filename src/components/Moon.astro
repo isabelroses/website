@@ -1,9 +1,9 @@
 ---
-import { slotText, today } from "@lib/today";
+import { slotText, todayHook } from "@lib/today";
 
-// the build day's moon; the craft page's today script swaps in the visitor's
-const t = today(new Date());
-const { moon } = t;
+// the page's moon: tonight's phase and the next full or new moon, both off
+// the page's today; the page's today script swaps in the visitor's
+const t = Astro.locals.today;
 const text = slotText(t);
 ---
 
@@ -20,15 +20,15 @@ const text = slotText(t);
       stroke-width="0.6"
       opacity="0.5"
     ></circle>
-    <path d={moon.path} fill="currentColor" data-today-moon></path>
+    <path d={t.moon.path} fill="currentColor" {...todayHook.moonPath}></path>
   </svg>
   <figcaption class="flex flex-col gap-1">
     <span class="care">moon phase</span>
-    <span class="display text-3xl" data-today="moon.name">
-      {moon.name}
+    <span class="display text-3xl" {...todayHook.slot("moon.name")}>
+      {t.moon.name}
     </span>
     <span class="text-xs text-muted">
-      next: <span data-today="moon.next">{text["moon.next"]}</span>
+      next: <span {...todayHook.slot("moon.next")}>{text["moon.next"]}</span>
     </span>
   </figcaption>
 </figure>

@@ -13,7 +13,8 @@ import { documentTitle } from "@lib/identity";
 import { inlineJson } from "@lib/inline";
 import { OG_SIZE } from "@lib/og";
 import { FEEDS, pageCardPath } from "@lib/routes";
-import { skyAttributes } from "@lib/sky";
+
+import { skyAttributes, skyInputs } from "@lib/sky";
 
 interface Props {
   page: SitePage;
@@ -82,7 +83,11 @@ const structuredData = published
 ---
 
 <!doctype html>
-<html lang="en" style={paletteStyles} {...skyAttributes(new Date())}>
+<html
+  lang="en"
+  style={paletteStyles}
+  {...skyAttributes(Astro.locals.today.at, skyInputs(Astro.locals.calendar))}
+>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />

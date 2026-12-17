@@ -3,7 +3,7 @@
 // anonymous rate limit; commit the result.
 import { fetchCounts } from "../src/lib/nixpkgs.ts";
 import { fetchStars, repoSlug } from "../src/lib/stars.ts";
-import { PROJECTS } from "../src/data/work.ts";
+import { PROJECT_LIST } from "../src/data/work.ts";
 import {
   GITHUB_TOKEN,
   readSnapshot,
@@ -12,7 +12,7 @@ import {
 } from "./lib/snapshot.ts";
 
 const previous = (await readSnapshot("stars"))?.stars ?? {};
-const slugs = PROJECTS.flatMap((p) => repoSlug(p.repo) ?? []);
+const slugs = PROJECT_LIST.flatMap((p) => repoSlug(p.repo) ?? []);
 const { stars, warnings } = await fetchStars(slugs, previous, GITHUB_TOKEN);
 await writeSnapshot("stars", { stars });
 warn(warnings);

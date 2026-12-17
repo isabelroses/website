@@ -11,12 +11,8 @@ import SectionHead from "@components/SectionHead.astro";
 import FilterNav from "@components/FilterNav.astro";
 import { PAGES } from "@data/pages";
 import { CV_PATH, DOTFILES, JOBS_EMAIL } from "@data/site";
-import {
-  NIXPKGS_INTRO,
-  PROJECTS,
-  SKILLS,
-  type Project as ProjectEntry,
-} from "@data/work";
+import { NIXPKGS_INTRO, SKILLS } from "@data/work";
+import { PROJECTS, type Project as ProjectEntry } from "@lib/projects";
 import { defineFacet } from "@lib/facet";
 import { caseStudyPath } from "@lib/routes";
 import { SNAPSHOTS } from "@lib/snapshot";

@@ -2,17 +2,16 @@
 import { Icon } from "astro-icon/components";
 import ThemeToggle from "@components/ThemeToggle.astro";
 import type { SitePage } from "@data/pages";
-import { PAGES } from "@data/pages";
-import { navPages, stripGroups } from "@lib/label";
+import { INDEX_PAGES, STRIP } from "@data/pages";
 import { SKY_NOTES } from "@lib/sky";
 
 interface Props {
   page: SitePage;
 }
 const { page } = Astro.props;
-const pages = navPages();
-// home, then each group, then support, with a dot between
-const groups = [[PAGES.home], ...stripGroups(), [PAGES.support]];
+const pages = INDEX_PAGES;
+// the registry's strip: home, each group, then support, with a dot between
+const groups = STRIP;
 ---
 
 {/* on wide screens the strip of page names is the way around, and the eye

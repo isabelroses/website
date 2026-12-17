@@ -10,11 +10,12 @@ import Bars from "@components/Bars.astro";
 import { PAGES } from "@data/pages";
 import { wrappedPath } from "@lib/routes";
 import { formatDate, monthName } from "@lib/format";
-import { WRAPPED, type Wrapped } from "@lib/wrapped";
+import type { Wrapped } from "@lib/wrapped";
+import { SNAPSHOTS, asOf } from "@lib/snapshot";
 
 // a year in music, built from every play by `just wrapped`
 export function getStaticPaths() {
-  return WRAPPED.map((wrapped) => ({
+  return SNAPSHOTS.wrapped.map((wrapped) => ({
     params: { year: String(wrapped.year) },
     props: { wrapped },
   }));
@@ -30,15 +31,13 @@ const MONTHS = Array.from({ length: 12 }, (_, i) =>
 );
 const started = new Date(wrapped.from);
 const partStart = started > new Date(Date.UTC(year, 0, 7));
-const others = WRAPPED.filter((w) => w.year !== year);
+const others = SNAPSHOTS.wrapped.filter((w) => w.year !== year);
 const intro =
   "my year in music, counted from every play i scrobbled to my own pds" +
   (partStart
     ? ` from ${formatDate(started, "long", false)}, when i started using teal`
     : "") +
-  (wrapped.complete
-    ? ""
-    : `, so far: up to ${formatDate(new Date(wrapped.until))}`) +
+  (wrapped.complete ? "" : `, so far: up to ${asOf(wrapped)}`) +
   ".";
 ---
 

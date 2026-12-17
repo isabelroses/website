@@ -14,8 +14,7 @@ import { machinePath } from "@lib/routes";
 import { STATUS_PAGE } from "@lib/status";
 import { DOTFILES } from "@data/site";
 import { USES } from "@data/uses";
-import { formatDate } from "@lib/format";
-import { SNAPSHOTS } from "@lib/snapshot";
+import { SNAPSHOTS, asOf } from "@lib/snapshot";
 import { formatUptime, meanUptime } from "@lib/uptime";
 
 const { machines, services } = SNAPSHOTS.fleet;
@@ -102,7 +101,7 @@ const serviceFacts = (name: string, url?: string) => {
     {fleetUptime !== undefined && (
       <p class="px-3 pb-4 text-xs text-muted">
         uptime over the past 30 days and response times over the past week, as
-        of {formatDate(new Date(uptimeSnapshot!.until))}.
+        of {asOf(uptimeSnapshot!)}.
       </p>
     )}
     <p

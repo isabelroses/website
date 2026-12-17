@@ -13,7 +13,7 @@ export type MoonMood = "full" | "new" | "";
 
 // the mean lunar cycle, counted from a known new moon: good to within a few
 // hours, which is plenty for naming the phase
-export const SYNODIC_DAYS = 29.530588853;
+const SYNODIC_DAYS = 29.530588853;
 const KNOWN_NEW_MOON = Date.UTC(2000, 0, 6, 18, 14); // 2000-01-06 18:14 utc
 
 // by month, as the uk counts them: spring starts in march
@@ -95,28 +95,51 @@ export const SABBATS: Sabbat[] = [
 ];
 
 // the next sabbat from a local date, today's included; past yule, the wheel
-// comes back round to imbolc. relies on SABBATS being in calendar order
-export const nextSabbat = (date: Date): Sabbat =>
-  SABBATS.find(
+// comes back round to imbolc. relies on the sabbats being in calendar order
+export const nextSabbat = <S extends SabbatDay>(
+  date: Date,
+  sabbats: readonly S[],
+): S =>
+  sabbats.find(
     (s) =>
       s.month > date.getMonth() + 1 ||
       (s.month === date.getMonth() + 1 && s.day >= date.getDate()),
-  ) ?? SABBATS[0];
+  ) ?? sabbats[0];
+
+// a sabbat's name and the day it falls on
+export interface SabbatDay {
+  name: string;
+  month: number;
+  day: number;
+}
+
+// the sky's dates as they really fall, worked out at build time
+// (lib/ephemeris) and handed to everything that needs a date: this year's
+// sabbats, the four on a solstice or equinox on their real days, and the
+// marked moons ahead, each with its exact moment in ms
+export interface SkyCalendar {
+  sabbats: SabbatDay[];
+  moons: { name: string; at: number }[];
+}
 
 // what skyAt reads: the cycle, each month's season and the sabbats' dates
 export interface SkyInputs {
   knownNew: number;
   synodic: number;
   seasons: readonly Season[];
-  sabbats: readonly { name: string; month: number; day: number }[];
+  sabbats: readonly SabbatDay[];
 }
 
-export const SKY_INPUTS: SkyInputs = {
+// skyAt's inputs, with the calendar's sabbat days
+export const skyInputs = ({ sabbats }: SkyCalendar): SkyInputs => ({
   knownNew: KNOWN_NEW_MOON,
   synodic: SYNODIC_DAYS,
   seasons: SEASON_BY_MONTH,
-  sabbats: SABBATS.map(({ name, month, day }) => ({ name, month, day })),
-};
+  sabbats,
+});
+
+// skyAt's inputs for reading the moon alone, with no sabbats to check
+export const MOON_INPUTS = skyInputs({ sabbats: [], moons: [] });
 
 export interface SkyReading {
   season: Season;
@@ -174,8 +197,8 @@ export function dressSky(
 
 // the same attributes dressSky sets, for the html Base renders on the build
 // day, so a visitor without scripts still gets a sky
-export function skyAttributes(date: Date) {
-  const sky = skyAt(date, SKY_INPUTS);
+export function skyAttributes(date: Date, inputs: SkyInputs) {
+  const sky = skyAt(date, inputs);
   return {
     "data-season": sky.season,
     "data-moon": sky.moon || undefined,

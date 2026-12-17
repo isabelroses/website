@@ -10,7 +10,7 @@ import SectionHead from "@components/SectionHead.astro";
 import { ordinal, pageMark } from "@lib/identity";
 import { PAGES } from "@data/pages";
 import { formatDate, formatReadTime } from "@lib/format";
-import { getPostRoutes, readTime, type Post } from "@lib/posts";
+import { getPostRoutes, postPiece, readTime, type Post } from "@lib/posts";
 import { postCardPath, postPath } from "@lib/routes";
 import type { Neighbour } from "@lib/post-nav";
 import { hasToc } from "@lib/prose";
@@ -82,7 +82,7 @@ const keepReading = older || newer || related.length > 0;
         >
           {pageMark(PAGES.blog)}
         </a>{" "}
-        · piece {ordinal(n)}
+        · {postPiece(n)}
       </p>
       <h1
         class="display text-5xl sm:text-6xl text-balance"

@@ -1,8 +1,13 @@
 ---
-// a row of filter buttons for the [data-facet-item]s around it, inside a
+// a row of filters for the [data-facet-item]s around it, inside a
 // [data-facets="<noun>"] scope (see @lib/facets). `facet` names the item
-// attribute: facet="machine-role" filters on data-machine-role. hidden until
-// the script runs, so there's never a dead button
+// attribute: facet="machine-role" filters on data-machine-role.
+//
+// plain, the filters are buttons, hidden until the script runs so there's
+// never a dead one. with `links`, each is a real link to its own page
+// (shown without scripts too), `selected` marks the one this page is, and
+// `inPlace` lets the script filter here instead, keeping the url and title
+// in step
 interface Props {
   facet: string;
   label: string;
@@ -11,10 +16,18 @@ interface Props {
   total: number;
   options: { value: string; label?: string; count: number }[];
   optionAria: (label: string) => string;
+  links?: {
+    // where each filter goes, and the tab title it gives the page
+    href: (value: string) => string;
+    title: (value: string) => string;
+    selected?: string;
+    inPlace?: boolean;
+  };
 }
-const { facet, label, ariaLabel, allAria, total, options, optionAria } =
+const { facet, label, ariaLabel, allAria, total, options, optionAria, links } =
   Astro.props;
-const buttons = [
+const selected = links?.selected ?? "all";
+const filters = [
   { value: "all", label: "all", aria: allAria, count: total },
   ...options.map(({ value, label = value, count }) => ({
     value,
@@ -23,29 +36,49 @@ const buttons = [
     count,
   })),
 ];
+const style =
+  "hover:text-fg aria-pressed:text-fg aria-pressed:underline aria-[current=page]:text-fg aria-[current=page]:underline underline-offset-4";
 ---
 
 <nav
   data-facet={facet}
-  hidden
+  data-facet-links={links ? "" : undefined}
+  data-in-place={links?.inPlace ? "" : undefined}
+  hidden={!links}
   aria-label={ariaLabel}
   class="flex flex-wrap items-center gap-x-4 gap-y-2 px-3 pb-4 text-xs text-muted"
 >
   <span class="care">{label}</span>
-  {buttons.map(({ value, label, aria, count }) => (
-    <button
-      type="button"
-      data-facet-value={value}
-      aria-label={aria}
-      aria-pressed={value === "all" ? "true" : "false"}
-      class="hover:text-fg aria-pressed:text-fg aria-pressed:underline aria-pressed:underline-offset-4"
-    >
+  {filters.map(({ value, label, aria, count }) => {
+    const body = (
       <span class="inline-flex items-center gap-1">
         <span>{label}</span>
         <span class="tabular-nums">({count})</span>
       </span>
-    </button>
-  ))}
+    );
+    return links ? (
+      <a
+        href={links.href(value)}
+        data-facet-value={value}
+        data-title={links.title(value)}
+        aria-label={aria}
+        aria-current={value === selected ? "page" : undefined}
+        class={style}
+      >
+        {body}
+      </a>
+    ) : (
+      <button
+        type="button"
+        data-facet-value={value}
+        aria-label={aria}
+        aria-pressed={value === "all" ? "true" : "false"}
+        class={style}
+      >
+        {body}
+      </button>
+    );
+  })}
 </nav>
 <p
   data-filter-summary

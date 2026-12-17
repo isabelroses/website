@@ -1,6 +1,7 @@
-// what a play is, and how plays are named and told apart: shared by the live
-// now-playing code, the weekly counts and the cover lookup. no imports: the
-// scripts run this under plain node
+// what a play is, and how plays are named, told apart and fetched: one home
+// for every identity rule (song, album, artist, release) and the plays url,
+// shared by the live now-playing code, the weekly counts and the cover
+// lookup. no imports: the scripts run this under plain node
 
 export interface PlayRecord {
   trackName?: string;
@@ -73,4 +74,37 @@ export function collapse<T>(
     out.push(item);
   }
   return out;
+}
+
+// albums by name and first artist, so the deluxe and standard editions of one
+// record are one album, wherever albums are grouped or counted
+export const albumKey = (album: string, artist: string) =>
+  `${norm(artist)}|${norm(baseTitle(album))}`;
+
+// a release's musicbrainz id, without the "mbid:" some scrobblers prefix it with
+export const releaseMbid = (id: string | undefined) =>
+  id?.replace(/^mbid:/, "") || undefined;
+
+// teal's play records. the alpha collection holds plays from before teal
+// moved to the stable one (august 2026); a whole year can span both
+export const PLAYS = "fm.teal.feed.play";
+export const ALPHA_PLAYS = "fm.teal.alpha.feed.play";
+
+// a page of plays from a pds, newest first: the pds's default order. never
+// set `reverse`, which would start from the oldest records
+export function playsUrl(
+  pds: string,
+  did: string,
+  {
+    limit,
+    cursor,
+    collection = PLAYS,
+  }: { limit: number; cursor?: string; collection?: string },
+): string {
+  const url = new URL(`${pds}/xrpc/com.atproto.repo.listRecords`);
+  url.searchParams.set("repo", did);
+  url.searchParams.set("collection", collection);
+  url.searchParams.set("limit", String(limit));
+  if (cursor) url.searchParams.set("cursor", cursor);
+  return url.toString();
 }

@@ -1,9 +1,11 @@
 // one filter for a list: the server half of lib/facets (which wires the
 // buttons up in the browser, and so can't be imported here). a facet gives
 // FilterNav its props and each item its attribute from the same name, so the
-// two can't drift apart. values match whatever their case
+// two can't drift apart. values match whatever their case: facetKey is the
+// one rule for that, which anything naming the same values (tag pages) uses
 
-const key = (value: string) => value.toLowerCase();
+export const facetKey = (value: string) => value.toLowerCase();
+const key = facetKey;
 
 // `values` reads an item's values for the facet: one or several
 export function defineFacet<T>(name: string, values: (item: T) => string[]) {

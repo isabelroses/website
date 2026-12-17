@@ -13,9 +13,7 @@ import SectionHead from "@components/SectionHead.astro";
 import { PAGES } from "@data/pages";
 import { wrappedPath } from "@lib/routes";
 import { TEAL } from "@data/site";
-import { formatDate } from "@lib/format";
-import { SNAPSHOTS } from "@lib/snapshot";
-import { WRAPPED } from "@lib/wrapped";
+import { SNAPSHOTS, asOf } from "@lib/snapshot";
 
 // live up top (now playing, recently), then the month from the weekly
 // snapshot; once that's stale, only the teal.fm link stands in for it
@@ -67,15 +65,14 @@ const month = SNAPSHOTS.onRepeat;
     )}
     {month && (
       <p class="px-3 -mt-10 text-xs text-muted">
-        the month: the past {month.days} days, as of{" "}
-        {formatDate(new Date(month.until))}.
+        the month: the past {month.days} days, as of {asOf(month)}.
       </p>
     )}
-    {WRAPPED.length > 0 && (
+    {SNAPSHOTS.wrapped.length > 0 && (
       <section>
         <SectionHead title="wrapped" />
         <ol>
-          {WRAPPED.map((year) => (
+          {SNAPSHOTS.wrapped.map((year) => (
             <li>
               <Row href={wrappedPath(year)}>
                 <span class="block display text-2xl">{year.year}</span>

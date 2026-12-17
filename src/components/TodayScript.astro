@@ -1,0 +1,19 @@
+---
+import { inlineJson } from "@lib/inline";
+
+// a page that shows today redoes it with the visitor's own clock: this
+// writes out the sky calendar the page was built with, for lib/today-view
+// to read, and runs it. one per page
+const { calendar } = Astro.locals;
+---
+
+<script
+  type="application/json"
+  data-sky-calendar
+  set:html={inlineJson(calendar)}
+/>
+<script>
+  import { showVisitorToday } from "@lib/today-view";
+
+  showVisitorToday(document);
+</script>

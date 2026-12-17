@@ -1,20 +1,20 @@
 ---
 import { MAJOR_ARCANA } from "@data/tarot";
 import { cardPath } from "@lib/routes";
-import { today } from "@lib/today";
+import { isToday, todayHook } from "@lib/today";
 
-// the build day's card is lit; the craft page's today script relights the
+// the build day's card is lit; the page's today script relights the
 // visitor's
-const { cardIndex } = today(new Date());
+const t = Astro.locals.today;
 ---
 
-<ol class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 border-l border-t border-rule">
+<ol class="on-view stagger-2-3-4 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 border-l border-t border-rule">
   {MAJOR_ARCANA.map((card, i) => (
     <li
       class="group border-r border-b border-rule transition-colors data-[lit]:inverted"
-      data-deck-card={i}
-      data-lit={i === cardIndex ? "" : undefined}
-      aria-current={i === cardIndex ? "date" : undefined}
+      {...todayHook.deckCard(i)}
+      data-lit={isToday.card(t, i) ? "" : undefined}
+      aria-current={isToday.card(t, i) ? "date" : undefined}
     >
       <a href={cardPath(card)} class="row-hover flex flex-col gap-1 p-3 h-full">
         <span class="flex items-baseline justify-between gap-2">

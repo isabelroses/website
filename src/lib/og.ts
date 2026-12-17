@@ -2,10 +2,10 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import satori from "satori";
 import { PALETTE, TAG } from "@data/brand";
-import { PAGES, type SitePage } from "@data/pages";
+import type { SitePage } from "@data/pages";
 import { TITLE_LINE } from "@data/site";
 import { kicker } from "@lib/identity";
-import type { Post } from "@lib/posts";
+import { postKicker, type NumberedPost } from "@lib/posts";
 import { Resvg } from "@resvg/resvg-js";
 
 // every link preview card: what each says, and the png it's drawn as. the
@@ -67,8 +67,9 @@ export const pageCard = (page: SitePage): OgCard => ({
   subtitle: page.key === "home" ? TITLE_LINE : page.description,
 });
 
-export const postCard = (post: Post): OgCard => ({
-  kicker: kicker(PAGES.blog),
+// a post's card, named as its own page names it
+export const postCard = ({ post, n }: NumberedPost): OgCard => ({
+  kicker: postKicker(n),
   title: post.data.title,
   subtitle: post.data.description,
 });

@@ -11,12 +11,19 @@ export type PageKey =
   | "brand"
   | "notFound";
 
+// the strip's groups, in the order it shows them
+export const STRIP_GROUPS = ["start", "tech", "personal", "end"] as const;
+export type StripGroup = (typeof STRIP_GROUPS)[number];
+
 export interface SitePage {
   key: PageKey;
   num: number;
-  // its group on the strip up top: the making side, then the living side.
+  // its group on the strip up top: home to start, the making side, the
+  // living side, then support to end.
   // pages without one are in the eye's index only
-  strip?: "tech" | "personal";
+  strip?: StripGroup;
+  // false keeps it out of the eye's index of pages (the 404)
+  index?: false;
   path: string;
   title: string;
   description: string;
@@ -28,6 +35,7 @@ export const PAGES: Record<PageKey, SitePage> = {
   home: {
     key: "home",
     num: 0,
+    strip: "start",
     path: "/",
     title: "isabel",
     description:
@@ -93,6 +101,7 @@ export const PAGES: Record<PageKey, SitePage> = {
   support: {
     key: "support",
     num: 8,
+    strip: "end",
     path: "/support",
     title: "support",
     description: "ways to support my work: ko-fi, github sponsors or crypto.",
@@ -107,8 +116,19 @@ export const PAGES: Record<PageKey, SitePage> = {
   notFound: {
     key: "notFound",
     num: 10,
+    index: false,
     path: "/404",
     title: "lost",
     description: "this page doesn't exist.",
   },
 };
+
+// every page in the eye's index, by number
+export const INDEX_PAGES: SitePage[] = Object.values(PAGES)
+  .filter((p) => p.index !== false)
+  .sort((a, b) => a.num - b.num);
+
+// the strip up top: each group's pages in number order, groups in order
+export const STRIP: SitePage[][] = STRIP_GROUPS.map((group) =>
+  INDEX_PAGES.filter((p) => p.strip === group),
+);

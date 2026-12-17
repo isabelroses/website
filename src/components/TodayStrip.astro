@@ -1,0 +1,74 @@
+---
+import Arrow from "@components/Arrow.astro";
+import { PAGES } from "@data/pages";
+import { cardPath } from "@lib/routes";
+import TodayScript from "@components/TodayScript.astro";
+import { todayHook } from "@lib/today";
+
+// the craft page's today, in one row for the home page: the card of the day,
+// tonight's moon and the next sabbat: the page's today, until TodayScript
+// asks again with the visitor's own date
+const t = Astro.locals.today;
+---
+
+<ul class="on-view grid sm:grid-cols-3 border-l border-t border-rule">
+  <li class="border-r border-b border-rule" style="--i: 0">
+    <a
+      href={cardPath(t.card)}
+      class="nudge row-hover flex h-full flex-col gap-2 p-5"
+      {...todayHook.cardLink}
+    >
+      <span class="care">card of the day</span>
+      <span class="display text-3xl" {...todayHook.slot("card.name")}>
+        {t.card.name}
+      </span>
+      <span class="text-xs text-muted">
+        <span {...todayHook.slot("card.keyword")}>{t.card.keyword}</span>
+        <Arrow />
+      </span>
+    </a>
+  </li>
+  <li class="border-r border-b border-rule" style="--i: 1">
+    <a
+      href={`${PAGES.craft.path}#sky`}
+      class="nudge row-hover flex h-full items-center gap-4 p-5"
+    >
+      <svg viewBox="-12 -12 24 24" class="size-10 shrink-0" aria-hidden="true">
+        <circle
+          r="10"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="0.6"
+          opacity="0.5"
+        ></circle>
+        <path
+          d={t.moon.path}
+          fill="currentColor"
+          {...todayHook.moonPath}
+        ></path>
+      </svg>
+      <span class="flex flex-col gap-2">
+        <span class="care">tonight</span>
+        <span class="display text-3xl" {...todayHook.slot("moon.name")}>
+          {t.moon.name}
+        </span>
+      </span>
+    </a>
+  </li>
+  <li class="border-r border-b border-rule" style="--i: 2">
+    <a
+      href={`${PAGES.craft.path}#wheel`}
+      class="nudge row-hover flex h-full flex-col gap-2 p-5"
+    >
+      <span class="care">next sabbat</span>
+      <span class="display text-3xl" {...todayHook.slot("sabbat")}>
+        {t.sabbat}
+      </span>
+      <span class="text-xs text-muted">
+        the wheel of the year <Arrow />
+      </span>
+    </a>
+  </li>
+</ul>
+
+<TodayScript />

@@ -11,7 +11,7 @@ import { PAGES } from "@data/pages";
 import { NIXPKGS_INTRO } from "@data/work";
 import { formatDate, monthName } from "@lib/format";
 import { MERGED_PRS } from "@lib/nixpkgs";
-import { SNAPSHOTS } from "@lib/snapshot";
+import { SNAPSHOTS, asOf } from "@lib/snapshot";
 
 // refreshed weekly from github (scripts/update-nixpkgs.ts). once the job
 // stops, the lists give way to a link to the live search rather than show
@@ -126,9 +126,7 @@ const totalMerged = merged.reduce((sum, n) => sum + n, 0);
         </div>
       </section>
 
-      <p class="px-3 text-xs text-muted">
-        from github, as of {formatDate(new Date(data.until))}.
-      </p>
+      <p class="px-3 text-xs text-muted">from github, as of {asOf(data)}.</p>
     </>
   ) : (
     <Row href={MERGED_PRS} external>

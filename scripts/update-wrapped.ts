@@ -9,15 +9,13 @@
 // cache reads both collections once, which takes a few minutes. if the pds
 // fails partway, nothing is written.
 import {
-  ALPHA_PLAYS,
-  PLAYS,
   fetchNewRecords,
   playsByMonth,
   splitByMonth,
   summarise,
   uniqueRecentPlays,
 } from "../src/lib/listening-stats.ts";
-import type { PlayRecord } from "../src/lib/plays.ts";
+import { ALPHA_PLAYS, PLAYS, type PlayRecord } from "../src/lib/plays.ts";
 import { ATPROTO, TIME_ZONE } from "../src/data/site.ts";
 import { readJson, writeJson, writeSnapshot } from "./lib/snapshot.ts";
 

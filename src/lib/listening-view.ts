@@ -1,6 +1,6 @@
 import { showCover } from "@lib/covers";
 import { groupByAlbum, type Listening, type Track } from "@lib/listening";
-import { norm } from "@lib/plays";
+import { songKey } from "@lib/plays";
 
 // rows in the recent list; plays from one album share a row
 const RECENT_ROWS = 10;
@@ -24,7 +24,8 @@ export function renderListening(root: ParentNode, result: Listening) {
   const rows = groupByAlbum(result.recent, RECENT_ROWS);
   fillList(root, "recent", rows, (row, plays) => {
     const track = plays[0];
-    const songs = new Set(plays.map((t) => norm(t.title))).size;
+    const songs = new Set(plays.map((t) => songKey(t.title, t.firstArtist)))
+      .size;
     row.querySelector("a")?.setAttribute("href", track.href);
     // an album played through reads as the album: "Radiohead · 4 tracks"
     setText(row, "[data-title]", songs > 1 ? track.album : track.title);

@@ -4,7 +4,7 @@
 // under plain node
 import * as v from "valibot";
 import { ok } from "./http.ts";
-import { baseTitle, norm } from "./plays.ts";
+import { baseTitle, norm, releaseMbid } from "./plays.ts";
 
 // what a cover is looked for by: the musicbrainz release when the play names
 // one, and the artist and title for a search. a song is searched as a song,
@@ -21,7 +21,7 @@ export interface Release {
 export type CoverSize = 100 | 250 | 500;
 
 const archiveUrl = (mbid: string, size: CoverSize) =>
-  `https://coverartarchive.org/release/${mbid.replace(/^mbid:/, "")}/front-${Math.max(size, 250)}`;
+  `https://coverartarchive.org/release/${releaseMbid(mbid)}/front-${Math.max(size, 250)}`;
 
 const itunesSearch = v.object({
   results: v.optional(

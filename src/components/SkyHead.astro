@@ -1,8 +1,9 @@
 ---
 import { NEW_MOON_DARK, SKY } from "@data/brand";
 import { EYE_ICON } from "@lib/favicon";
+
 import { inlineJson } from "@lib/inline";
-import { SKY_INPUTS, SKY_NOTES, dressSky, skyAt, type Season } from "@lib/sky";
+import { SKY_NOTES, dressSky, skyAt, skyInputs, type Season } from "@lib/sky";
 
 // the sky's part of the head: the eye in the tab, a script that dresses the
 // page for the visitor's own sky before first paint, and the rules that turn
@@ -30,7 +31,7 @@ const styles = [
 
 // the script can't import, so it's lib/sky's own functions, inlined by their
 // source and called with their data as json
-const script = `(${dressSky})(document,(${skyAt})(new Date(),${inlineJson(SKY_INPUTS)}),${inlineJson(EYE_ICON)})`;
+const script = `(${dressSky})(document,(${skyAt})(new Date(),${inlineJson(skyInputs(Astro.locals.calendar))}),${inlineJson(EYE_ICON)})`;
 ---
 
 {/* the icon link comes first so it's there for the script to swap */}

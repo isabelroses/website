@@ -2,12 +2,13 @@ import * as v from "valibot";
 import { ATPROTO, LASTFM_PROFILE } from "@data/site";
 import { ok } from "@lib/http";
 import type { Release } from "@lib/covers";
-import { playsUrl } from "@lib/listening-stats";
 import {
+  albumKey,
   artistNames,
   collapse,
   displayTitle,
-  norm,
+  firstArtist,
+  playsUrl,
   songKey,
   type PlayRecord,
 } from "@lib/plays";
@@ -71,16 +72,16 @@ async function getJson<T>(
 function toTrack(record: PlayRecord | undefined): Track | null {
   const title = record?.trackName;
   if (!record || !title) return null;
-  const firstArtist = artistNames(record.artists?.slice(0, 1));
+  const lead = firstArtist(record);
   return {
     title: displayTitle(title),
     artist: artistNames(record.artists) || "unknown artist",
     album: record.releaseName || title,
     href: record.originUri || LASTFM_PROFILE,
-    firstArtist,
+    firstArtist: lead,
     release: {
       mbid: record.releaseMbId,
-      artist: firstArtist,
+      artist: lead,
       title,
       kind: "song",
     },
@@ -160,9 +161,10 @@ export async function listening({
 }
 
 // back-to-back plays from one album, as rows for the recent list: an album
-// played through is one row, not six near-identical ones. at most `rows`
+// played through is one row, not six near-identical ones, its editions
+// counted as one album (lib/plays). at most `rows`
 export function groupByAlbum(tracks: Track[], rows: number): Track[][] {
-  const key = (t: Track) => `${norm(t.firstArtist)}|${norm(t.album)}`;
+  const key = (t: Track) => albumKey(t.album, t.firstArtist);
   const out: Track[][] = [];
   for (const track of tracks) {
     const last = out.at(-1);

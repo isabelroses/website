@@ -1,30 +1,23 @@
 ---
 // the year-grouped post list with its tag filter, shared by /blog and the
-// /blog/tag/* pages. every tag is a real link; on /blog, with js, the list
-// filters in place and keeps the url in step
+// /blog/tag/* pages, filtered by lib/facets like every other list. every tag
+// is a real link to its page; on /blog, with js, the list filters in place
+// and keeps the url in step, and a year with nothing left in it hides
+import FilterNav from "@components/FilterNav.astro";
 import PostRow from "@components/PostRow.astro";
 import { PAGES } from "@data/pages";
-import { byYear, getListedNumbered, getTagPages } from "@lib/posts";
+import { TAGS, byYear, getListedNumbered, getTagPages } from "@lib/posts";
 import { tagPath } from "@lib/routes";
 import { documentTitle } from "@lib/identity";
 import { pieces } from "@lib/format";
 
 interface Props {
+  // the tag this page is for; none on /blog
   active?: string;
 }
 const { active } = Astro.props;
 const posts = await getListedNumbered();
 const tags = await getTagPages();
-const filters = [
-  { tag: "", label: "all", href: PAGES.blog.path, count: posts.length },
-  ...tags.map(({ tag, posts }) => ({
-    tag,
-    label: tag,
-    href: tagPath(tag),
-    count: posts.length,
-  })),
-];
-const selected = active ?? "";
 // the newest piece gets a mark, on every list it turns up in
 const latest = posts[0]?.post.id;
 const shown = active
@@ -32,56 +25,40 @@ const shown = active
   : posts;
 ---
 
-<div>
-  <nav
-    data-blog-filters
-    data-in-place={active ? undefined : ""}
-    aria-label="filter writing by tag"
-    class="pb-8 text-xs text-muted px-3"
-  >
-    <ul class="flex flex-wrap items-center gap-x-4 gap-y-2">
-      <li class="care">tag</li>
-      {filters.map(({ tag, label, href, count }) => (
-        <li>
-          <a
-            href={href}
-            data-blog-tag={tag}
-            data-title={documentTitle(PAGES.blog, tag ? `#${tag}` : undefined)}
-            aria-current={tag === selected ? "page" : undefined}
-            class="hover:text-fg aria-[current=page]:text-fg aria-[current=page]:underline underline-offset-4"
-          >
-            <span class="inline-flex items-center gap-1">
-              <span>{label}</span>
-              <span class="tabular-nums">({count})</span>
-            </span>
-          </a>
-        </li>
-      ))}
-    </ul>
-  </nav>
-  <p
-    data-blog-filter-summary
-    hidden
-    aria-live="polite"
-    class="px-3 pb-4 text-xs text-muted"
-  ></p>
+<div data-facets="pieces">
+  <div class="pb-4">
+    <FilterNav
+      {...TAGS.nav(posts)}
+      label="tag"
+      ariaLabel="filter writing by tag"
+      allAria="show all writing"
+      optionAria={(tag) => `show writing tagged ${tag}`}
+      links={{
+        href: (tag) => (tag === "all" ? PAGES.blog.path : tagPath(tag)),
+        title: (tag) =>
+          documentTitle(PAGES.blog, tag === "all" ? undefined : `#${tag}`),
+        selected: active,
+        inPlace: !active,
+      }}
+    />
+  </div>
 
   {byYear(shown).map(({ year, posts }) => (
-    <section data-blog-year aria-labelledby={`year-${year}`} class="pb-10">
+    <section data-facet-group aria-labelledby={`year-${year}`} class="pb-10">
       <h2 id={`year-${year}`} class="flex items-baseline gap-3 px-3 pb-3">
         <span class="display text-2xl sm:text-3xl">{year}</span>
-        <span data-year-count class="text-xs text-muted tabular-nums">
+        <span data-facet-group-count class="text-xs text-muted tabular-nums">
           {pieces(posts.length)}
         </span>
       </h2>
       <ol class="on-view">
-        {posts.map(({ post, n }) => (
-          <li data-blog-tags={JSON.stringify(post.data.tags)}>
+        {posts.map((numbered) => (
+          <li data-facet-item {...TAGS.attrs(numbered)}>
             <PostRow
-              post={post}
-              n={n}
+              post={numbered.post}
+              n={numbered.n}
               withYear={false}
-              latest={post.id === latest}
+              latest={numbered.post.id === latest}
             />
           </li>
         ))}
@@ -91,77 +68,5 @@ const shown = active
 </div>
 
 <script>
-  import { setFilteredVisibility } from "@lib/filter-animation";
-  import { pieces } from "@lib/format";
-
-  const summary = document.querySelector<HTMLElement>(
-    "[data-blog-filter-summary]",
-  );
-  const links = [
-    ...document.querySelectorAll<HTMLAnchorElement>(
-      "[data-blog-filters][data-in-place] [data-blog-tag]",
-    ),
-  ];
-  // parsed once: each post's tags, and the year section around it
-  const posts = [
-    ...document.querySelectorAll<HTMLElement>("[data-blog-tags]"),
-  ].map((element) => ({
-    element,
-    tags: new Set<string>(JSON.parse(element.dataset.blogTags ?? "[]")),
-    year: element.closest<HTMLElement>("[data-blog-year]")!,
-  }));
-  const years = new Set(posts.map((post) => post.year));
-
-  const showTag = (link: HTMLAnchorElement) => {
-    const tag = link.dataset.blogTag ?? "";
-    document.title = link.dataset.title ?? document.title;
-    const perYear = new Map<HTMLElement, number>();
-    for (const post of posts) {
-      const shown = !tag || post.tags.has(tag);
-      setFilteredVisibility(post.element, shown);
-      if (shown) perYear.set(post.year, (perYear.get(post.year) ?? 0) + 1);
-    }
-    for (const year of years) {
-      const count = perYear.get(year) ?? 0;
-      year.hidden = count === 0;
-      const label = year.querySelector("[data-year-count]");
-      if (label) label.textContent = pieces(count);
-    }
-    for (const filter of links) {
-      if (filter === link) filter.setAttribute("aria-current", "page");
-      else filter.removeAttribute("aria-current");
-    }
-    const visible = posts.filter((post) => !post.element.hidden).length;
-    if (summary) {
-      summary.hidden = !tag;
-      summary.textContent = `showing ${visible} of ${posts.length} posts tagged #${tag}`;
-    }
-  };
-
-  for (const link of links) {
-    link.addEventListener("click", (event) => {
-      if (
-        event.defaultPrevented ||
-        event.button !== 0 ||
-        event.metaKey ||
-        event.ctrlKey ||
-        event.shiftKey ||
-        event.altKey
-      )
-        return;
-      event.preventDefault();
-      if (location.pathname !== link.pathname)
-        history.pushState(null, "", link.href);
-      showTag(link);
-    });
-  }
-
-  // tag pages have no in-place links, so their history is the browser's own
-  if (links.length > 0) {
-    window.addEventListener("popstate", () => {
-      const link = links.find((item) => item.pathname === location.pathname);
-      if (link) showTag(link);
-      else location.reload();
-    });
-  }
+  import "@lib/facets";
 </script>
