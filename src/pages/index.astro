@@ -6,6 +6,7 @@ import Stars from "@components/Stars.astro";
 import SectionHead from "@components/SectionHead.astro";
 import Contact from "@components/Contact.astro";
 import NowPlaying from "@components/NowPlaying.astro";
+import TodayStrip from "@components/TodayStrip.astro";
 import { PAGES } from "@data/pages";
 import { kicker } from "@lib/identity";
 import { TITLE_LINE } from "@data/site";
@@ -109,5 +110,14 @@ const topAlbum = month?.albums[0];
         </li>
       ))}
     </ol>
+  </section>
+  <section class="pb-16">
+    <SectionHead
+      title="today"
+      page={PAGES.craft}
+      href={PAGES.craft.path}
+      more="the craft"
+    />
+    <TodayStrip />
   </section>
 </Base>

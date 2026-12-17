@@ -25,6 +25,8 @@ const filters = [
   })),
 ];
 const selected = active ?? "";
+// the newest piece gets a mark, on every list it turns up in
+const latest = posts[0]?.post.id;
 const shown = active
   ? (tags.find(({ tag }) => tag === active)?.posts ?? [])
   : posts;
@@ -72,10 +74,15 @@ const shown = active
           {pieces(posts.length)}
         </span>
       </h2>
-      <ol>
+      <ol class="on-view">
         {posts.map(({ post, n }) => (
           <li data-blog-tags={JSON.stringify(post.data.tags)}>
-            <PostRow post={post} n={n} withYear={false} />
+            <PostRow
+              post={post}
+              n={n}
+              withYear={false}
+              latest={post.id === latest}
+            />
           </li>
         ))}
       </ol>

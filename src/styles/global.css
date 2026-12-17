@@ -254,6 +254,23 @@ main > :nth-child(n + 2) {
 .rack:is(:hover, :focus-within) .swing-tag {
   rotate: 0deg;
 }
+/* touched, a tag swings on its string and settles, round the hole */
+@media (prefers-reduced-motion: no-preference) {
+  .rack:is(:hover, :focus-within) .swing-tag {
+    animation: sway 1.4s cubic-bezier(0.3, 0, 0.3, 1);
+  }
+}
+@keyframes sway {
+  25% {
+    rotate: 5deg;
+  }
+  50% {
+    rotate: -3deg;
+  }
+  75% {
+    rotate: 1.25deg;
+  }
+}
 .swing-tag-faint {
   background: color-mix(in srgb, var(--color-fg) 6%, var(--color-bg));
 }
@@ -287,6 +304,141 @@ html[data-moon="full"] body {
 ::view-transition-group(*.look-photos) {
   animation-duration: 380ms;
   animation-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+/* children of .on-view rise in as they scroll into sight, tied to the
+   scroll rather than a timer. --i staggers a row's cells: each later one
+   finishes a little further in. browsers without scroll timelines just show
+   them, as does a page that's printed or never scrolled */
+@supports (animation-timeline: view()) {
+  .on-view > * {
+    animation: rise linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry calc(60% + var(--i, 0) * 12%);
+  }
+}
+
+/* --i for an .on-view grid's cells: the column each falls in at this width,
+   counting only the cells shown, so a row rises left to right however many
+   columns there are and whatever a filter has hidden. named for the column
+   counts at base, sm and lg */
+.stagger-2-3 > :nth-child(2n of :not([hidden])),
+.stagger-2-3-4 > :nth-child(2n of :not([hidden])) {
+  --i: 1;
+}
+@media (width >= 40rem) {
+  .stagger-2-3-4 > :nth-child(n of :not([hidden])) {
+    --i: 0;
+  }
+  .stagger-2-3-4 > :nth-child(3n + 2 of :not([hidden])) {
+    --i: 1;
+  }
+  .stagger-2-3-4 > :nth-child(3n of :not([hidden])) {
+    --i: 2;
+  }
+}
+@media (width >= 64rem) {
+  .stagger-2-3 > :nth-child(n of :not([hidden])),
+  .stagger-2-3-4 > :nth-child(n of :not([hidden])) {
+    --i: 0;
+  }
+  .stagger-2-3 > :nth-child(3n + 2 of :not([hidden])) {
+    --i: 1;
+  }
+  .stagger-2-3 > :nth-child(3n of :not([hidden])) {
+    --i: 2;
+  }
+  .stagger-2-3-4 > :nth-child(4n + 2 of :not([hidden])) {
+    --i: 1;
+  }
+  .stagger-2-3-4 > :nth-child(4n + 3 of :not([hidden])) {
+    --i: 2;
+  }
+  .stagger-2-3-4 > :nth-child(4n of :not([hidden])) {
+    --i: 3;
+  }
+}
+
+/* a chart's bars grow up from the baseline as it scrolls into sight, left
+   to right by --i. every bar is done by the time the whole chart is in view,
+   so a chart at the foot of a page, that can't scroll any higher, still
+   shows its true heights */
+@supports (animation-timeline: view()) {
+  .grow-on-view > * {
+    transform-origin: bottom;
+    animation: grow linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry min(100%, calc(60% + var(--i, 0) * 1.6%));
+  }
+}
+@keyframes grow {
+  from {
+    scale: 1 0;
+  }
+}
+
+/* a line that draws itself in from its start as the page opens, one after
+   another by --i. it needs pathLength="1" */
+.draw-in {
+  stroke-dasharray: 1;
+  animation: draw-in 700ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation-delay: calc(300ms + var(--i, 0) * 90ms);
+}
+@keyframes draw-in {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+/* a card that turns (lib/card-face): face down, its hatched .card-back
+   showing, until it is drawn; then it swings over from its left edge,
+   after --turn-delay. shuffling jostles it first, as if cut from the deck */
+.card-back {
+  background: repeating-linear-gradient(
+      45deg,
+      var(--color-rule) 0 1px,
+      transparent 1px 7px
+    )
+    var(--color-bg);
+}
+[data-turns][data-drawn] .card-back {
+  display: none;
+}
+[data-turns][data-drawn] {
+  animation: card-turn 900ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation-delay: var(--turn-delay, 0ms);
+  transform-origin: left center;
+}
+[data-turns][data-shuffling] {
+  animation: card-shuffle 500ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+@keyframes card-turn {
+  from {
+    opacity: 0;
+    transform: perspective(600px) rotateY(-70deg);
+  }
+}
+@keyframes card-shuffle {
+  20% {
+    transform: translateX(-0.6rem) rotate(-3deg);
+  }
+  45% {
+    transform: translateX(0.5rem) rotate(2.5deg);
+  }
+  70% {
+    transform: translateX(-0.3rem) rotate(-1.5deg);
+  }
+}
+
+/* a link's arrow leans the way it points while the link is hovered */
+:is(.nudge, .nudge-down) svg {
+  transition: translate 200ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.nudge:is(:hover, :focus-visible) svg {
+  translate: 0.25em 0;
+}
+.nudge-down:is(:hover, :focus-visible) svg {
+  translate: 0 0.2em;
 }
 
 @media (prefers-reduced-motion: reduce) {

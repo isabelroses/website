@@ -37,7 +37,7 @@ export const LINKS: Link[] = [
     label: "email",
     handle: JOBS_EMAIL,
     href: `mailto:${JOBS_EMAIL}`,
-    icon: "fa7-solid:envelope",
+    icon: "hugeicons:mail-01",
   },
   {
     label: "github",

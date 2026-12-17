@@ -1,114 +1,100 @@
 ---
-import Arrow from "@components/Arrow.astro";
-import Carousel from "@components/Carousel.astro";
-import ExternalLink from "@components/ExternalLink.astro";
 import { Image } from "astro:assets";
 import { formatDate } from "@lib/format";
-import {
-  BRANDS,
-  creditGroups,
-  lookName,
-  lookPhotosStyle,
-  type Look,
-} from "@lib/looks";
+import { BRANDS, lookName, lookPhotosStyle, type Look } from "@lib/looks";
 import { lookPath } from "@lib/routes";
 
+// one look in the collection's lookbook: its first photo, its name, day and
+// labels, and its colour story as a strip under the photo. the rest (every
+// photo, the credits by garment, the words) is on the look's own page
 interface Props {
   look: Look;
   eager?: boolean;
 }
 const { look, eager = false } = Astro.props;
-const { text, date, url, source, photos, colours } = look.data;
+const { date, photos, colours, credits } = look.data;
 const name = lookName(look);
-const groups = creditGroups(look);
+const labels = [...new Set(credits.map((c) => c.brand))];
+const [cover, second] = photos;
 ---
 
-<article
-  data-look-source={source}
-  data-facet-item
-  {...BRANDS.attrs(look)}
-  class="border-t border-rule pt-4 grid gap-5 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] sm:gap-8"
->
-  <div class="flex flex-col gap-3 sm:order-2 sm:pt-2">
-    <p class="care">
-      <time datetime={date.toISOString()}>{formatDate(date, "long")}</time>
-    </p>
-    <h2 class="display text-4xl sm:text-5xl">
-      <a
-        href={lookPath(look)}
-        class="hover:underline underline-offset-8 decoration-1"
-      >
-        {name}
-      </a>
-    </h2>
-    {text && <p class="text-muted text-sm max-w-prose">{text}</p>}
-    {groups.length > 0 && (
-      <div class="flex flex-col gap-1">
-        <p class="care text-xs">credits</p>
-        <ul class="flex flex-col gap-1 text-xs text-muted">
-          {groups.map(({ item, brands }) => (
-            <li class="flex gap-2">
-              {item && <span class="capitalize text-fg">{item}</span>}
-              <span>{brands.join(", ")}</span>
-            </li>
-          ))}
-        </ul>
-      </div>
-    )}
-    {colours.length > 0 && (
-      <div class="flex flex-col gap-1" aria-hidden="true">
-        <p class="care text-xs">colour story</p>
-        <ul class="flex [&>li+li]:-ml-px">
-          {colours.map((colour) => (
-            <li
-              class="size-6 border border-rule"
-              style={`background-color: ${colour}`}
-              title={colour}
-            />
-          ))}
-        </ul>
-      </div>
-    )}
-    <p class="text-xs text-muted">
-      seen
-      <ExternalLink href={url}>on {source}</ExternalLink>
-    </p>
-  </div>
-  <div class="sm:order-1" style={lookPhotosStyle(look)}>
-    <Carousel
-      label={`${name} photos`}
-      count={photos.length}
-      height="h-[26rem] sm:h-[34rem]"
+<article data-facet-item {...BRANDS.attrs(look)}>
+  <a href={lookPath(look)} class="look-tile group flex flex-col gap-3">
+    <div
+      class="relative aspect-[3/4] overflow-hidden border border-rule"
+      style={lookPhotosStyle(look)}
     >
-      {photos.map((photo, i) => (
-        <figure class="relative">
-          <Image
-            src={photo.src}
-            alt={photo.alt}
-            widths={[480, 800, 1200]}
-            sizes="(min-width: 640px) 45vw, 100vw"
-            loading={eager && i === 0 ? "eager" : "lazy"}
-            fetchpriority={eager && i === 0 ? "high" : undefined}
-            data-lightbox-photo
-            data-lightbox-title={name}
-            class="w-full h-auto"
-          />
-          <button
-            type="button"
-            data-lightbox-trigger
-            aria-label={`enlarge ${name} photo`}
-            class="absolute inset-0 w-full cursor-zoom-in"
-            hidden
-          >
-            <span
-              aria-hidden="true"
-              class="absolute bottom-3 right-3 border border-rule bg-bg px-2 py-1 text-xs text-fg"
-            >
-              <Arrow dir="up-right">view photo</Arrow>
-            </span>
-          </button>
-        </figure>
-      ))}
-    </Carousel>
-  </div>
+      <Image
+        src={cover.src}
+        alt={cover.alt}
+        widths={[360, 560, 800]}
+        sizes="(min-width: 1024px) 30vw, 46vw"
+        loading={eager ? "eager" : "lazy"}
+        fetchpriority={eager ? "high" : undefined}
+        class="look-cover size-full object-cover"
+      />
+      {/* a second photo, where there is one, shows through on hover */}
+      {second && (
+        <Image
+          src={second.src}
+          alt=""
+          widths={[360, 560, 800]}
+          sizes="(min-width: 1024px) 30vw, 46vw"
+          loading="lazy"
+          class="look-second absolute inset-0 size-full object-cover"
+        />
+      )}
+      {photos.length > 1 && (
+        <span class="care absolute right-2 bottom-2 bg-bg px-1.5 py-0.5 text-fg">
+          {photos.length} photos
+        </span>
+      )}
+    </div>
+    {colours.length > 0 && (
+      <ul class="look-colours flex" aria-hidden="true">
+        {colours.map((colour) => (
+          <li class="flex-1" style={`background-color: ${colour}`} />
+        ))}
+      </ul>
+    )}
+    <div class="flex flex-col gap-1">
+      <p class="care">
+        <time datetime={date.toISOString()}>{formatDate(date, "long")}</time>
+      </p>
+      <h2 class="display text-2xl sm:text-3xl underline-offset-8 decoration-1 group-hover:underline">
+        {name}
+      </h2>
+      {labels.length > 0 && (
+        <p class="text-xs text-muted">{labels.join(" · ")}</p>
+      )}
+    </div>
+  </a>
 </article>
+
+<style>
+  /* on hover the photo leans in, the second one fades up over it, and the
+     colour strip thickens */
+  .look-cover,
+  .look-second {
+    transition:
+      scale 600ms cubic-bezier(0.2, 0.7, 0.2, 1),
+      opacity 400ms ease;
+  }
+  .look-second {
+    opacity: 0;
+  }
+  .look-colours {
+    height: 0.25rem;
+    transition: height 300ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .look-tile:is(:hover, :focus-visible) .look-cover,
+  .look-tile:is(:hover, :focus-visible) .look-second {
+    scale: 1.03;
+  }
+  .look-tile:is(:hover, :focus-visible) .look-second {
+    opacity: 1;
+  }
+  .look-tile:is(:hover, :focus-visible) .look-colours {
+    height: 0.75rem;
+  }
+</style>

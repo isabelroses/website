@@ -3,6 +3,7 @@ import ExternalLink from "@components/ExternalLink.astro";
 import Base from "@layouts/Base.astro";
 import PageHeader from "@components/PageHeader.astro";
 import Row from "@components/Row.astro";
+import Stats from "@components/Stats.astro";
 import SectionHead from "@components/SectionHead.astro";
 import FilterNav from "@components/FilterNav.astro";
 import Topology from "@components/Topology.astro";
@@ -27,10 +28,12 @@ const ROLES = defineFacet("machine-role", (m: Machine) => [m.role]);
 const uptimeSnapshot = SNAPSHOTS.uptime;
 const uptime = uptimeSnapshot?.services ?? null;
 const fleetUptime = uptime ? meanUptime(uptime) : undefined;
+// a service's facts under its name: how often it was up and how fast it
+// answered, or, with no uptime for it, just where it lives
 const serviceFacts = (name: string, url?: string) => {
   const u = uptime?.[name];
   return [
-    url && new URL(url).host,
+    !u && url && new URL(url).host,
     u && `${formatUptime(u.uptime)} up`,
     u && `${u.ms} ms`,
   ].filter(Boolean);
@@ -43,8 +46,25 @@ const serviceFacts = (name: string, url?: string) => {
     <p>nearly everything below is built from one nix flake: <ExternalLink href={DOTFILES}>isabelroses/dotfiles</ExternalLink>.</p>
   </PageHeader>
 
-  <section class="pb-20">
+  <section class="pb-20 flex flex-col gap-12">
     <Topology machines={machines} />
+    <div class="px-3">
+      <Stats
+        items={[
+          { n: machines.length, label: "machines" },
+          { n: services.length, label: "services" },
+          ...(fleetUptime !== undefined
+            ? [
+                {
+                  n: fleetUptime,
+                  label: "uptime",
+                  shown: formatUptime(fleetUptime),
+                },
+              ]
+            : []),
+        ]}
+      />
+    </div>
   </section>
 
   <section class="pb-16" data-facets="machines">
@@ -56,7 +76,7 @@ const serviceFacts = (name: string, url?: string) => {
       allAria="show all machine roles"
       optionAria={(role) => `show ${role} machines`}
     />
-    <ol>
+    <ol class="on-view">
       {machines.map((m) => (
         <li data-facet-item {...ROLES.attrs(m)}>
           <Row href={machinePath(m)}>
@@ -81,9 +101,8 @@ const serviceFacts = (name: string, url?: string) => {
     <SectionHead title="services" />
     {fleetUptime !== undefined && (
       <p class="px-3 pb-4 text-xs text-muted">
-        {formatUptime(fleetUptime)} uptime across {Object.keys(uptime!).length}{" "}
-        services over the past 30 days, as of{" "}
-        {formatDate(new Date(uptimeSnapshot!.until))}.
+        uptime over the past 30 days and response times over the past week, as
+        of {formatDate(new Date(uptimeSnapshot!.until))}.
       </p>
     )}
     <p
@@ -95,39 +114,43 @@ const serviceFacts = (name: string, url?: string) => {
     <p data-status-checked hidden class="px-3 -mt-3 pb-4 text-xs text-muted">
       last checked <time data-status-checked-at></time>
     </p>
-    {groups.map((group) => (
-      <div class="pb-6">
-        <p class="care px-3 pb-2">{group}</p>
-        <ol>
-          {services
-            .filter((s) => s.group === group)
-            .map((s) => (
-              <li>
-                <Row href={s.url} external>
-                  <span class="block">{serviceLabel(s.name)}</span>
-                  {serviceFacts(s.name, s.url).length > 0 && (
-                    <span class="block text-muted text-xs mt-1">
-                      {serviceFacts(s.name, s.url).join(" · ")}
-                    </span>
-                  )}
-                  <span
-                    slot="aside"
-                    class="inline-flex items-center gap-2 text-xs"
-                  >
-                    {s.host}
+    {/* the groups flow in columns, each kept whole, so short ones pack in
+        beside long ones */}
+    <div class="gap-x-8 sm:columns-2 lg:columns-3">
+      {groups.map((group) => (
+        <div class="break-inside-avoid pb-6">
+          <p class="care px-3 pb-2">{group}</p>
+          <ol class="on-view">
+            {services
+              .filter((s) => s.group === group)
+              .map((s) => (
+                <li>
+                  <Row href={s.url} external>
+                    <span class="block">{serviceLabel(s.name)}</span>
+                    {serviceFacts(s.name, s.url).length > 0 && (
+                      <span class="block text-muted text-xs mt-1">
+                        {serviceFacts(s.name, s.url).join(" · ")}
+                      </span>
+                    )}
                     <span
-                      data-status={s.name}
-                      role="img"
-                      hidden
-                      class="inline-block size-2 rounded-full border border-current data-[state=up]:bg-current data-[state=down]:border-alert data-[state=down]:bg-alert"
-                    />
-                  </span>
-                </Row>
-              </li>
-            ))}
-        </ol>
-      </div>
-    ))}
+                      slot="aside"
+                      class="inline-flex items-center gap-2 text-xs"
+                    >
+                      {s.host}
+                      <span
+                        data-status={s.name}
+                        role="img"
+                        hidden
+                        class="inline-block size-2 rounded-full border border-current data-[state=up]:bg-current data-[state=down]:border-alert data-[state=down]:bg-alert"
+                      />
+                    </span>
+                  </Row>
+                </li>
+              ))}
+          </ol>
+        </div>
+      ))}
+    </div>
     <!-- prettier-ignore -->
     <p class="px-3 text-xs text-muted" data-status-fallback hidden>live status is on{" "} <ExternalLink href={STATUS_PAGE}>status.isabelroses.com</ExternalLink>.</p>
   </section>
@@ -140,21 +163,23 @@ const serviceFacts = (name: string, url?: string) => {
       day to day, on the desktop and the laptop. each line links to the file
       that sets it up.
     </p>
-    {USES.map(({ group, items }) => (
-      <div class="pb-6">
-        <p class="care px-3 pb-2">{group}</p>
-        <ol>
-          {items.map((item) => (
-            <li>
-              <Row href={item.href} external>
-                <span class="block">{item.name}</span>
-                <span class="block text-muted text-xs mt-1">{item.note}</span>
-              </Row>
-            </li>
-          ))}
-        </ol>
-      </div>
-    ))}
+    <div class="gap-x-8 sm:columns-2">
+      {USES.map(({ group, items }) => (
+        <div class="break-inside-avoid pb-6">
+          <p class="care px-3 pb-2">{group}</p>
+          <ol class="on-view">
+            {items.map((item) => (
+              <li>
+                <Row href={item.href} external>
+                  <span class="block">{item.name}</span>
+                  <span class="block text-muted text-xs mt-1">{item.note}</span>
+                </Row>
+              </li>
+            ))}
+          </ol>
+        </div>
+      ))}
+    </div>
   </section>
 </Base>
 

@@ -8,15 +8,23 @@ interface Props {
   post: Post;
   n: number;
   withYear?: boolean;
+  // the newest piece: marked so it stands out from the rest
+  latest?: boolean;
 }
 
-const { post, n, withYear = true } = Astro.props;
+const { post, n, withYear = true, latest = false } = Astro.props;
 const { title, description, tags, archived } = post.data;
 ---
 
 <Row n={n} href={postPath(post)}>
-  <span class="block underline-offset-4 group-hover:underline">
-    {title}
+  <span class="block">
+    {/* only the title underlines on hover, not the badges beside it */}
+    <span class="underline-offset-4 group-hover:underline">{title}</span>
+    {latest && (
+      <span class="care ml-2 inverted px-1.5 py-0.5 tracking-[0.2em]">
+        latest
+      </span>
+    )}
     {archived && (
       <span class="care ml-2 border border-rule px-1.5 py-0.5 tracking-[0.2em]">
         archived

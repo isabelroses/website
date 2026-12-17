@@ -2,6 +2,7 @@
 import Arrow from "@components/Arrow.astro";
 import Project from "@components/Project.astro";
 import ExternalLink from "@components/ExternalLink.astro";
+import HireLine from "@components/HireLine.astro";
 import PageHeader from "@components/PageHeader.astro";
 import Base from "@layouts/Base.astro";
 import Row from "@components/Row.astro";
@@ -21,7 +22,10 @@ import { caseStudyPath } from "@lib/routes";
 import { SNAPSHOTS } from "@lib/snapshot";
 
 const featuredNames = ["dotfiles", "chessdle"];
-const otherProjects = PROJECTS.filter((p) => !featuredNames.includes(p.name));
+// the rest, most starred first, so the ones people use lead the list
+const otherProjects = PROJECTS.filter(
+  (p) => !featuredNames.includes(p.name),
+).sort((a, b) => b.stars - a.stars);
 // the other projects filter by language, written in lower case on the buttons
 const LANGUAGES = defineFacet("project-lang", (p: ProjectEntry) => [
   p.lang.toLowerCase(),
@@ -44,95 +48,80 @@ const nixpkgsFacts = [
   <PageHeader page={PAGES.work} meta={`${PROJECTS.length} projects`}>
     <!-- prettier-ignore -->
     <p>open source, mostly nix. the full story is in my <a href={CV_PATH} class="link">cv</a>.</p>
+    {/* the two things anyone hiring came for, up where they land */}
+    <div class="flex flex-wrap gap-3 pt-2">
+      <a href={CV_PATH} class="btn btn-solid" download>
+        download cv
+      </a>
+      <a href={`mailto:${JOBS_EMAIL}`} class="btn">
+        {JOBS_EMAIL}
+      </a>
+    </div>
   </PageHeader>
 
   <section class="pb-16">
     <SectionHead title="selected work" />
-    <Project kicker="001 · infrastructure" title="one flake, a whole fleet">
-      {dotfiles && (
-        <Fragment slot="meta">
-          {dotfiles.name} · {dotfiles.lang} · <Stars n={dotfiles.stars} />
-        </Fragment>
-      )}
-      <p>
-        i maintain one flake for my nixos servers, desktop, and nix-darwin
-        macbook. a shared fleet.toml keeps hosts and services described in one
-        place without making machines evaluate one another; that same inventory
-        powers the live fleet map and service list here.
-      </p>
-      <Fragment slot="links">
-        <a href="/fleet" class="link">
-          <Arrow>explore the fleet</Arrow>
-        </a>
-        <ExternalLink href={DOTFILES}>
-          <Arrow dir="up-right">see the dotfiles</Arrow>
-        </ExternalLink>
-      </Fragment>
-    </Project>
-    <Project kicker="002 · final-year project" title="a chess puzzle a day">
-      {chessdle && (
-        <Fragment slot="meta">
-          {chessdle.name} · {chessdle.lang} api · react native
-        </Fragment>
-      )}
-      <p>
-        chessdle is a daily chess puzzle in the spirit of wordle. everyone gets
-        the same position with one move that wins it, and six attempts to find
-        it. the scoresheet marks each guess on three things: the piece, the
-        square it left and the square it landed on, so even a wrong move narrows
-        things down.
-      </p>
-      <p>
-        it's my final-year project: a go api with a react native app in front of
-        it.
-      </p>
-      <Fragment slot="links">
-        <a href={caseStudyPath("chessdle")} class="link">
+    <div class="on-view">
+      <Project kicker="001 · open source" title="keeping nixpkgs moving">
+        <Fragment slot="meta">{nixpkgsFacts.join(" · ")}</Fragment>
+        <p>{NIXPKGS_INTRO}</p>
+        <a slot="links" href={caseStudyPath("nixpkgs")} class="nudge link">
           <Arrow>read more</Arrow>
         </a>
-        {chessdle?.href && (
-          <ExternalLink href={chessdle.href}>
-            <Arrow dir="up-right">play today's puzzle</Arrow>
-          </ExternalLink>
+      </Project>
+      <Project kicker="002 · infrastructure" title="one flake, a whole fleet">
+        {dotfiles && (
+          <Fragment slot="meta">
+            {dotfiles.name} · {dotfiles.lang} · <Stars n={dotfiles.stars} />
+          </Fragment>
         )}
-      </Fragment>
-    </Project>
-    <Project kicker="003 · open source" title="keeping nixpkgs moving">
-      <Fragment slot="meta">{nixpkgsFacts.join(" · ")}</Fragment>
-      <p>{NIXPKGS_INTRO}</p>
-      <a slot="links" href={caseStudyPath("nixpkgs")} class="link">
-        <Arrow>read more</Arrow>
-      </a>
-    </Project>
+        <p>
+          i maintain one flake for my nixos servers, desktop, and nix-darwin
+          macbook. a shared fleet.toml keeps hosts and services described in one
+          place without making machines evaluate one another; that same
+          inventory powers the live fleet map and service list here.
+        </p>
+        <Fragment slot="links">
+          <a href="/fleet" class="nudge link">
+            <Arrow>explore the fleet</Arrow>
+          </a>
+          <ExternalLink href={DOTFILES}>
+            <Arrow dir="up-right">see the dotfiles</Arrow>
+          </ExternalLink>
+        </Fragment>
+      </Project>
+      <Project kicker="003 · final-year project" title="a chess puzzle a day">
+        {chessdle && (
+          <Fragment slot="meta">
+            {chessdle.name} · {chessdle.lang} api · react native
+          </Fragment>
+        )}
+        <p>
+          chessdle is a daily chess puzzle in the spirit of wordle. everyone
+          gets the same position with one move that wins it, and six attempts to
+          find it. the scoresheet marks each guess on three things: the piece,
+          the square it left and the square it landed on, so even a wrong move
+          narrows things down.
+        </p>
+        <p>
+          it's my final-year project: a go api with a react native app in front
+          of it.
+        </p>
+        <Fragment slot="links">
+          <a href={caseStudyPath("chessdle")} class="nudge link">
+            <Arrow>read more</Arrow>
+          </a>
+          {chessdle?.href && (
+            <ExternalLink href={chessdle.href}>
+              <Arrow dir="up-right">play today's puzzle</Arrow>
+            </ExternalLink>
+          )}
+        </Fragment>
+      </Project>
+    </div>
   </section>
 
-  <section class="pb-16" data-facets="projects">
-    <SectionHead title="other projects" />
-    <FilterNav
-      {...LANGUAGES.nav(otherProjects)}
-      label="language"
-      ariaLabel="filter projects by language"
-      allAria="show all projects"
-      optionAria={(language) => `show ${language} projects`}
-    />
-    <ol>
-      {otherProjects.map((p) => (
-        <li data-facet-item {...LANGUAGES.attrs(p)}>
-          <Row href={p.href ?? p.repo} external={!p.href?.startsWith("/")}>
-            <span class="block">
-              {p.name}
-              <span class="text-muted text-xs ml-2">{p.lang}</span>
-            </span>
-            <span class="block text-muted text-xs mt-1">{p.description}</span>
-            <span slot="aside">
-              <Stars n={p.stars} />
-            </span>
-          </Row>
-        </li>
-      ))}
-    </ol>
-  </section>
-
+  {/* what i work with, the strongest in bold */}
   <section class="pb-16">
     <SectionHead title="skills" />
     <p class="px-3 pb-3 text-xs text-muted">
@@ -161,14 +150,34 @@ const nixpkgsFacts = [
     </dl>
   </section>
 
-  <div class="flex flex-wrap gap-3">
-    <a href={CV_PATH} class="btn btn-solid" download>
-      download cv
-    </a>
-    <a href={`mailto:${JOBS_EMAIL}`} class="btn">
-      {JOBS_EMAIL}
-    </a>
-  </div>
+  <section class="pb-16" data-facets="projects">
+    <SectionHead title="other projects" />
+    <FilterNav
+      {...LANGUAGES.nav(otherProjects)}
+      label="language"
+      ariaLabel="filter projects by language"
+      allAria="show all projects"
+      optionAria={(language) => `show ${language} projects`}
+    />
+    <ol class="on-view">
+      {otherProjects.map((p) => (
+        <li data-facet-item {...LANGUAGES.attrs(p)}>
+          <Row href={p.href ?? p.repo} external={!p.href?.startsWith("/")}>
+            <span class="block">
+              {p.name}
+              <span class="text-muted text-xs ml-2">{p.lang}</span>
+            </span>
+            <span class="block text-muted text-xs mt-1">{p.description}</span>
+            <span slot="aside">
+              <Stars n={p.stars} />
+            </span>
+          </Row>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <HireLine />
 </Base>
 
 <script>

@@ -23,8 +23,16 @@ const label = topologyLabel(machines);
   >
     {/* tailnet: a trunk from the hub into each zone */}
     <g stroke="currentColor" stroke-opacity="0.35" stroke-width="1">
-      {layout.trunks.map((z) => (
-        <line x1={layout.hub.x} y1={layout.hub.y} x2={z.x + z.w / 2} y2={z.y} />
+      {layout.trunks.map((z, i) => (
+        <line
+          x1={layout.hub.x}
+          y1={layout.hub.y}
+          x2={z.x + z.w / 2}
+          y2={z.y}
+          pathLength="1"
+          class="draw-in"
+          style={`--i: ${i}`}
+        />
       ))}
     </g>
 

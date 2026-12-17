@@ -20,11 +20,15 @@ const columns = `grid-template-columns: repeat(${values.length}, minmax(0, 1fr))
 
 {values.length > 0 && (
   <figure class="flex flex-col gap-2">
-    <div aria-hidden="true" class="grid items-end gap-px h-28" style={columns}>
+    <div
+      aria-hidden="true"
+      class="grow-on-view grid items-end gap-px h-28"
+      style={columns}
+    >
       {values.map((n, i) => (
         <span
           class:list={["block w-full", i === mark ? "bg-fg" : "bg-fg/35"]}
-          style={`height: ${Math.max((n / max) * 100, 2)}%`}
+          style={`height: ${Math.max((n / max) * 100, 2)}%; --i: ${i}`}
         />
       ))}
     </div>

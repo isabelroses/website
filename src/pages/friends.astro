@@ -43,6 +43,31 @@ const star = Array.from({ length: 7 }, (_, i) => {
   const a = ((i * 3) / 7) * 2 * Math.PI - Math.PI / 2;
   return `${(78 * Math.cos(a)).toFixed(1)},${(78 * Math.sin(a)).toFixed(1)}`;
 }).join(" ");
+// a webring drawn as a ring: twelve seats round a circle, mine at the bottom
+// and my two neighbours either side. the rings don't say how many sites they
+// hold, so the other seats are just there to make it read as a ring
+const RING_R = 48;
+const ME = 6;
+const [PREV, NEXT] = [ME + 1, ME - 1];
+const seatAt = (n: number) => {
+  const a = (n / 12) * 2 * Math.PI;
+  return {
+    x: +(RING_R * Math.cos(a)).toFixed(2),
+    y: +(RING_R * Math.sin(a)).toFixed(2),
+  };
+};
+// seat 3 is the bottom (a quarter turn from the right, y down); counting up
+// goes clockwise, so the seat after mine is to my left
+const RING_SEATS = Array.from({ length: 12 }, (_, n) => ({
+  ...seatAt(n - 3),
+  role: n === ME ? "me" : n === PREV ? "prev" : n === NEXT ? "next" : "other",
+}));
+// the arc from my seat round to a neighbour's
+const arcTo = (n: number) => {
+  const from = seatAt(ME - 3);
+  const to = seatAt(n - 3);
+  return `M ${from.x} ${from.y} A ${RING_R} ${RING_R} 0 0 ${n > ME ? 1 : 0} ${to.x} ${to.y}`;
+};
 const badgeHtml = `<a href="${site}"><img src="${site}/badges/me.gif" alt="isabel roses" width="88" height="31"></a>`;
 ---
 
@@ -174,30 +199,70 @@ const badgeHtml = `<a href="${site}"><img src="${site}/badges/me.gif" alt="isabe
     <p class="px-3 pb-3 text-sm text-muted">
       visit a ring, or step around it to the sites either side of mine.
     </p>
-    <ol class="panel flex flex-col gap-3">
-      {WEBRINGS.map((ring) => (
-        <li class="flex items-center justify-center gap-2 sm:gap-6">
-          <ExternalLink
-            href={ring.href + ring.prev}
-            aria-label={`previous site in the ${ring.name}`}
-            class="inline-flex min-h-[44px] items-center px-1 text-xs text-muted hover:text-fg focus-visible:text-fg"
-          >
-            <Arrow dir="left">previous</Arrow>
-          </ExternalLink>
-          <ExternalLink
-            href={ring.href}
-            class="display rounded-[50%] border border-fg px-6 py-3 text-xl sm:text-2xl leading-none transition-colors hover:inverted hover:border-transparent"
-          >
-            {ring.name.replace(/ webring$/i, "")}
-            <span class="sr-only"> webring</span>
-          </ExternalLink>
-          <ExternalLink
-            href={ring.href + ring.next}
-            aria-label={`next site in the ${ring.name}`}
-            class="inline-flex min-h-[44px] items-center px-1 text-xs text-muted hover:text-fg focus-visible:text-fg"
-          >
-            <Arrow>next</Arrow>
-          </ExternalLink>
+    {/* each ring drawn as one: its sites round the circle, me at the
+        bottom, and my neighbours either side, lit with the arc to them while
+        "previous" or "next" is pointed at */}
+    <ol class="on-view panel grid gap-10 sm:grid-cols-3">
+      {WEBRINGS.map((ring, i) => (
+        <li
+          class="webring flex flex-col items-center gap-3"
+          style={`--i: ${i}`}
+        >
+          <div class="relative grid size-52 place-items-center">
+            <svg
+              viewBox="-60 -60 120 120"
+              class="absolute inset-0 size-full overflow-visible"
+              aria-hidden="true"
+            >
+              <circle
+                r={RING_R}
+                fill="none"
+                stroke="var(--color-rule)"
+                stroke-width="0.75"
+              />
+              <path
+                d={arcTo(PREV)}
+                pathLength="1"
+                class="ring-arc ring-arc-prev"
+              />
+              <path
+                d={arcTo(NEXT)}
+                pathLength="1"
+                class="ring-arc ring-arc-next"
+              />
+              {RING_SEATS.map((seat) => (
+                <circle
+                  cx={seat.x}
+                  cy={seat.y}
+                  r={seat.role === "me" ? 3.5 : 2.25}
+                  class:list={["ring-seat", `ring-seat-${seat.role}`]}
+                />
+              ))}
+            </svg>
+            <ExternalLink
+              href={ring.href}
+              class="display relative text-xl sm:text-2xl leading-none underline-offset-4 decoration-1 hover:underline"
+            >
+              {ring.name.replace(/ webring$/i, "")}
+              <span class="sr-only"> webring</span>
+            </ExternalLink>
+          </div>
+          <div class="flex items-center gap-6 text-xs text-muted">
+            <ExternalLink
+              href={ring.href + ring.prev}
+              aria-label={`previous site in the ${ring.name}`}
+              class="ring-step ring-step-prev inline-flex min-h-[44px] items-center px-1 hover:text-fg focus-visible:text-fg"
+            >
+              <Arrow dir="left">previous</Arrow>
+            </ExternalLink>
+            <ExternalLink
+              href={ring.href + ring.next}
+              aria-label={`next site in the ${ring.name}`}
+              class="ring-step ring-step-next inline-flex min-h-[44px] items-center px-1 hover:text-fg focus-visible:text-fg"
+            >
+              <Arrow>next</Arrow>
+            </ExternalLink>
+          </div>
         </li>
       ))}
     </ol>
@@ -232,3 +297,41 @@ const badgeHtml = `<a href="${site}"><img src="${site}/badges/me.gif" alt="isabe
     </div>
   </section>
 </Base>
+
+<style>
+  /* a webring's seats: mine filled, my neighbours ringed, the rest faint */
+  .ring-seat {
+    fill: var(--color-bg);
+    stroke: var(--color-muted);
+    stroke-width: 0.75;
+    transition:
+      fill 250ms ease,
+      stroke 250ms ease;
+  }
+  .ring-seat-other {
+    fill: var(--color-rule);
+    stroke: none;
+  }
+  .ring-seat-me {
+    fill: var(--color-fg);
+    stroke: none;
+  }
+  /* the way round to a neighbour, drawn in while its link is pointed at */
+  .ring-arc {
+    fill: none;
+    stroke: var(--color-fg);
+    stroke-width: 1.5;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    transition: stroke-dashoffset 450ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .webring:has(.ring-step-prev:is(:hover, :focus-visible)) .ring-arc-prev,
+  .webring:has(.ring-step-next:is(:hover, :focus-visible)) .ring-arc-next {
+    stroke-dashoffset: 0;
+  }
+  .webring:has(.ring-step-prev:is(:hover, :focus-visible)) .ring-seat-prev,
+  .webring:has(.ring-step-next:is(:hover, :focus-visible)) .ring-seat-next {
+    fill: var(--color-fg);
+    stroke: var(--color-fg);
+  }
+</style>
