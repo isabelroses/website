@@ -9,7 +9,7 @@ import Stats from "@components/Stats.astro";
 import Bars from "@components/Bars.astro";
 import { PAGES } from "@data/pages";
 import { wrappedPath } from "@lib/routes";
-import { formatCount, formatDate, monthName } from "@lib/format";
+import { counted, formatDate, monthName } from "@lib/format";
 import type { Wrapped } from "@lib/wrapped";
 import { SNAPSHOTS, asOf } from "@lib/snapshot";
 
@@ -86,7 +86,7 @@ const intro =
           {(busiest: number) => (
             <>
               the busiest month was {MONTHS[busiest]}, with{" "}
-              {formatCount(months[busiest])} plays.
+              {counted(months[busiest], "play")}.
             </>
           )}
         </Bars>

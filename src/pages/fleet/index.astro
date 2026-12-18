@@ -16,6 +16,7 @@ import { DOTFILES } from "@data/site";
 import { USES } from "@data/uses";
 import { SNAPSHOTS, asOf } from "@lib/snapshot";
 import { formatUptime, meanUptime } from "@lib/uptime";
+import { counted } from "@lib/format";
 
 const { machines, services } = SNAPSHOTS.fleet;
 const groups = [...new Set(services.map((s) => s.group))];
@@ -40,7 +41,7 @@ const serviceFacts = (name: string, url?: string) => {
 ---
 
 <Base page={PAGES.fleet}>
-  <PageHeader page={PAGES.fleet} meta={`${machines.length} machines`}>
+  <PageHeader page={PAGES.fleet} meta={counted(machines.length, "machine")}>
     <!-- prettier-ignore -->
     <p>nearly everything below is built from one nix flake: <ExternalLink href={DOTFILES}>isabelroses/dotfiles</ExternalLink>.</p>
   </PageHeader>

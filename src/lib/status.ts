@@ -1,4 +1,5 @@
 import * as v from "valibot";
+import { counted } from "@lib/format";
 
 // live status on /fleet, from gatus: a dot beside each service, a summary
 // line, and when gatus last checked. the markup it fills:
@@ -103,7 +104,7 @@ function fillDots(root: ParentNode, states: Record<string, State>): number {
     summary.textContent = unknown
       ? `${up}/${dots.length} up · ${down} down · ${unknown} unknown`
       : down === 0
-        ? `all ${up} services up`
+        ? `all ${counted(up, "service")} up`
         : `${up}/${shown} up · ${down} down`;
     summary.hidden = false;
   }

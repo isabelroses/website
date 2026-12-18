@@ -1,4 +1,5 @@
 ---
+import { counted } from "@lib/format";
 import type { AlbumStats } from "@lib/listening-stats";
 
 // the month's most-played records, hung like a lookbook: cover, then a care
@@ -35,7 +36,7 @@ const rank = (i: number) => String(i + 1).padStart(2, "0");
         )}
         <figcaption class="flex flex-col gap-0.5 min-w-0">
           <span class="care tabular-nums">
-            {rank(i)} · {album.plays} plays
+            {rank(i)} · {counted(album.plays, "play")}
           </span>
           <span class="display text-lg leading-tight">{album.album}</span>
           <span class="text-xs text-muted truncate">{album.artist}</span>

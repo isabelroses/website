@@ -7,12 +7,13 @@ import FilterNav from "@components/FilterNav.astro";
 import { PAGES } from "@data/pages";
 import { INSTAGRAM } from "@data/site";
 import { BRANDS, getLooks } from "@lib/looks";
+import { counted } from "@lib/format";
 
 const looks = await getLooks();
 ---
 
 <Base page={PAGES.collection}>
-  <PageHeader page={PAGES.collection} meta={`${looks.length} looks`}>
+  <PageHeader page={PAGES.collection} meta={counted(looks.length, "look")}>
     <p>
       alt at heart, punk underneath: mostly small alt labels, with a soft spot
       for prada and mm6. each look is named for its theme.

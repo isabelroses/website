@@ -14,7 +14,7 @@ import { PAGES } from "@data/pages";
 import { wrappedPath } from "@lib/routes";
 import { TEAL } from "@data/site";
 import { SNAPSHOTS, asOf } from "@lib/snapshot";
-import { formatCount } from "@lib/format";
+import { counted } from "@lib/format";
 
 // live up top (now playing, recently), then the month from the weekly
 // snapshot; once that's stale, only the teal.fm link stands in for it
@@ -78,7 +78,7 @@ const month = SNAPSHOTS.onRepeat;
               <Row href={wrappedPath(year)}>
                 <span class="block display text-2xl">{year.year}</span>
                 <span class="block text-muted text-xs mt-1">
-                  {formatCount(year.totals.plays)} plays ·{" "}
+                  {counted(year.totals.plays, "play")} ·{" "}
                   {year.artists[0]?.artist ?? "nothing yet"} on top
                 </span>
                 <span slot="aside" class="text-xs">

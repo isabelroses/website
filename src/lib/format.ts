@@ -13,7 +13,7 @@ export const formatDate = (
 
 // a count and its noun: "1 play", "4 plays"
 export const counted = (n: number, one: string, many = `${one}s`) =>
-  `${n} ${n === 1 ? one : many}`;
+  `${formatCount(n)} ${n === 1 ? one : many}`;
 
 // a big number as the site writes it: "12,345"
 export const formatCount = (n: number) => n.toLocaleString("en-GB");

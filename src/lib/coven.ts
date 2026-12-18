@@ -30,9 +30,12 @@ const FEED_PATHS = [
 
 type Element = ReturnType<typeof getElementsByTagName>[number];
 
+// a link the page can carry: web links only, so a feed can't hand the friends
+// page a javascript: or data: href
 const absolute = (href: string, base: string) => {
   try {
-    return new URL(href, base).toString();
+    const url = new URL(href, base);
+    return /^https?:$/.test(url.protocol) ? url.toString() : undefined;
   } catch {
     return undefined;
   }

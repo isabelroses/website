@@ -7,8 +7,8 @@ import { ok } from "./http.ts";
 import {
   PLAYS,
   albumKey,
-  baseTitle,
   collapse,
+  displayTitle,
   firstArtist,
   norm,
   playsUrl,
@@ -129,7 +129,7 @@ function topAlbums(heard: PlayRecord[], top: number): AlbumStats[] {
     else {
       const mbid = releaseMbid(play.releaseMbId);
       counts.set(key, {
-        album: baseTitle(album) || album,
+        album: displayTitle(album) || album,
         artist,
         plays: 1,
         ...(mbid ? { mbid } : {}),

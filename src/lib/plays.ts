@@ -49,28 +49,25 @@ export const songKey = (title: string, artist: string) =>
 // replay can't start sooner than this after the last one
 const RESCROBBLE_MS = 120_000;
 
-// every play once: the same song again within RESCROBBLE_MS of the play before
-// is a re-scrobble. with no timestamps to compare (e.g. a live status), any
-// back-to-back repeat is treated as one
+// every play once: the same song again within RESCROBBLE_MS of the last play
+// kept is a re-scrobble. measured from the kept play, not the one just
+// dropped, so a short song on repeat isn't folded into one long run. with no
+// timestamps to compare (e.g. a live status), any back-to-back repeat is
+// treated as one
 export function collapse<T>(
   items: T[],
   key: (item: T) => string,
   at?: (item: T) => number | undefined,
 ): T[] {
   const out: T[] = [];
-  let prev: T | undefined;
   for (const item of items) {
-    if (prev !== undefined && key(item) === key(prev)) {
-      const a = at?.(prev);
+    const kept = out.at(-1);
+    if (kept !== undefined && key(item) === key(kept)) {
+      const a = at?.(kept);
       const b = at?.(item);
-      const near =
-        a === undefined || b === undefined || Math.abs(a - b) < RESCROBBLE_MS;
-      if (near) {
-        prev = item;
+      if (a === undefined || b === undefined || Math.abs(a - b) < RESCROBBLE_MS)
         continue;
-      }
     }
-    prev = item;
     out.push(item);
   }
   return out;

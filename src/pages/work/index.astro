@@ -16,6 +16,7 @@ import { PROJECTS, type Project as ProjectEntry } from "@lib/projects";
 import { defineFacet } from "@lib/facet";
 import { caseStudyPath } from "@lib/routes";
 import { SNAPSHOTS } from "@lib/snapshot";
+import { counted } from "@lib/format";
 
 const featuredNames = ["dotfiles", "chessdle"];
 // the rest, most starred first, so the ones people use lead the list
@@ -34,14 +35,14 @@ const { nixpkgsReviews: reviews, nixpkgsMerged: merged } =
   SNAPSHOTS.counts.counts;
 const packages = SNAPSHOTS.nixpkgs?.packages.length;
 const nixpkgsFacts = [
-  reviews !== undefined && `${reviews} reviews`,
-  merged !== undefined && `${merged} merged prs`,
-  packages !== undefined && `${packages} packages`,
+  reviews !== undefined && counted(reviews, "review"),
+  merged !== undefined && counted(merged, "merged pr"),
+  packages !== undefined && counted(packages, "package"),
 ].filter(Boolean);
 ---
 
 <Base page={PAGES.work}>
-  <PageHeader page={PAGES.work} meta={`${PROJECTS.length} projects`}>
+  <PageHeader page={PAGES.work} meta={counted(PROJECTS.length, "project")}>
     <!-- prettier-ignore -->
     <p>open source, mostly nix. the full story is in my <a href={CV_PATH} class="link">cv</a>.</p>
     {/* the two things anyone hiring came for, up where they land */}
