@@ -54,10 +54,10 @@ export interface Nixpkgs {
   months: { month: string; merged: number }[];
 }
 
-export const packageName = (path: string) =>
+const packageName = (path: string) =>
   /pkgs\/by-name\/[^/]+\/([^/]+)\//.exec(path)?.[1] ?? path.split("/").at(-2)!;
 
-export const moduleName = (path: string) =>
+const moduleName = (path: string) =>
   path
     .split("/")
     .at(-1)!
@@ -67,7 +67,7 @@ const monthOf = (date: Date) => date.toISOString().slice(0, 7);
 
 // the last `months` calendar months up to `until`, oldest first; a month with
 // nothing merged stays in as a zero so the chart keeps its spacing
-export function mergedByMonth(dates: string[], until: Date, months: number) {
+function mergedByMonth(dates: string[], until: Date, months: number) {
   const keys = Array.from({ length: months }, (_, i) => {
     const d = new Date(
       Date.UTC(until.getUTCFullYear(), until.getUTCMonth() - (months - 1 - i)),

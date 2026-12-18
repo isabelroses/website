@@ -31,7 +31,7 @@ const checkCard = (post: Post) => {
   return post;
 };
 
-export const getPosts = async () =>
+const getPosts = async () =>
   (await getCollection("blog"))
     .filter((post) => !post.data.draft)
     .map(checkCard)

@@ -5,21 +5,20 @@
 // one rule for that, which anything naming the same values (tag pages) uses
 
 export const facetKey = (value: string) => value.toLowerCase();
-const key = facetKey;
 
 // `values` reads an item's values for the facet: one or several
 export function defineFacet<T>(name: string, values: (item: T) => string[]) {
   return {
     // the attribute lib/facets reads off an item ("a|b" for several)
     attrs: (item: T) => ({
-      [`data-${name}`]: [...new Set(values(item).map(key))].join("|"),
+      [`data-${name}`]: [...new Set(values(item).map(facetKey))].join("|"),
     }),
     // FilterNav's facet, total and options: each value a–z, labelled as it's
     // first written, with how many items carry it (each item once)
     nav: (items: T[]) => {
       const counts = new Map<string, { label: string; count: number }>();
       for (const item of items) {
-        const own = new Map(values(item).map((v) => [key(v), v]));
+        const own = new Map(values(item).map((v) => [facetKey(v), v]));
         for (const [value, label] of own) {
           const entry = counts.get(value);
           counts.set(value, {

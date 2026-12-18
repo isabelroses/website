@@ -16,7 +16,7 @@ import {
 // ahead, and the next sabbat lit on the wheel. the hooks are lib/today's
 
 // the sky calendar the page was built with, which TodayScript writes out
-export const CALENDAR_SELECTOR = "script[data-sky-calendar]";
+const CALENDAR_SELECTOR = "script[data-sky-calendar]";
 
 // the visitor's today, from their clock and the page's calendar
 export function showVisitorToday(doc: Document) {
@@ -30,7 +30,7 @@ export function showVisitorToday(doc: Document) {
 const all = <E extends Element = HTMLElement>(root: ParentNode, attr: string) =>
   root.querySelectorAll<E>(`[${attr}]`);
 
-export function applyToday(root: ParentNode, t: Today) {
+function applyToday(root: ParentNode, t: Today) {
   fillSlots(root, "today", slotText(t));
   for (const el of all(root, TODAY_ATTR.cardLink))
     el.setAttribute("href", cardPath(t.card));

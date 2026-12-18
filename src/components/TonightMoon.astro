@@ -1,0 +1,27 @@
+---
+import { MOON_RADIUS, todayHook } from "@lib/today";
+
+// tonight's moon, drawn: its outline, and the lit part off the page's today,
+// which the page's today script redraws with the visitor's
+interface Props {
+  class?: string;
+}
+const { class: className } = Astro.props;
+const t = Astro.locals.today;
+const box = MOON_RADIUS + 2;
+---
+
+<svg
+  viewBox={`${-box} ${-box} ${box * 2} ${box * 2}`}
+  class:list={["shrink-0", className]}
+  aria-hidden="true"
+>
+  <circle
+    r={MOON_RADIUS}
+    fill="none"
+    stroke="currentColor"
+    stroke-width="0.6"
+    opacity="0.5"
+  ></circle>
+  <path d={t.moon.path} fill="currentColor" {...todayHook.moonPath}></path>
+</svg>

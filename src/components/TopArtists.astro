@@ -1,5 +1,6 @@
 ---
 import Row from "@components/Row.astro";
+import { counted } from "@lib/format";
 import { displayTitle } from "@lib/plays";
 import type { ArtistStats, TrackStats } from "@lib/listening-stats";
 
@@ -10,7 +11,7 @@ interface Props {
   tracks: TrackStats[];
 }
 const { artists, tracks } = Astro.props;
-const plays = (n: number) => `${n} ${n === 1 ? "play" : "plays"}`;
+const plays = (n: number) => counted(n, "play");
 ---
 
 <div class="grid gap-10 sm:grid-cols-2">

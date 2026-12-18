@@ -13,7 +13,7 @@ import { nextSabbat, type SkyCalendar } from "@lib/sky";
 
 const DAY = 86_400_000;
 const MINUTE = 60_000;
-const MOON_RADIUS = 10;
+export const MOON_RADIUS = 10;
 
 // how many of the calendar's moons the craft page shows at once; the rest
 // are spares for the weeks between builds

@@ -1,4 +1,5 @@
 import { setFilteredVisibility } from "@lib/filter-animation";
+import { counted } from "@lib/format";
 
 // one-facet filtering for server-rendered lists. markup, inside one
 // [data-facets="<noun>"] scope (data-facets-one="<singular>" if it isn't
@@ -22,7 +23,6 @@ function wireFacets(scope: HTMLElement) {
 
   const noun = scope.dataset.facets ?? "items";
   const one = scope.dataset.facetsOne ?? noun.replace(/s$/, "");
-  const count = (n: number) => `${n} ${n === 1 ? one : noun}`;
   const attribute = `data-${nav.dataset.facet}`;
   const items = [
     ...scope.querySelectorAll<HTMLElement>("[data-facet-item]"),
@@ -50,7 +50,7 @@ function wireFacets(scope: HTMLElement) {
       const n = perGroup.get(group) ?? 0;
       group.hidden = n === 0;
       const label = group.querySelector("[data-facet-group-count]");
-      if (label) label.textContent = count(n);
+      if (label) label.textContent = counted(n, one, noun);
     }
     for (const other of filters) {
       const on = other === filter;

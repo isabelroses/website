@@ -53,7 +53,7 @@ const DESCRIPTIONS: Record<string, string> = {
 // reads on the page. a service needs an entry here to be published at all,
 // so giving one a label publishes it: anything new stays off until it is
 // added here on purpose
-export const SERVICE_LABELS: Record<string, string> = {
+const SERVICE_LABELS: Record<string, string> = {
   "isabelroses-website": "this website",
   forgejo: "forgejo git",
   atuin: "atuin sync",

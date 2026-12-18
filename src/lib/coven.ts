@@ -39,7 +39,7 @@ const absolute = (href: string, base: string) => {
 };
 
 // the page's <link rel="alternate"> to an rss or atom feed
-export function findFeed(html: string, base: string): string | undefined {
+function findFeed(html: string, base: string): string | undefined {
   const href = getElementsByTagName("link", parseDocument(html).children).find(
     ({ attribs }) =>
       /alternate/i.test(attribs.rel ?? "") &&
@@ -57,7 +57,7 @@ const child = (entry: Element, name: string) => {
 };
 
 // the newest item in an rss or atom feed, by its own date
-export function newestEntry(xml: string, base: string) {
+function newestEntry(xml: string, base: string) {
   const feed = parseDocument(xml, { xmlMode: true });
   const entries = getElementsByTagName(
     (name) => name === "item" || name === "entry",

@@ -12,7 +12,7 @@ export type PageKey =
   | "notFound";
 
 // the strip's groups, in the order it shows them
-export const STRIP_GROUPS = ["start", "tech", "personal", "end"] as const;
+const STRIP_GROUPS = ["start", "tech", "personal", "end"] as const;
 export type StripGroup = (typeof STRIP_GROUPS)[number];
 
 export interface SitePage {

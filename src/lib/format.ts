@@ -11,11 +11,17 @@ export const formatDate = (
     timeZone: "UTC",
   });
 
-export const formatReadTime = (minutes: number) =>
-  `${minutes} ${minutes === 1 ? "min" : "mins"}`;
+// a count and its noun: "1 play", "4 plays"
+export const counted = (n: number, one: string, many = `${one}s`) =>
+  `${n} ${n === 1 ? one : many}`;
+
+// a big number as the site writes it: "12,345"
+export const formatCount = (n: number) => n.toLocaleString("en-GB");
+
+export const formatReadTime = (minutes: number) => counted(minutes, "min");
 
 // how the site counts writing: "1 piece", "4 pieces"
-export const pieces = (n: number) => `${n} ${n === 1 ? "piece" : "pieces"}`;
+export const pieces = (n: number) => counted(n, "piece");
 
 // a month as the site writes it, lowercase: "january", "jan", "january 2026"
 export const monthName = (
