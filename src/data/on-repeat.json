@@ -1,10 +1,10 @@
 {
-  "until": "2026-12-21T08:19:06.784Z",
+  "until": "2026-12-21T13:57:22.531Z",
   "days": 30,
   "totals": {
-    "plays": 5184,
-    "artists": 852,
-    "albums": 1730
+    "plays": 5249,
+    "artists": 858,
+    "albums": 1746
   },
   "hours": [
     59,
@@ -15,12 +15,12 @@
     64,
     124,
     217,
-    350,
-    431,
-    416,
-    326,
-    339,
-    360,
+    363,
+    449,
+    425,
+    336,
+    348,
+    366,
     345,
     236,
     255,
@@ -35,7 +35,7 @@
   "artists": [
     {
       "artist": "Destroy Boys",
-      "plays": 89
+      "plays": 88
     },
     {
       "artist": "Nirvana",
@@ -43,11 +43,11 @@
     },
     {
       "artist": "VIOLENT VIRA",
-      "plays": 67
+      "plays": 68
     },
     {
       "artist": "Cowboy Hunters",
-      "plays": 63
+      "plays": 65
     },
     {
       "artist": "Die Spitz",
@@ -59,6 +59,11 @@
       "track": "How Soon Is Now? - Single Edit; 2008 Remaster",
       "artist": "The Smiths",
       "plays": 15
+    },
+    {
+      "track": "Take Me Out",
+      "artist": "Franz Ferdinand",
+      "plays": 12
     },
     {
       "track": "Creep",
@@ -74,11 +79,6 @@
       "track": "Killshot - Slowed + Reverb",
       "artist": "Magdalena Bay",
       "plays": 11
-    },
-    {
-      "track": "Take Me Out",
-      "artist": "Franz Ferdinand",
-      "plays": 11
     }
   ],
   "albums": [
@@ -92,7 +92,7 @@
     {
       "album": "Lover of a Ghost",
       "artist": "VIOLENT VIRA",
-      "plays": 34,
+      "plays": 35,
       "mbid": "594563b5-0fc0-4a2f-92b6-9508e274c14d",
       "cover": "https://coverartarchive.org/release/594563b5-0fc0-4a2f-92b6-9508e274c14d/front-250"
     },
@@ -109,6 +109,13 @@
       "plays": 32,
       "mbid": "590a00e4-5506-4bee-9f98-db75781f5281",
       "cover": "https://coverartarchive.org/release/590a00e4-5506-4bee-9f98-db75781f5281/front-250"
+    },
+    {
+      "album": "No Hit Wonders.",
+      "artist": "The Rat Utopia Experiment",
+      "plays": 28,
+      "mbid": "d0a2a5e9-d126-4d4e-803e-764ed8f2ce16",
+      "cover": "https://coverartarchive.org/release/d0a2a5e9-d126-4d4e-803e-764ed8f2ce16/front-250"
     },
     {
       "album": "Niis World",
@@ -130,13 +137,6 @@
       "plays": 26,
       "mbid": "0db4d464-a629-4f53-83c4-43209f9c7a4e",
       "cover": "https://coverartarchive.org/release/0db4d464-a629-4f53-83c4-43209f9c7a4e/front-250"
-    },
-    {
-      "album": "Something to Consume",
-      "artist": "Die Spitz",
-      "plays": 25,
-      "mbid": "2633ec93-b330-4cd6-a183-7729bc0b6783",
-      "cover": "https://coverartarchive.org/release/2633ec93-b330-4cd6-a183-7729bc0b6783/front-250"
     }
   ]
 }
