@@ -3,7 +3,7 @@ import { NEW_MOON_DARK, SKY } from "@data/brand";
 import { EYE_ICON } from "@lib/favicon";
 
 import { inlineJson } from "@lib/inline";
-import { SKY_NOTES, dressSky, skyAt, skyInputs, type Season } from "@lib/sky";
+import { SKY_DATA, SKY_NOTES, dressSky, skyAt, type Season } from "@lib/sky";
 
 // the sky's part of the head: the eye in the tab, the script that dresses
 // the page for the visitor's sky before first paint, and its rules
@@ -27,11 +27,15 @@ const styles = [
 ].join("");
 
 // the script can't import, so it's lib/sky's own functions, inlined by their
-// source and called with their data as json
-const script = `(${dressSky})(document,(${skyAt})(new Date(),${inlineJson(skyInputs(Astro.locals.calendar))}),${inlineJson(EYE_ICON)})`;
+// source and called on the page's sky calendar: written out once, here, and
+// read again by TodayScript
+const calendar = inlineJson(Astro.locals.sky);
+const script = `(()=>{const d=new Date();(${dressSky})(document,(${skyAt})(d,JSON.parse(document.querySelector("script[${SKY_DATA}]").textContent),d.getTimezoneOffset()),${inlineJson(EYE_ICON)})})()`;
 ---
 
-{/* the icon link comes first so it's there for the script to swap */}
+{/* the icon link comes first so it's there for the script to swap, and the
+    calendar before the script that reads it */}
 <link rel="icon" type="image/svg+xml" href="/favicon.svg" data-moon-icon />
+<script type="application/json" {...{ [SKY_DATA]: "" }} set:html={calendar} />
 <script is:inline set:html={script} />
 <style is:inline set:html={styles} />

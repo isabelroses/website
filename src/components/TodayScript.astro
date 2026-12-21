@@ -1,18 +1,10 @@
 ---
-import { inlineJson } from "@lib/inline";
-
-// redoes today with the visitor's clock: writes out the page's sky
-// calendar and runs lib/today-view on it. one per page
-const { calendar } = Astro.locals;
+// redoes today with the visitor's clock, from the sky calendar SkyHead wrote
+// out; astro bundles the script once however many times it's used
 ---
 
-<script
-  type="application/json"
-  data-sky-calendar
-  set:html={inlineJson(calendar)}
-/>
 <script>
-  import { showVisitorToday } from "@lib/today-view";
+  import { showVisitorToday } from "@lib/today";
 
   showVisitorToday(document);
 </script>

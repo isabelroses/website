@@ -6,17 +6,15 @@
 // minutes. if the pds fails partway, nothing is written.
 import {
   fetchNewRecords,
-  playsByMonth,
   splitByMonth,
-  summarise,
-  uniqueRecentPlays,
+  summariseYear,
+  withCovers,
 } from "../src/lib/listening-stats.ts";
 import { ALPHA_PLAYS, PLAYS, type PlayRecord } from "../src/lib/plays.ts";
 import { ATPROTO, TIME_ZONE } from "../src/data/site.ts";
 import { readJson, writeJson, writeSnapshot } from "./lib/snapshot.ts";
 
 const year = Number(process.argv[2] ?? new Date().getUTCFullYear());
-const since = new Date(Date.UTC(year, 0, 1));
 const yearEnd = new Date(Date.UTC(year + 1, 0, 1));
 const now = new Date();
 
@@ -47,31 +45,15 @@ for (const collection of [ALPHA_PLAYS, PLAYS]) {
 await writeJson(MONTHS, [...months], { compact: true });
 await writeJson(CURSORS, cursors, { compact: true });
 
-// newest first, the order every count expects
-const plays = [...months.values()]
-  .flat()
-  .sort((a, b) => (b.playedTime ?? "").localeCompare(a.playedTime ?? ""));
-const summary = await summarise(plays, {
-  since,
-  timeZone: TIME_ZONE,
-  span: "year",
-});
-// what a year adds to a summary: its months, and where it really started
-const heard = uniqueRecentPlays(plays, since);
-
-await writeSnapshot(
-  `wrapped/${year}`,
-  {
+const wrapped = await withCovers(
+  summariseYear([...months.values()].flat(), {
     year,
-    // the first play counted, for a year that started partway (teal arrived
-    // in 2025)
-    from: heard.at(-1)?.playedTime ?? since.toISOString(),
-    complete: yearEnd <= now,
-    months: playsByMonth(heard, { year, timeZone: TIME_ZONE }),
-    ...summary,
-  },
-  yearEnd < now ? yearEnd : now,
+    timeZone: TIME_ZONE,
+    now,
+  }),
 );
+
+await writeSnapshot(`wrapped/${year}`, wrapped, yearEnd < now ? yearEnd : now);
 console.log(
-  `wrapped ${year}: ${summary.totals.plays} plays (${added} newly read), top artist ${summary.artists[0]?.artist ?? "—"}`,
+  `wrapped ${year}: ${wrapped.totals.plays} plays (${added} newly read), top artist ${wrapped.artists[0]?.artist ?? "—"}`,
 );

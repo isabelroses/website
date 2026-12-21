@@ -1,6 +1,6 @@
 ---
 // a row of filters for the [data-facet-item]s around it, inside a
-// [data-facets="<noun>"] scope (see @lib/facets). `facet` names the item
+// [data-facets="<noun>"] scope (see @lib/facet). `facet` names the item
 // attribute: facet="machine-role" filters on data-machine-role.
 //
 // plain, the filters are buttons, hidden until the script runs so there's
@@ -86,3 +86,9 @@ const style =
   aria-live="polite"
   class="px-3 pb-4 text-xs text-muted"
 ></p>
+
+<script>
+  import { wireFacets } from "@lib/facet";
+
+  wireFacets(document);
+</script>

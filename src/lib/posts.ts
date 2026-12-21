@@ -3,7 +3,7 @@ import { PAGES } from "@data/pages";
 import { ordinal, pageMark } from "@lib/identity";
 import { postCardPath } from "@lib/routes";
 import { defineFacet, facetKey } from "@lib/facet";
-import { neighbours, relatedPosts } from "@lib/post-nav";
+import { neighbours, relatedPosts } from "@lib/neighbours";
 
 export type Post = CollectionEntry<"blog">;
 

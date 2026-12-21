@@ -8,7 +8,7 @@ import { Image } from "astro:assets";
 import { PAGES } from "@data/pages";
 import { MAJOR_ARCANA, type Card } from "@data/tarot";
 import { MINOR_ARCANA, isMinor } from "@data/minor-arcana";
-import { around } from "@lib/post-nav";
+import { around } from "@lib/neighbours";
 import { cardPath, suitPath } from "@lib/routes";
 import { cardArt } from "@lib/card-art";
 import { READING_CREDIT, usualReading } from "@lib/usual-reading";
@@ -19,7 +19,7 @@ import { READING_CREDIT, usualReading } from "@lib/usual-reading";
 export const getStaticPaths = () =>
   [...around(MAJOR_ARCANA), ...around<Card>(MINOR_ARCANA)].map(
     ({ item, prev, next }) => ({
-      params: { card: item.slug },
+      params: cardPath.params(item),
       props: { card: item, prev, next },
     }),
   );

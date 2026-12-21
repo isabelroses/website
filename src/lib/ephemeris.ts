@@ -1,6 +1,13 @@
 import { Seasons, SearchMoonPhase } from "astronomy-engine";
-import { MAIN_PHASES, type MainPhase } from "@lib/moon";
-import { SABBATS, type SkyCalendar } from "@lib/sky";
+import {
+  MAIN_PHASES,
+  SABBATS,
+  skyCalendar as calendarOf,
+  type MainPhase,
+  type MarkedMoon,
+  type SabbatDay,
+  type SkyCalendar,
+} from "@lib/sky";
 
 // the real sky from astronomy-engine, as the SkyCalendar every page reads.
 // build only: the library is too big for the browser, which gets the
@@ -13,13 +20,14 @@ const MOONS_AHEAD = 24;
 // is the moon's angle east of the sun, as a fraction of a turn
 function exactMoons(from: Date, count: number) {
   const phases = Object.keys(MAIN_PHASES) as MainPhase[];
-  const moons: SkyCalendar["moons"] = [];
+  const moons: MarkedMoon[] = [];
   let at = from;
   while (moons.length < count) {
     // each phase comes round within a cycle, so a 30-day search finds it
     const next = phases
       .map((name) => ({
         name,
+        fraction: MAIN_PHASES[name],
         at: SearchMoonPhase(MAIN_PHASES[name] * 360, at, 30)!.date.getTime(),
       }))
       .reduce((a, b) => (b.at < a.at ? b : a));
@@ -42,7 +50,7 @@ const ukDay = (date: Date) => {
   return { month: part("month"), day: part("day") };
 };
 
-function sabbatsFor(year: number): SkyCalendar["sabbats"] {
+function sabbatsFor(year: number): SabbatDay[] {
   const s = Seasons(year);
   const real: Record<string, Date> = {
     ostara: s.mar_equinox.date,
@@ -59,14 +67,15 @@ function sabbatsFor(year: number): SkyCalendar["sabbats"] {
 let made: { day: string; calendar: SkyCalendar } | undefined;
 
 export function skyCalendar(at: Date): SkyCalendar {
-  const day = at.toDateString();
+  const day = at.toISOString().slice(0, 10);
   if (made?.day !== day)
     made = {
       day,
-      calendar: {
-        sabbats: sabbatsFor(at.getFullYear()),
-        moons: exactMoons(at, MOONS_AHEAD),
-      },
+      calendar: calendarOf(
+        sabbatsFor(at.getUTCFullYear()),
+        // from a few days back, so skyAt has an exact moon either side of now
+        exactMoons(new Date(at.getTime() - 4 * 86_400_000), MOONS_AHEAD),
+      ),
     };
   return made.calendar;
 }

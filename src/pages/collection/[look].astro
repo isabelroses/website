@@ -22,7 +22,7 @@ import { lookPath } from "@lib/routes";
 // the colours written out
 export const getStaticPaths = async () =>
   (await getLookRoutes()).map((route) => ({
-    params: { look: route.look.id },
+    params: lookPath.params(route.look),
     props: route,
   }));
 

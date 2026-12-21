@@ -2,7 +2,11 @@
 // albums over the last 30 days, the hours they were played in, and the
 // month's totals, counted from pds records with re-scrobbles collapsed.
 // if the pds fails partway, nothing is written. commit the result.
-import { fetchPlaysSince, summarise } from "../src/lib/listening-stats.ts";
+import {
+  fetchPlaysSince,
+  summarise,
+  withCovers,
+} from "../src/lib/listening-stats.ts";
 import { ATPROTO, TIME_ZONE } from "../src/data/site.ts";
 import { writeSnapshot } from "./lib/snapshot.ts";
 
@@ -11,11 +15,9 @@ const until = new Date();
 const since = new Date(until.getTime() - DAYS * 86_400_000);
 
 const plays = await fetchPlaysSince({ ...ATPROTO, since });
-const month = await summarise(plays, {
-  since,
-  timeZone: TIME_ZONE,
-  span: "month",
-});
+const month = await withCovers(
+  summarise(plays, { since, timeZone: TIME_ZONE }),
+);
 
 await writeSnapshot("on-repeat", { days: DAYS, ...month }, until);
 console.log(

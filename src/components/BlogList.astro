@@ -1,6 +1,6 @@
 ---
 // the year-grouped post list with its tag filter, shared by /blog and the
-// /blog/tag/* pages, filtered by lib/facets like every other list. every tag
+// /blog/tag/* pages, filtered by lib/facet like every other list. every tag
 // is a real link to its page; on /blog, with js, the list filters in place
 // and keeps the url in step, and a year with nothing left in it hides
 import FilterNav from "@components/FilterNav.astro";
@@ -53,7 +53,7 @@ const shown = active
       </h2>
       <ol class="on-view">
         {posts.map((numbered) => (
-          <li data-facet-item {...TAGS.attrs(numbered)}>
+          <li {...TAGS.item(numbered)}>
             <PostRow
               post={numbered.post}
               n={numbered.n}
@@ -66,7 +66,3 @@ const shown = active
     </section>
   ))}
 </div>
-
-<script>
-  import "@lib/facets";
-</script>

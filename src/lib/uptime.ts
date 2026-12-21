@@ -4,7 +4,9 @@
 
 import { ok } from "./http.ts";
 
-const GATUS = "https://status.isabelroses.com/api/v1";
+// the status page, and the gatus api behind it
+export const STATUS_PAGE = "https://status.isabelroses.com";
+export const GATUS = `${STATUS_PAGE}/api/v1`;
 
 export interface ServiceUptime {
   // fraction of checks that passed over 30 days
@@ -56,3 +58,7 @@ export function meanUptime(services: Uptimes): number | undefined {
   if (all.length === 0) return undefined;
   return all.reduce((sum, s) => sum + s.uptime, 0) / all.length;
 }
+
+// how a service's uptime reads under its name: "99.94% up · 123 ms"
+export const uptimeFacts = (u: ServiceUptime | undefined): string[] =>
+  u ? [`${formatUptime(u.uptime)} up`, `${u.ms} ms`] : [];

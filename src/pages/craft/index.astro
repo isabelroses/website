@@ -11,13 +11,12 @@ import Moon from "@components/Moon.astro";
 import Spread from "@components/Spread.astro";
 import { PAGES } from "@data/pages";
 import { DRAW_PATH, cardPath, suitPath } from "@lib/routes";
-import { MOONS_SHOWN, isToday, todayHook } from "@lib/today";
-import { MAIN_PHASES, moonPath, type MainPhase } from "@lib/moon";
+import { todayHook } from "@lib/today";
+import { MAIN_PHASES, SABBATS, moonPath, type MainPhase } from "@lib/sky";
 
-import { SABBATS } from "@lib/sky";
 import { formatDate } from "@lib/format";
 
-const { today: built, calendar } = Astro.locals;
+const { today: built, sky } = Astro.locals;
 // how much of each moon's icon is lit. waxing lights the right side, waning
 // the left; the crescents are drawn a touch thinner than their date's moon,
 // so they read as slivers at this size
@@ -26,9 +25,9 @@ const LIT: Record<MainPhase, number> = {
   "waxing crescent": 0.15,
   "waning crescent": 0.85,
 };
-const moons = calendar.moons as { name: MainPhase; at: number }[];
+const { moons } = sky;
 // the wheel's days from the calendar, each with its line from lib/sky
-const wheel = calendar.sabbats.map((day) => ({
+const wheel = sky.sabbats.map((day) => ({
   ...SABBATS.find((s) => s.name === day.name)!,
   ...day,
 }));
@@ -133,15 +132,13 @@ const SECTIONS = [
     <SectionHead title="the sky" />
     <div class="grid gap-10 lg:grid-cols-2">
       {/* the moons ahead. built with spares: the page script drops any that
-      have passed by the visitor's date and shows the next MOONS_SHOWN */}
+      have passed by the visitor's date and shows the next few */}
       <div id="moons" class="scroll-mt-8">
         <h3 class="care px-3 pb-3">the moons ahead</h3>
         <ol class="on-view panel" data-moons>
-          {moons.map((m, i) => (
+          {moons.map((m) => (
             <li
-              {...todayHook.moonAt(m.at)}
-
-              hidden={i >= MOONS_SHOWN}
+              {...todayHook.moonAt(built, m.at)}
               class="flex items-center gap-3 border-b border-rule py-2 text-sm"
             >
               <svg
@@ -184,9 +181,7 @@ const SECTIONS = [
         <ol class="on-view panel">
           {wheel.map((s) => (
             <li
-              {...todayHook.sabbatRow(s.name)}
-
-              aria-current={isToday.sabbat(built, s.name) ? "date" : undefined}
+              {...todayHook.sabbatRow(built, s.name)}
               class="flex items-baseline gap-3 border-b border-rule py-2 text-sm text-muted aria-[current]:text-fg"
             >
               <span class="display w-36 shrink-0 text-2xl text-fg">

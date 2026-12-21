@@ -4,11 +4,12 @@ import PageHeader from "@components/PageHeader.astro";
 import BlogList from "@components/BlogList.astro";
 import { PAGES } from "@data/pages";
 import { getTagPages } from "@lib/posts";
+import { tagPath } from "@lib/routes";
 import { pieces } from "@lib/format";
 
 export const getStaticPaths = async () =>
   (await getTagPages()).map(({ tag, posts }) => ({
-    params: { tag },
+    params: tagPath.params(tag),
     props: { tag, count: posts.length },
   }));
 

@@ -47,13 +47,41 @@ export interface ListeningSummary {
   albums: AlbumStats[];
 }
 
+// one file per year in src/data/wrapped, written by `just wrapped`: a year's
+// listening summary, plus what only a year has. read through lib/snapshot
+export interface Wrapped extends ListeningSummary {
+  year: number;
+  // the first play counted: teal arrived partway through 2025
+  from: string;
+  until: string;
+  complete: boolean;
+  // plays in each local month, january first
+  months: number[];
+}
+
+// a summary's totals as the pages' row of big numbers
+export const totalsStats = ({ totals }: ListeningSummary) => [
+  { n: totals.plays, label: "plays" },
+  { n: totals.artists, label: "artists" },
+  { n: totals.albums, label: "albums" },
+];
+
+// when a year's counting began, if that was well after new year: the year
+// teal arrived, say
+export function startedPartway({ year, from }: Wrapped): Date | undefined {
+  const started = new Date(from);
+  return started > new Date(Date.UTC(year, 0, 7)) ? started : undefined;
+}
+
 const playedAt = (p: PlayRecord) =>
   p.playedTime ? Date.parse(p.playedTime) : undefined;
 
-export function uniqueRecentPlays(plays: PlayRecord[], since: Date) {
-  const recent = plays.filter(
-    (p) => p.trackName && (playedAt(p) ?? -Infinity) >= since.getTime(),
-  );
+// the plays since `since`, newest first, each counted once: a re-scrobble is
+// only told apart from its play while the two sit side by side
+function uniqueRecentPlays(plays: PlayRecord[], since: Date) {
+  const recent = plays
+    .filter((p) => p.trackName && (playedAt(p) ?? -Infinity) >= since.getTime())
+    .sort((a, b) => (b.playedTime ?? "").localeCompare(a.playedTime ?? ""));
   return collapse(
     recent,
     (p) => songKey(p.trackName!, firstArtist(p)),
@@ -68,22 +96,41 @@ const TOP = {
   year: { artists: 10, tracks: 10, albums: 12 },
 };
 
-// the plays since `since`, each counted once, summed up for a month or a year
-export async function summarise(
-  plays: PlayRecord[],
-  {
-    since,
-    timeZone,
-    span,
-  }: { since: Date; timeZone: string; span: keyof typeof TOP },
-): Promise<ListeningSummary> {
-  const heard = uniqueRecentPlays(plays, since);
+function summed(
+  heard: PlayRecord[],
+  timeZone: string,
+  span: keyof typeof TOP,
+): ListeningSummary {
   const top = TOP[span];
   return {
     ...rhythm(heard, timeZone),
     artists: topArtists(heard, top.artists),
     tracks: topTracks(heard, top.tracks),
-    albums: await withCovers(topAlbums(heard, top.albums)),
+    albums: topAlbums(heard, top.albums),
+  };
+}
+
+// the plays since `since`, in any order, each counted once and summed up
+export const summarise = (
+  plays: PlayRecord[],
+  { since, timeZone }: { since: Date; timeZone: string },
+): ListeningSummary =>
+  summed(uniqueRecentPlays(plays, since), timeZone, "month");
+
+// a year's plays, in any order, as its wrapped file: the summary, plus its
+// months and where it really started. a year still going isn't complete
+export function summariseYear(
+  plays: PlayRecord[],
+  { year, timeZone, now }: { year: number; timeZone: string; now: Date },
+): Omit<Wrapped, "until"> {
+  const since = new Date(Date.UTC(year, 0, 1));
+  const heard = uniqueRecentPlays(plays, since);
+  return {
+    year,
+    from: heard.at(-1)?.playedTime ?? since.toISOString(),
+    complete: new Date(Date.UTC(year + 1, 0, 1)) <= now,
+    months: playsByMonth(heard, { year, timeZone }),
+    ...summed(heard, timeZone, "year"),
   };
 }
 
@@ -136,11 +183,14 @@ function topAlbums(heard: PlayRecord[], top: number): AlbumStats[] {
   return [...counts.values()].sort((a, b) => b.plays - a.plays).slice(0, top);
 }
 
-// an album keeps a cover only when one is really there, so the page never
-// shows a broken one
-async function withCovers(albums: AlbumStats[]): Promise<AlbumStats[]> {
-  return Promise.all(
-    albums.map(async (album) => {
+// a summary with its albums' covers, looked for over the network once the
+// counting is done. an album keeps a cover only when one is really there, so
+// the page never shows a broken one
+export async function withCovers<S extends ListeningSummary>(
+  summary: S,
+): Promise<S> {
+  const albums = await Promise.all(
+    summary.albums.map(async (album) => {
       const cover = await findCover(
         {
           mbid: album.mbid,
@@ -153,6 +203,7 @@ async function withCovers(albums: AlbumStats[]): Promise<AlbumStats[]> {
       return cover ? { ...album, cover } : album;
     }),
   );
+  return { ...summary, albums };
 }
 
 // when the listening happens, in local time, and how much of it there was
@@ -244,7 +295,7 @@ export async function fetchPlaysSince({
 }
 
 // a year's plays in each local month, january first
-export function playsByMonth(
+function playsByMonth(
   plays: PlayRecord[],
   { year, timeZone }: { year: number; timeZone: string },
 ): number[] {

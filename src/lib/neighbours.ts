@@ -1,3 +1,6 @@
+// what lies either side of an item in a list: posts and looks, the deck,
+// the fleet
+
 // a post with its stable number
 export interface Neighbour<T> {
   post: T;

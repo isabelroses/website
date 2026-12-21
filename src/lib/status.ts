@@ -1,5 +1,6 @@
 import * as v from "valibot";
 import { counted } from "@lib/format";
+import { GATUS } from "@lib/uptime";
 
 // live status on /fleet, from gatus: a dot beside each service, a summary
 // line, and when gatus last checked. the markup it fills:
@@ -8,8 +9,7 @@ import { counted } from "@lib/format";
 //     [data-status-checked-at] <time>, each hidden until filled
 //   - [data-status-fallback], shown instead when there's no live status
 
-export const STATUS_PAGE = "https://status.isabelroses.com";
-const STATUS_URL = `${STATUS_PAGE}/api/v1/endpoints/statuses`;
+const STATUS_URL = `${GATUS}/endpoints/statuses`;
 // past this, gatus is taken to be down rather than slow
 const TIMEOUT_MS = 5000;
 

@@ -5,7 +5,7 @@ import PageHeader from "@components/PageHeader.astro";
 import SectionHead from "@components/SectionHead.astro";
 import { PAGES } from "@data/pages";
 import { MINOR_ARCANA, RANKS, SUITS, type Suit } from "@data/minor-arcana";
-import { around } from "@lib/post-nav";
+import { around } from "@lib/neighbours";
 import { cardPath, suitPath } from "@lib/routes";
 
 // a suit of the minor arcana: its fourteen cards, then what each rank means.
@@ -13,7 +13,7 @@ import { cardPath, suitPath } from "@lib/routes";
 // suits go round, pentacles back to wands
 export const getStaticPaths = () =>
   around(SUITS).map(({ item, prev, next }) => ({
-    params: { suit: item.name },
+    params: suitPath.params(item),
     props: { suit: item, prev, next },
   }));
 

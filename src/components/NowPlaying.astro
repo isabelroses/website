@@ -2,6 +2,7 @@
 import ExternalLink from "@components/ExternalLink.astro";
 import { Icon } from "astro-icon/components";
 import { placeholderCopy } from "@lib/listening";
+import { npHook } from "@lib/listening-view";
 
 interface Props {
   size?: "small" | "large";
@@ -17,7 +18,7 @@ const copy = placeholderCopy;
 <link rel="preconnect" href="https://archive.org" />
 <ExternalLink
   href={copy.href}
-  data-nowplaying
+  {...npHook.card}
   class:list={[
     "group flex items-center max-w-full",
     // the small one is the inverted garment tag; at full width that much
@@ -38,24 +39,24 @@ const copy = placeholderCopy;
     ]}
   >
     <img
-      data-np-art
+      {...npHook.art}
       alt=""
       hidden
       class="absolute inset-0 size-full object-cover"
     />
-    <span data-np-art-fallback aria-hidden="true">
+    <span {...npHook.artFallback} aria-hidden="true">
       <Icon name="hugeicons:music-note-02" class="size-6" />
     </span>
   </div>
   <div class="flex flex-col min-w-0 gap-0.5">
     <span
-      data-np-label
+      {...npHook.label}
       class="text-[0.78rem] tracking-[0.3em] uppercase opacity-85"
     >
       {copy.label}
     </span>
     <span
-      data-np-title
+      {...npHook.title}
       class:list={[
         "truncate",
         large ? "display text-3xl sm:text-4xl py-1" : "text-sm font-bold",
@@ -65,8 +66,11 @@ const copy = placeholderCopy;
     </span>
     {/* both lines hold their height while empty, so the card is the same
         size before and after the script fills it */}
-    <span data-np-detail class="truncate min-h-lh text-xs opacity-90"></span>
-    <time data-np-played class="min-h-lh text-xs opacity-70"></time>
+    <span
+      {...npHook.detail}
+      class="truncate min-h-lh text-xs opacity-90"
+    ></span>
+    <time {...npHook.played} class="min-h-lh text-xs opacity-70"></time>
     {large && (
       <span class="text-[0.78rem] tracking-[0.25em] uppercase opacity-80 mt-2">
         play loud · do not skip
@@ -76,14 +80,7 @@ const copy = placeholderCopy;
 </ExternalLink>
 
 <script>
-  import { listening } from "@lib/listening";
-  import { renderListening } from "@lib/listening-view";
+  import { showListening } from "@lib/listening-view";
 
-  // the page's one listening() call: every now-playing card, plus the recent
-  // list when the page has one. 30 plays, since an album played through
-  // folds into a single row of the ten shown
-  const result = await listening({
-    recent: document.querySelector("[data-recent]") ? 30 : 0,
-  });
-  renderListening(document, result);
+  showListening();
 </script>

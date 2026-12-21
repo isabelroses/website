@@ -18,7 +18,7 @@ const labels = [...new Set(credits.map((c) => c.brand))];
 const [cover, second] = photos;
 ---
 
-<article data-facet-item {...BRANDS.attrs(look)}>
+<article {...BRANDS.item(look)}>
   <a href={lookPath(look)} class="look-tile group flex flex-col gap-3">
     <div
       class="relative aspect-[3/4] overflow-hidden border border-rule"

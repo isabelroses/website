@@ -1,7 +1,7 @@
 ---
 import { MAJOR_ARCANA } from "@data/tarot";
 import { cardPath } from "@lib/routes";
-import { isToday, todayHook } from "@lib/today";
+import { todayHook } from "@lib/today";
 
 // the build day's card is lit; the page's today script relights the
 // visitor's
@@ -12,9 +12,7 @@ const t = Astro.locals.today;
   {MAJOR_ARCANA.map((card, i) => (
     <li
       class="group border-r border-b border-rule transition-colors data-[lit]:inverted"
-      {...todayHook.deckCard(i)}
-      data-lit={isToday.card(t, i) ? "" : undefined}
-      aria-current={isToday.card(t, i) ? "date" : undefined}
+      {...todayHook.deckCard(t, i)}
     >
       <a href={cardPath(card)} class="row-hover flex flex-col gap-1 p-3 h-full">
         <span class="flex items-baseline justify-between gap-2">

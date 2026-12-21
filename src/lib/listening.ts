@@ -53,10 +53,16 @@ export type ListeningState = "live" | "last" | "idle" | "offline";
 export interface Listening {
   state: ListeningState;
   track: Track | null;
-  // newest first, without the track above, doubled scrobbles collapsed
-  recent: Track[];
+  // the recent list's rows, newest first, without the track above and with
+  // doubled scrobbles collapsed: back-to-back plays from one album share a row
+  recent: Track[][];
   copy: { label: string; title: string; detail: string; href: string };
 }
+
+// rows in the recent list, and the tracks read to fill them: an album played
+// through folds into one row
+const RECENT_ROWS = 10;
+const RECENT_TRACKS = RECENT_ROWS * 3;
 
 const { did, pds } = ATPROTO;
 const STATUS_URL = `${pds}/xrpc/com.atproto.repo.getRecord?repo=${did}&collection=fm.teal.actor.status&rkey=self`;
@@ -120,13 +126,16 @@ export const placeholderCopy = {
   href: LASTFM_PROFILE,
 };
 
+// the page's listening: the now-playing card's, and with `recent`, the
+// recent list's rows too
 export async function listening({
-  recent = 0,
+  recent = false,
   now = Date.now(),
-}: { recent?: number; now?: number } = {}): Promise<Listening> {
-  // every play tends to be scrobbled twice, so ask for enough to fill
-  // `recent` after collapsing, plus the latest play itself
-  const limit = Math.min(Math.max(recent * 3 + 1, 1), 100);
+}: { recent?: boolean; now?: number } = {}): Promise<Listening> {
+  // every play tends to be scrobbled twice, so ask for enough to fill the
+  // list after collapsing, plus the latest play itself
+  const tracks = recent ? RECENT_TRACKS : 0;
+  const limit = Math.min(tracks * 3 + 1, 100);
   const [status, plays] = await Promise.all([
     getJson(STATUS_URL, statusRecord).catch(() => null),
     getJson(playsUrl(pds, did, { limit }), playList).catch(() => null),
@@ -154,14 +163,18 @@ export async function listening({
   const shown = track ? trackKey(track) : "";
   const recentTracks = (
     heard[0] && trackKey(heard[0]) === shown ? heard.slice(1) : heard
-  ).slice(0, recent);
+  ).slice(0, tracks);
 
-  return { state, track, recent: recentTracks, copy: copyFor(state, track) };
+  return {
+    state,
+    track,
+    recent: groupByAlbum(recentTracks, RECENT_ROWS),
+    copy: copyFor(state, track),
+  };
 }
 
-// back-to-back plays from one album as one row of the recent list, at most
-// `rows` rows
-export function groupByAlbum(tracks: Track[], rows: number): Track[][] {
+// back-to-back plays from one album as one row, at most `rows` rows
+function groupByAlbum(tracks: Track[], rows: number): Track[][] {
   const key = (t: Track) => albumKey(t.album, t.firstArtist);
   const out: Track[][] = [];
   for (const track of tracks) {

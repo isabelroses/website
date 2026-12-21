@@ -20,7 +20,7 @@ const posts = (await getListedNumbered()).slice(0, 3);
 const projects = PROJECTS.slice(0, 3);
 // a line from the month's snapshot, so the music shows up for visitors who
 // never open /listening
-const month = SNAPSHOTS.onRepeat;
+const month = SNAPSHOTS["on-repeat"];
 const topArtist = month?.artists[0]?.artist;
 const topAlbum = month?.albums[0];
 ---

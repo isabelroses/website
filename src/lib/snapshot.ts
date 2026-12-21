@@ -1,17 +1,15 @@
-import counts from "@data/counts.json";
-import coven from "@data/coven.json";
-import fleet from "@data/fleet.json";
-import nixpkgs from "@data/nixpkgs.json";
-import onRepeat from "@data/on-repeat.json";
-import stars from "@data/stars.json";
-import uptime from "@data/uptime.json";
 import { formatDate } from "@lib/format";
-import type { DataFiles, Snapshot } from "@lib/snapshot-kinds";
-import type { Wrapped } from "@lib/wrapped";
+import type { Wrapped } from "@lib/listening-stats";
+import {
+  SNAPSHOT_KINDS,
+  type DataFiles,
+  type Snapshot,
+} from "@lib/snapshot-kinds";
 
-// what the update scripts wrote, typed by lib/snapshot-kinds. pages read it
-// only from here, so what a stale snapshot does is decided once, below.
-// site only: the scripts read their files back through scripts/lib/snapshot
+// what the update scripts wrote, typed and kept or dropped by
+// lib/snapshot-kinds. pages read it only from here, so what a stale snapshot
+// does is decided once, there. site only: the scripts read their files back
+// through scripts/lib/snapshot
 
 // a weekly job that's missed six weeks has stopped; past this, a snapshot
 // isn't passed off as current
@@ -25,6 +23,32 @@ const fresh = <T extends { until: string }>(snapshot: T): T | null => {
   return stale ? null : snapshot;
 };
 
+const files = import.meta.glob("../data/*.json", {
+  eager: true,
+  import: "default",
+});
+
+// a data file by name; one that isn't there stops the build
+const read = (name: string): unknown => {
+  const path = `../data/${name}.json`;
+  if (!(path in files)) throw new Error(`no snapshot at src/data/${name}.json`);
+  return files[path];
+};
+
+type Kinds = typeof SNAPSHOT_KINDS;
+type Shown = {
+  [K in keyof Kinds]: Kinds[K] extends "fresh"
+    ? Snapshot<K> | null
+    : Snapshot<K>;
+};
+
+const weekly = Object.fromEntries(
+  Object.entries(SNAPSHOT_KINDS).map(([name, keep]) => {
+    const snapshot = read(name) as { until: string };
+    return [name, keep === "fresh" ? fresh(snapshot) : snapshot];
+  }),
+) as Shown;
+
 // one file per year in data/wrapped, newest year first
 const wrappedFiles = import.meta.glob<Wrapped>("../data/wrapped/*.json", {
   eager: true,
@@ -32,19 +56,11 @@ const wrappedFiles = import.meta.glob<Wrapped>("../data/wrapped/*.json", {
 });
 
 export const SNAPSHOTS = {
-  // gone once stale: friends' "newest" posts, the last 30 days of uptime and
-  // of plays, and nixpkgs' packages and months, which give way to links
-  coven: fresh(coven as Snapshot<"coven">),
-  uptime: fresh(uptime as Snapshot<"uptime">),
-  onRepeat: fresh(onRepeat as Snapshot<"on-repeat">),
-  nixpkgs: fresh(nixpkgs as Snapshot<"nixpkgs">),
-  // kept however old: lifetime totals and star counts are still true, just
-  // a little low, and a year's listening stays that year's
-  counts: counts as Snapshot<"counts">,
-  stars: stars as Snapshot<"stars">,
+  ...weekly,
+  // a year's listening stays that year's, however old
   wrapped: Object.values(wrappedFiles).sort((a, b) => b.year - a.year),
   // undated: the machines as the dotfiles last had them
-  fleet: fleet as DataFiles["fleet"],
+  fleet: read("fleet") as DataFiles["fleet"],
 };
 
 // when a snapshot was taken, as the site writes a date: "15 Dec 2026"

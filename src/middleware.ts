@@ -6,8 +6,8 @@ import { today } from "@lib/today";
 // Astro.locals instead of each asking the time
 export const onRequest = defineMiddleware((context, next) => {
   const now = new Date();
-  const calendar = skyCalendar(now);
-  context.locals.calendar = calendar;
-  context.locals.today = today(now, calendar);
+  const sky = skyCalendar(now);
+  context.locals.sky = sky;
+  context.locals.today = today(now, sky);
   return next();
 });

@@ -158,7 +158,7 @@ const nixpkgsFacts = [
     />
     <ol class="on-view">
       {otherProjects.map((p) => (
-        <li data-facet-item {...LANGUAGES.attrs(p)}>
+        <li {...LANGUAGES.item(p)}>
           <Row href={p.href ?? p.repo} external={!p.href?.startsWith("/")}>
             <span class="block">
               {p.name}
@@ -176,7 +176,3 @@ const nixpkgsFacts = [
 
   <HireLine />
 </Base>
-
-<script>
-  import "@lib/facets";
-</script>

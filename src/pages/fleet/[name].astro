@@ -8,17 +8,17 @@ import Row from "@components/Row.astro";
 import { PAGES } from "@data/pages";
 import { DOTFILES } from "@data/site";
 import { keyLabel, serviceKey, serviceLabel, type Machine } from "@lib/fleet";
-import { around } from "@lib/post-nav";
+import { around } from "@lib/neighbours";
 import { machinePath } from "@lib/routes";
 import { SNAPSHOTS } from "@lib/snapshot";
-import { formatUptime } from "@lib/uptime";
+import { uptimeFacts } from "@lib/uptime";
 
 // one machine: what it is, where it sits on the tailnet, and what it runs.
 // everything here comes from fleet.json, which `just fleet` reads out of the
 // dotfiles' fleet.toml. the machines go round, so the last leads to the first
 export const getStaticPaths = () =>
   around(SNAPSHOTS.fleet.machines).map(({ item, prev, next }) => ({
-    params: { name: item.name },
+    params: machinePath.params(item),
     props: { machine: item, prev, next },
   }));
 
@@ -101,9 +101,7 @@ const facts = [
                 <span class="block text-muted text-xs mt-1">
                   {[
                     s.url && new URL(s.url).host,
-                    uptime?.[s.name] &&
-                      `${formatUptime(uptime[s.name].uptime)} up`,
-                    uptime?.[s.name] && `${uptime[s.name].ms} ms`,
+                    ...uptimeFacts(uptime?.[s.name]),
                   ]
                     .filter(Boolean)
                     .join(" · ")}

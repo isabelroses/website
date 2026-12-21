@@ -12,12 +12,12 @@ import { PAGES } from "@data/pages";
 import { formatDate, formatReadTime } from "@lib/format";
 import { getPostRoutes, postPiece, readTime, type Post } from "@lib/posts";
 import { postCardPath, postPath } from "@lib/routes";
-import type { Neighbour } from "@lib/post-nav";
+import type { Neighbour } from "@lib/neighbours";
 import { hasToc } from "@lib/prose";
 
 export const getStaticPaths = async () =>
   (await getPostRoutes()).map((route) => ({
-    params: { slug: route.post.id },
+    params: postPath.params(route.post),
     props: route,
   }));
 

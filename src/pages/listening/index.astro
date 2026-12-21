@@ -15,10 +15,11 @@ import { wrappedPath } from "@lib/routes";
 import { TEAL } from "@data/site";
 import { SNAPSHOTS, asOf } from "@lib/snapshot";
 import { counted } from "@lib/format";
+import { totalsStats } from "@lib/listening-stats";
 
 // live up top (now playing, recently), then the month from the weekly
 // snapshot; once that's stale, only the teal.fm link stands in for it
-const month = SNAPSHOTS.onRepeat;
+const month = SNAPSHOTS["on-repeat"];
 ---
 
 <Base page={PAGES.listening}>
@@ -53,13 +54,7 @@ const month = SNAPSHOTS.onRepeat;
       <section>
         <SectionHead title="around the clock" />
         <div class="flex flex-col gap-8 panel">
-          <Stats
-            items={[
-              { n: month.totals.plays, label: "plays" },
-              { n: month.totals.artists, label: "artists" },
-              { n: month.totals.albums, label: "albums" },
-            ]}
-          />
+          <Stats items={totalsStats(month)} />
           <Rhythm hours={month.hours} />
         </div>
       </section>

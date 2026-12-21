@@ -1,7 +1,7 @@
 import { getCollection, type CollectionEntry } from "astro:content";
 import { defineFacet } from "@lib/facet";
 import { formatDate } from "@lib/format";
-import { neighbours } from "@lib/post-nav";
+import { neighbours } from "@lib/neighbours";
 
 export type Look = CollectionEntry<"looks">;
 

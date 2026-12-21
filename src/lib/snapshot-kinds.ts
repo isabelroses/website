@@ -3,11 +3,10 @@
 // from relative paths: the scripts run under plain node
 import type { CovenPost } from "./coven.ts";
 import type { Fleet } from "./fleet.ts";
-import type { ListeningSummary } from "./listening-stats.ts";
+import type { ListeningSummary, Wrapped } from "./listening-stats.ts";
 import type { Counts, Nixpkgs } from "./nixpkgs.ts";
 import type { Stars } from "./stars.ts";
 import type { Uptimes } from "./uptime.ts";
-import type { Wrapped } from "./wrapped.ts";
 
 // the weekly snapshots: each also carries `until`, when it was taken
 export interface Snapshots {
@@ -31,3 +30,20 @@ export type Snapshot<K extends keyof Snapshots> = Snapshots[K] & {
 export interface DataFiles {
   fleet: Fleet;
 }
+
+type Weekly = Exclude<keyof Snapshots, `wrapped/${number}`>;
+
+// what the site does with each weekly snapshot once it's stale: "fresh"
+// ones are gone (friends' "newest" posts, the last 30 days of uptime and of
+// plays, and nixpkgs' packages and months, which give way to links); "kept"
+// ones stay however old, since lifetime totals and star counts are still
+// true, just a little low. a new snapshot is named here, in Snapshots above,
+// and by the script that writes it
+export const SNAPSHOT_KINDS = {
+  coven: "fresh",
+  uptime: "fresh",
+  "on-repeat": "fresh",
+  nixpkgs: "fresh",
+  counts: "kept",
+  stars: "kept",
+} as const satisfies Record<Weekly, "fresh" | "kept">;

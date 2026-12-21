@@ -11,11 +11,15 @@ import { PAGES } from "@data/pages";
 import { defineFacet } from "@lib/facet";
 import { serviceLabel, type Machine } from "@lib/fleet";
 import { machinePath } from "@lib/routes";
-import { STATUS_PAGE } from "@lib/status";
 import { DOTFILES } from "@data/site";
 import { USES } from "@data/uses";
 import { SNAPSHOTS, asOf } from "@lib/snapshot";
-import { formatUptime, meanUptime } from "@lib/uptime";
+import {
+  STATUS_PAGE,
+  formatUptime,
+  meanUptime,
+  uptimeFacts,
+} from "@lib/uptime";
 import { counted } from "@lib/format";
 
 const { machines, services } = SNAPSHOTS.fleet;
@@ -30,14 +34,8 @@ const uptime = uptimeSnapshot?.services ?? null;
 const fleetUptime = uptime ? meanUptime(uptime) : undefined;
 // a service's facts under its name: how often it was up and how fast it
 // answered, or, with no uptime for it, just where it lives
-const serviceFacts = (name: string, url?: string) => {
-  const u = uptime?.[name];
-  return [
-    !u && url && new URL(url).host,
-    u && `${formatUptime(u.uptime)} up`,
-    u && `${u.ms} ms`,
-  ].filter(Boolean);
-};
+const serviceFacts = (name: string, url?: string) =>
+  uptime?.[name] ? uptimeFacts(uptime[name]) : url ? [new URL(url).host] : [];
 ---
 
 <Base page={PAGES.fleet}>
@@ -78,7 +76,7 @@ const serviceFacts = (name: string, url?: string) => {
     />
     <ol class="on-view">
       {machines.map((m) => (
-        <li data-facet-item {...ROLES.attrs(m)}>
+        <li {...ROLES.item(m)}>
           <Row href={machinePath(m)}>
             <span class="block">
               <span class="display text-lg">{m.name}</span>
@@ -182,10 +180,6 @@ const serviceFacts = (name: string, url?: string) => {
     </div>
   </section>
 </Base>
-
-<script>
-  import "@lib/facets";
-</script>
 
 <script>
   import { showStatus } from "@lib/status";

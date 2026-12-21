@@ -1,10 +1,15 @@
 import type { SitePage } from "@data/pages";
-import { season } from "@lib/season";
 
 // how the site names and numbers things: the "no. N · …" kickers on pages
 // and og cards, document titles, and the zero-padded numbers ("007")
 
 export const ordinal = (n: number) => String(n).padStart(3, "0");
+
+// the collection label: "ss" for january–june, "fw" for july–december
+function season(date: Date): string {
+  const half = date.getUTCMonth() < 6 ? "ss" : "fw";
+  return `${half}${String(date.getUTCFullYear()).slice(-2)}`;
+}
 
 export function kicker(
   page: SitePage,

@@ -14,7 +14,7 @@ import { inlineJson } from "@lib/inline";
 import { OG_SIZE } from "@lib/og";
 import { FEEDS, pageCardPath } from "@lib/routes";
 
-import { skyAttributes, skyInputs } from "@lib/sky";
+import { skyAttributes } from "@lib/sky";
 
 interface Props {
   page: SitePage;
@@ -86,7 +86,7 @@ const structuredData = published
 <html
   lang="en"
   style={paletteStyles}
-  {...skyAttributes(Astro.locals.today.at, skyInputs(Astro.locals.calendar))}
+  {...skyAttributes(Astro.locals.today.sky)}
 >
   <head>
     <meta charset="utf-8" />
