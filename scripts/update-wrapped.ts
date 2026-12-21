@@ -1,13 +1,9 @@
-// writes src/data/wrapped/<year>.json for /listening/<year>: the year's top
-// artists, tracks and albums, its hours and months, and totals, from every
-// play in both teal collections. `just wrapped` does this year; pass a year
-// for an older one.
+// writes src/data/wrapped/<year>.json from every play in both teal
+// collections. `just wrapped` does this year; pass a year for an older one.
 //
-// the year's plays are cached in .cache/wrapped/<year> (the weekly job keeps
-// that folder between runs) along with the newest record read from each
-// collection, so a run only reads records written since the last one. a cold
-// cache reads both collections once, which takes a few minutes. if the pds
-// fails partway, nothing is written.
+// plays are cached in .cache/wrapped/<year> with the newest record read from
+// each collection, so a run only reads what's new; a cold cache takes a few
+// minutes. if the pds fails partway, nothing is written.
 import {
   fetchNewRecords,
   playsByMonth,

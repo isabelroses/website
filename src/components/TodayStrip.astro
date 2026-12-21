@@ -6,9 +6,7 @@ import TodayScript from "@components/TodayScript.astro";
 import TonightMoon from "@components/TonightMoon.astro";
 import { todayHook } from "@lib/today";
 
-// the craft page's today, in one row for the home page: the card of the day,
-// tonight's moon and the next sabbat: the page's today, until TodayScript
-// asks again with the visitor's own date
+// the craft page's today in one row, for the home page
 const t = Astro.locals.today;
 ---
 

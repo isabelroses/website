@@ -2,11 +2,9 @@ import { PAGES } from "@data/pages";
 import type { EYE_ICON } from "@lib/favicon";
 
 // the sky the site dresses for: the season tints the paper, a full or new
-// moon changes the light, and a sabbat gets a note in the nav. Base renders
-// the build day's sky (skyAttributes), and SkyHead's script redoes it with the
-// visitor's own date before first paint from this same skyAt and dressSky:
-// SkyHead inlines their source, so neither may reach outside itself.
-// everything they use comes in through their arguments
+// moon changes the light, a sabbat gets a note in the nav. SkyHead inlines
+// skyAt and dressSky to redo the build day's sky with the visitor's date, so
+// they may use nothing but their arguments
 
 export type Season = "spring" | "summer" | "autumn" | "winter";
 export type MoonMood = "full" | "new" | "";
@@ -32,14 +30,16 @@ const SEASON_BY_MONTH: Season[] = [
   "winter",
 ];
 
-// the wheel of the year: the eight sabbats, by their usual northern dates.
-// the solstices and equinoxes drift by a day year to year; these are the
-// days they land on most often
-interface Sabbat {
+// a sabbat's name and its 1-based month and day
+export interface SabbatDay {
   name: string;
-  // 1-based month and day
   month: number;
   day: number;
+}
+
+// the eight sabbats on their usual northern dates; lib/ephemeris moves the
+// solstices and equinoxes to the day they really land on
+interface Sabbat extends SabbatDay {
   line: string;
 }
 
@@ -106,23 +106,13 @@ export const nextSabbat = <S extends SabbatDay>(
       (s.month === date.getMonth() + 1 && s.day >= date.getDate()),
   ) ?? sabbats[0];
 
-// a sabbat's name and the day it falls on
-export interface SabbatDay {
-  name: string;
-  month: number;
-  day: number;
-}
-
-// the sky's dates as they really fall, worked out at build time
-// (lib/ephemeris) and handed to everything that needs a date: this year's
-// sabbats, the four on a solstice or equinox on their real days, and the
-// marked moons ahead, each with its exact moment in ms
+// the sky's real dates, from lib/ephemeris at build time: this year's
+// sabbats and the marked moons ahead, each moon's `at` in ms
 export interface SkyCalendar {
   sabbats: SabbatDay[];
   moons: { name: string; at: number }[];
 }
 
-// what skyAt reads: the cycle, each month's season and the sabbats' dates
 export interface SkyInputs {
   knownNew: number;
   synodic: number;
@@ -130,7 +120,6 @@ export interface SkyInputs {
   sabbats: readonly SabbatDay[];
 }
 
-// skyAt's inputs, with the calendar's sabbat days
 export const skyInputs = ({ sabbats }: SkyCalendar): SkyInputs => ({
   knownNew: KNOWN_NEW_MOON,
   synodic: SYNODIC_DAYS,
@@ -138,7 +127,7 @@ export const skyInputs = ({ sabbats }: SkyCalendar): SkyInputs => ({
   sabbats,
 });
 
-// skyAt's inputs for reading the moon alone, with no sabbats to check
+// for reading the moon alone
 export const MOON_INPUTS = skyInputs({ sabbats: [], moons: [] });
 
 export interface SkyReading {
@@ -154,8 +143,7 @@ export interface SkyReading {
   sabbat: string;
 }
 
-// the sky over a local date: the one place the moon is worked out.
-// self-contained, since SkyHead inlines it
+// the sky over a local date: the one place the moon is worked out
 export function skyAt(date: Date, k: SkyInputs): SkyReading {
   const days = (date.getTime() - k.knownNew) / 86_400_000;
   const fraction = (((days % k.synodic) + k.synodic) % k.synodic) / k.synodic;
@@ -173,9 +161,8 @@ export function skyAt(date: Date, k: SkyInputs): SkyReading {
   };
 }
 
-// put a reading on the page: html's data-season, data-moon and data-sabbat
-// (a sabbat gets its note in the nav), and the eye in the tab, open as the
-// moon fills and shut on a new one. self-contained, since SkyHead inlines it
+// put a reading on html's data-season, data-moon and data-sabbat, and open
+// the eye in the tab as the moon fills
 export function dressSky(
   doc: Document,
   sky: SkyReading,
@@ -195,8 +182,7 @@ export function dressSky(
   if (icon) icon.href = eye.url.replaceAll(eye.lid, lid.toFixed(2));
 }
 
-// the same attributes dressSky sets, for the html Base renders on the build
-// day, so a visitor without scripts still gets a sky
+// dressSky's attributes for Base's html, so a page without scripts has a sky
 export function skyAttributes(date: Date, inputs: SkyInputs) {
   const sky = skyAt(date, inputs);
   return {
@@ -206,9 +192,8 @@ export function skyAttributes(date: Date, inputs: SkyInputs) {
   };
 }
 
-// the sky's notes in the nav: each shows only while html's data-<on> is its
-// `when`, by the rules SkyHead writes out. a full moon is drawn filled, a new
-// one an empty ring, a sabbat a wheel
+// the sky's notes in the nav: each shows while html's data-<on> is its
+// `when`, by the rules SkyHead writes
 export interface SkyNote {
   on: "moon" | "sabbat";
   when: string;

@@ -1,7 +1,6 @@
-// 30-day uptime and 7-day response time per service, from gatus, for the
-// weekly snapshot (scripts/update-uptime.ts). gatus answers these in plain
-// text and without cors headers, so the browser can't ask it; the weekly job
-// does. only relative imports: the script runs this under plain node
+// 30-day uptime and 7-day response time per service, from gatus. gatus sends
+// no cors headers here, so the weekly job asks, not the browser. only
+// relative imports: the script runs this under plain node
 
 import { ok } from "./http.ts";
 
@@ -18,9 +17,8 @@ export type Uptimes = Record<string, ServiceUptime>;
 
 const text = async (url: string) => (await (await ok(url)).text()).trim();
 
-// only the names given are read, so nothing the fleet page leaves out (the
-// media stack) ends up in the snapshot. a gatus that can't list its endpoints
-// fails the run, so a half-read snapshot is never written
+// only the names given are read, so the media stack never reaches the
+// snapshot. a gatus that can't list its endpoints fails the run
 export async function fetchUptime(
   names: string[],
 ): Promise<{ services: Uptimes; warnings: string[] }> {

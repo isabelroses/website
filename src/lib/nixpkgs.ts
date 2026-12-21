@@ -1,8 +1,6 @@
-// my nixpkgs record, gathered from github once a week: the packages and
-// modules that name me as a maintainer, my recent merged prs and how many
-// were merged each month (scripts/update-nixpkgs.ts), and the lifetime
-// counts of reviews and merges (scripts/update-stars.ts). only relative
-// imports: the scripts run this under plain node
+// my nixpkgs record from github: maintained packages and modules, merged prs
+// by month, and lifetime review and merge counts. only relative imports: the
+// scripts run this under plain node
 
 import { githubHeaders, githubUrl, ok, readEach } from "./http.ts";
 
@@ -22,8 +20,7 @@ export const MERGED_PRS = `https://github.com/${REPO}/pulls?q=${encodeURICompone
 
 export type Counts = Partial<Record<keyof typeof SEARCHES, number>>;
 
-// one search per number. one github won't answer keeps its last value rather
-// than dropping to nothing
+// one search per number; one that fails keeps its last value
 export async function fetchCounts(
   previous: Counts,
   token?: string,

@@ -13,9 +13,8 @@ import {
   type PlayRecord,
 } from "@lib/plays";
 
-// everything the now-playing card and the recent list show, resolved from
-// one status request and one play-list request per page. the longer view
-// ("on repeat") is a weekly snapshot: see scripts/update-listening.ts
+// what the now-playing card and the recent list show, from one status and
+// one play-list request per page
 
 // remote json is checked before use; a malformed response counts as a failed
 // one. valibot rather than zod: this runs in the browser on every page with
@@ -160,9 +159,8 @@ export async function listening({
   return { state, track, recent: recentTracks, copy: copyFor(state, track) };
 }
 
-// back-to-back plays from one album, as rows for the recent list: an album
-// played through is one row, not six near-identical ones, its editions
-// counted as one album (lib/plays). at most `rows`
+// back-to-back plays from one album as one row of the recent list, at most
+// `rows` rows
 export function groupByAlbum(tracks: Track[], rows: number): Track[][] {
   const key = (t: Track) => albumKey(t.album, t.firstArtist);
   const out: Track[][] = [];

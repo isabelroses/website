@@ -1,7 +1,6 @@
-// every json file the update scripts write into src/data, by name, with the
-// shape it holds. the scripts write through this (scripts/lib/snapshot.ts)
-// and the site reads through it (lib/snapshot.ts), so what's written is what's
-// read back. types only, from relative paths: the scripts run under plain node
+// every json file the update scripts write into src/data, by name and shape:
+// the scripts write through it and the site reads through it. types only,
+// from relative paths: the scripts run under plain node
 import type { CovenPost } from "./coven.ts";
 import type { Fleet } from "./fleet.ts";
 import type { ListeningSummary } from "./listening-stats.ts";
@@ -10,8 +9,7 @@ import type { Stars } from "./stars.ts";
 import type { Uptimes } from "./uptime.ts";
 import type { Wrapped } from "./wrapped.ts";
 
-// the weekly snapshots: each also carries `until`, when it was taken, so the
-// site can tell a stale one. lib/snapshot decides what each does once stale
+// the weekly snapshots: each also carries `until`, when it was taken
 export interface Snapshots {
   coven: { posts: CovenPost[] };
   uptime: { services: Uptimes };

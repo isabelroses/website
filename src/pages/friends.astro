@@ -12,7 +12,6 @@ import { formatDate } from "@lib/format";
 import { SNAPSHOTS } from "@lib/snapshot";
 
 const site = Astro.site!.origin;
-// friends' newest posts, gathered weekly from their feeds (just coven)
 const lately = SNAPSHOTS.coven?.posts ?? [];
 // the circle: members sit on two ellipses around the sigil, wider than tall
 // since the badges are. the outer ring takes most of them; the inner one is

@@ -7,11 +7,9 @@ import {
   type SpreadCard,
 } from "tarot-spread-sdk";
 
-// what the wider world says about the cards, beside the site's own reading:
-// tarot-spread-sdk's meanings for each card, and its narration of a
-// three-card spread. its cards share the site's slugs ("three-of-cups"), so
-// a slug finds its card. no astro imports, so the spread can run it in the
-// browser
+// tarot-spread-sdk's meanings for each card and its narration of a spread,
+// beside the site's own reading. its cards share the site's slugs. no astro
+// imports: the spread runs this in the browser
 
 const REPO = "https://github.com/mamta-epili/tarot-spread-sdk";
 
@@ -39,7 +37,6 @@ export interface UsualReading {
   reversed: string;
 }
 
-// one card's usual reading, for its page
 export function usualReading(slug: string): UsualReading {
   const { keywords, meanings } = sdkCard(slug);
   return {
@@ -53,10 +50,9 @@ export function usualReading(slug: string): UsualReading {
 // site's spread
 const TIMELINE = getSpreadDefinition("timeline");
 
-// the three-card spread as the sdk narrates it, given the cards the page
-// dealt, so both read the same spread. compacted: each card down to its
-// place and first few words, then its read of the whole, then its advice
-// without the affirmation it ends on
+// the sdk's narration of the dealt spread, compacted: each card's place and
+// first words, its read of the whole, and its advice minus the closing
+// affirmation
 export function usualSpread(
   dealt: { slug: string; reversed: boolean }[],
 ): string[] {

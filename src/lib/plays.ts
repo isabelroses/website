@@ -1,7 +1,6 @@
-// what a play is, and how plays are named, told apart and fetched: one home
-// for every identity rule (song, album, artist, release) and the plays url,
-// shared by the live now-playing code, the weekly counts and the cover
-// lookup. no imports: the scripts run this under plain node
+// what a play is and how plays are told apart: every identity rule (song,
+// album, artist, release) in one place. no imports: the scripts run this
+// under plain node
 
 export interface PlayRecord {
   trackName?: string;
@@ -49,11 +48,9 @@ export const songKey = (title: string, artist: string) =>
 // replay can't start sooner than this after the last one
 const RESCROBBLE_MS = 120_000;
 
-// every play once: the same song again within RESCROBBLE_MS of the last play
-// kept is a re-scrobble. measured from the kept play, not the one just
-// dropped, so a short song on repeat isn't folded into one long run. with no
-// timestamps to compare (e.g. a live status), any back-to-back repeat is
-// treated as one
+// every play once: the same song again within RESCROBBLE_MS of the last kept
+// play is a re-scrobble. with no timestamps (a live status), any back-to-back
+// repeat is one
 export function collapse<T>(
   items: T[],
   key: (item: T) => string,
@@ -73,8 +70,7 @@ export function collapse<T>(
   return out;
 }
 
-// albums by name and first artist, so the deluxe and standard editions of one
-// record are one album, wherever albums are grouped or counted
+// albums by name and first artist, so deluxe and standard editions are one
 export const albumKey = (album: string, artist: string) =>
   `${norm(artist)}|${norm(baseTitle(album))}`;
 

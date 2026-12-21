@@ -2,9 +2,8 @@ import { Feed, type Item } from "feed";
 import sanitizeHtml from "sanitize-html";
 import { AUTHOR } from "@data/site";
 
-// one of the site's atom feeds (the writing, the collection) as its route's
-// response. `link` is the page the feed follows and `path` the feed's own,
-// both site paths
+// one of the site's atom feeds as its route's response. `link` is the page
+// it follows and `path` its own, both site paths
 export function atomFeed(
   site: URL,
   meta: {

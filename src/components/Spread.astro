@@ -8,10 +8,9 @@ import { cardArt } from "@lib/card-art";
 import { cardPath } from "@lib/routes";
 import { READING_CREDIT } from "@lib/usual-reading";
 
-// a three-card reading from the whole deck, majors and minors together. each
-// card can come up reversed, and then it's read reversed and its art turned
-// over; under the three, the usual reading of them together. the art is
-// sized as on the card pages, so it's the same files
+// a three-card reading from the whole deck; a reversed card is read reversed
+// and its art turned. the art is sized as on the card pages, so it's the same
+// files
 const POSITIONS = ["what's behind you", "where you stand", "what's ahead"];
 
 const deck = await Promise.all(

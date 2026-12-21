@@ -1,14 +1,12 @@
-// cover art for a play or a record: where to look, and in what order. the
-// now-playing card and the recent list try it in the browser, the weekly
-// scripts once ahead of time. only relative imports: the scripts run this
-// under plain node
+// where to look for cover art, and in what order: the browser tries it live,
+// the weekly scripts once ahead of time. only relative imports: the scripts
+// run this under plain node
 import * as v from "valibot";
 import { ok } from "./http.ts";
 import { baseTitle, norm, releaseMbid } from "./plays.ts";
 
-// what a cover is looked for by: the musicbrainz release when the play names
-// one, and the artist and title for a search. a song is searched as a song,
-// so a single finds its own art
+// what a cover is looked for by. a song is searched as a song, so a single
+// finds its own art
 export interface Release {
   mbid?: string;
   artist: string;
@@ -55,9 +53,8 @@ async function itunesUrl(
   );
 }
 
-// where a cover might be, best first: the archive's, then itunes'. each is
-// only asked for when the one before has failed, so a release the archive has
-// never costs an itunes search
+// where a cover might be, best first; each is only asked once the one before
+// has failed
 function coverSources(release: Release, size: CoverSize) {
   return [
     ...(release.mbid ? [async () => archiveUrl(release.mbid!, size)] : []),
@@ -65,7 +62,6 @@ function coverSources(release: Release, size: CoverSize) {
   ];
 }
 
-// the next place to try, or undefined once there's nowhere left
 async function nextSource(sources: (() => Promise<string | undefined>)[]) {
   for (let source = sources.shift(); source; source = sources.shift()) {
     const url = await source().catch(() => undefined);

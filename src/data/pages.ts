@@ -18,9 +18,8 @@ export type StripGroup = (typeof STRIP_GROUPS)[number];
 export interface SitePage {
   key: PageKey;
   num: number;
-  // its group on the strip up top: home to start, the making side, the
-  // living side, then support to end.
-  // pages without one are in the eye's index only
+  // its group on the strip up top; pages without one are in the eye's
+  // index only
   strip?: StripGroup;
   // false keeps it out of the eye's index of pages (the 404)
   index?: false;

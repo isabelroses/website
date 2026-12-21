@@ -1,6 +1,5 @@
-// how the update scripts read and write json. every weekly snapshot is
-// src/data/<name>.json with `until` (when it was true) first, so pages can
-// tell a stale one: src/lib/snapshot.ts decides what each does once stale
+// how the update scripts read and write json. each weekly snapshot starts
+// with `until`, when it was true
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -36,8 +35,7 @@ export async function writeJson(
 const DATA = new URL("../../src/data/", import.meta.url);
 const data = (name: string) => new URL(`${name}.json`, DATA);
 
-// each file's name and shape come from src/lib/snapshot-kinds, which the
-// site reads them back with
+// names and shapes from src/lib/snapshot-kinds
 export const readData = <K extends keyof DataFiles>(name: K) =>
   readJson<DataFiles[K]>(data(name));
 export const writeData = <K extends keyof DataFiles>(

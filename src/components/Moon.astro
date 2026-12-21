@@ -2,8 +2,7 @@
 import TonightMoon from "@components/TonightMoon.astro";
 import { slotText, todayHook } from "@lib/today";
 
-// the page's moon: tonight's phase and the next full or new moon, both off
-// the page's today; the page's today script swaps in the visitor's
+// tonight's phase and the next full or new moon
 const t = Astro.locals.today;
 const text = slotText(t);
 ---

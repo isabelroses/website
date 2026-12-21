@@ -5,10 +5,8 @@ import { EYE_ICON } from "@lib/favicon";
 import { inlineJson } from "@lib/inline";
 import { SKY_NOTES, dressSky, skyAt, skyInputs, type Season } from "@lib/sky";
 
-// the sky's part of the head: the eye in the tab, a script that dresses the
-// page for the visitor's own sky before first paint, and the rules that turn
-// that sky into grounds and nav notes. Base puts the build day's sky on html
-// (skyAttributes) for anyone without scripts
+// the sky's part of the head: the eye in the tab, the script that dresses
+// the page for the visitor's sky before first paint, and its rules
 
 // data/brand can't import Season (astro.config reads it), so it's held to
 // every season here
@@ -21,7 +19,6 @@ const styles = [
   ),
   // the new moon comes after the seasons, so it wins
   `html[data-moon="new"]{--sky-dark:${NEW_MOON_DARK}}`,
-  // each note shows only while the sky it names is out
   `[data-sky-note]{display:none}`,
   ...SKY_NOTES.map(
     ({ on, when }) =>

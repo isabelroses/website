@@ -50,9 +50,7 @@ const DESCRIPTIONS: Record<string, string> = {
 };
 
 // the only services that may be published, by fleet.toml key, and how each
-// reads on the page. a service needs an entry here to be published at all,
-// so giving one a label publishes it: anything new stays off until it is
-// added here on purpose
+// reads: anything new stays off the page until it's given a label here
 const SERVICE_LABELS: Record<string, string> = {
   "isabelroses-website": "this website",
   forgejo: "forgejo git",
@@ -83,7 +81,7 @@ const SERVICE_LABELS: Record<string, string> = {
   cloudflared: "cloudflare tunnel",
 };
 
-export const ALLOW = new Set(Object.keys(SERVICE_LABELS));
+const ALLOW = new Set(Object.keys(SERVICE_LABELS));
 
 // gatus endpoint name -> the fleet.toml service that provides it
 const ALIASES: Record<string, string> = {
@@ -97,9 +95,8 @@ const ALIASES: Record<string, string> = {
   smtp: "mailserver",
 };
 
-// a public service goes by its gatus name, and a machine's services by their
-// fleet.toml keys; most are the same, the aliases above aren't. these are the
-// only places the two are told apart
+// public services go by gatus name, a machine's by fleet.toml key; these are
+// the only places the two are told apart
 
 // the fleet.toml key behind a gatus endpoint
 export const serviceKey = (gatusName: string) =>
@@ -115,9 +112,8 @@ const MAIL = new Set(["webmail", "imap", "smtp"]);
 export const serviceLabel = (gatusName: string) =>
   MAIL.has(gatusName) ? gatusName : keyLabel(serviceKey(gatusName));
 
-// gatus checks the allow-list keeps off the page, so a new service that
-// gatus watches doesn't go missing from /fleet without anyone noticing.
-// the media stack is left out: it's hidden on purpose and stays quiet
+// gatus checks the allow-list keeps off the page (the media stack aside), so
+// a newly watched service doesn't go missing unnoticed
 export const unpublished = (endpoints: GatusEndpoint[]): string[] =>
   endpoints
     .map((e) => ({ name: e.name, key: serviceKey(e.name) }))

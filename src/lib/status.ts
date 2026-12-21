@@ -61,8 +61,7 @@ const fetchStatuses = (origin: string) =>
         .catch(() => null)
     : Promise.resolve(null);
 
-// in the browser: ask gatus, then fill the markup above, or show the
-// fallback when nothing came back
+// in the browser: ask gatus, then fill the markup above or show the fallback
 export async function showStatus(root: ParentNode, origin: string) {
   const { states, checkedAt } = readStatuses(await fetchStatuses(origin));
   if (fillDots(root, states) === 0) {

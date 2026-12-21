@@ -17,10 +17,6 @@ import { MAIN_PHASES, moonPath, type MainPhase } from "@lib/moon";
 import { SABBATS } from "@lib/sky";
 import { formatDate } from "@lib/format";
 
-// the page's day and its sky calendar (the middleware's, so the whole page
-// shares one clock): the moons as they really fall, and this year's wheel
-// with its solstices and equinoxes on their real days. TodayScript redoes
-// the day with the visitor's own date (lib/today-view)
 const { today: built, calendar } = Astro.locals;
 // how much of each moon's icon is lit. waxing lights the right side, waning
 // the left; the crescents are drawn a touch thinner than their date's moon,

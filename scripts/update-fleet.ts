@@ -20,7 +20,8 @@ const fleet = buildFleet(parse(await get("systems/fleet.toml")), endpoints);
 assertSafe(fleet);
 
 await writeData("fleet", fleet);
-// checked by gatus but not on the page: add them to ALLOW in src/lib/fleet.ts
+// checked by gatus but not on the page: give them a label in SERVICE_LABELS
+// (src/lib/fleet.ts) to publish them
 warn(unpublished(endpoints).map((name) => `not published: ${name}`));
 console.log(
   `fleet: ${fleet.machines.length} machines, ${fleet.services.length} public services`,

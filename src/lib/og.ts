@@ -8,9 +8,7 @@ import { kicker } from "@lib/identity";
 import { postKicker, type NumberedPost } from "@lib/posts";
 import { Resvg } from "@resvg/resvg-js";
 
-// every link preview card: what each says, and the png it's drawn as. the
-// endpoints at routes' postCardPath and pageCardPath only serve these, and
-// Base gives the size in its og meta tags
+// every link preview card: what it says, and the png it's drawn as
 
 export const OG_SIZE = { width: 1200, height: 630 };
 

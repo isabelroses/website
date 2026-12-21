@@ -1,6 +1,5 @@
-// counting plays: the listening summaries `just listening` and `just wrapped`
-// write, and reading plays back from the pds.
-// only relative imports: the script runs this under plain node
+// counting plays for `just listening` and `just wrapped`, and reading them
+// from the pds. only relative imports: the scripts run this under plain node
 
 import { findCover } from "./covers.ts";
 import { ok } from "./http.ts";
@@ -38,8 +37,7 @@ export interface AlbumStats {
   cover?: string;
 }
 
-// a stretch of listening summed up. the month on /listening and each wrapped
-// year are both one of these, written by `just listening` and `just wrapped`
+// a stretch of listening summed up: the month on /listening, or a wrapped year
 export interface ListeningSummary {
   totals: { plays: number; artists: number; albums: number };
   // plays in each local hour, 0–23
@@ -70,8 +68,7 @@ const TOP = {
   year: { artists: 10, tracks: 10, albums: 12 },
 };
 
-// the plays since `since`, each counted once, summed up for a month or a year.
-// albums keep a cover only when one is really there (see withCovers)
+// the plays since `since`, each counted once, summed up for a month or a year
 export async function summarise(
   plays: PlayRecord[],
   {
@@ -139,8 +136,8 @@ function topAlbums(heard: PlayRecord[], top: number): AlbumStats[] {
   return [...counts.values()].sort((a, b) => b.plays - a.plays).slice(0, top);
 }
 
-// asks once a week, so the page never shows a broken cover: an album keeps a
-// cover only when one is really there (lib/covers)
+// an album keeps a cover only when one is really there, so the page never
+// shows a broken one
 async function withCovers(albums: AlbumStats[]): Promise<AlbumStats[]> {
   return Promise.all(
     albums.map(async (album) => {

@@ -19,14 +19,12 @@ export interface MoonPhase {
   fraction: number;
 }
 
-// the phase by name, from skyAt's reading of the mean cycle
 export function moonPhase(date: Date): MoonPhase {
   const { step, fraction } = skyAt(date, MOON_INPUTS);
   return { name: PHASES[step], fraction };
 }
 
-// the moons worth marking, and where each falls in the cycle: the crescents
-// halfway between the new moon and the half moons
+// the moons worth marking, by where each falls in the cycle
 export const MAIN_PHASES = {
   "new moon": 0,
   "waxing crescent": 0.125,

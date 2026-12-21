@@ -1,4 +1,5 @@
 import type { Machine, Role, Zone } from "@lib/fleet";
+import { counted } from "@lib/format";
 
 // geometry for the /fleet drawing: machines grouped into zones, a tailnet
 // hub everything (but the installer iso) hangs off, and relay links
@@ -92,7 +93,7 @@ export function layoutTopology(
 export function topologyLabel(machines: Machine[]): string {
   const onTailnet = machines.filter((m) => m.role !== "iso");
   return [
-    `${onTailnet.length} machines on one tailnet: ${onTailnet
+    `${counted(onTailnet.length, "machine")} on one tailnet: ${onTailnet
       .map((m) => `${m.name} (${m.role}, ${m.zone})`)
       .join(", ")}.`,
     ...machines

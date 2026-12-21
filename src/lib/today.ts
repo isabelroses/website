@@ -4,19 +4,15 @@ import { formatDate } from "@lib/format";
 import { moonPath, moonPhase, type PhaseName } from "@lib/moon";
 import { nextSabbat, type SkyCalendar } from "@lib/sky";
 
-// what "today" is: the card of the day, its place in the deck, tonight's
-// moon, the next full or new moon and the next sabbat. the dates come from
-// the sky calendar (lib/ephemeris), so the server and the browser agree on
-// them. the middleware asks once a page for the build day (offset 0) and
-// puts it on Astro.locals; lib/today-view asks again with the visitor's own
-// date and offset and puts that on the page
+// what "today" is: the card of the day, tonight's moon, the next full or new
+// moon and the next sabbat. the middleware works it out for the build day,
+// lib/today-view again for the visitor's
 
 const DAY = 86_400_000;
 const MINUTE = 60_000;
 export const MOON_RADIUS = 10;
 
-// how many of the calendar's moons the craft page shows at once; the rest
-// are spares for the weeks between builds
+// moons the craft page shows at once; the calendar holds spares
 export const MOONS_SHOWN = 6;
 
 // A small integer mixer gives each local day its own stable draw without
@@ -29,15 +25,14 @@ function daySeed(day: number): number {
 }
 
 export interface Today {
-  // the moment it was asked for, which the moons ahead are counted from
+  // the moons ahead count from here
   at: Date;
   cardIndex: number;
   card: Card;
   moon: {
     name: PhaseName;
     path: string;
-    // whichever of the full and new moons comes first; none once the
-    // calendar's moons have all passed
+    // the next full or new moon; none once the calendar runs out
     next?: { name: string; date: Date };
   };
   // the next sabbat's name, today's on the day
@@ -49,7 +44,6 @@ export function today(
   calendar: SkyCalendar,
   offsetMinutes = 0,
 ): Today {
-  // one stable, shuffled-feeling card per local day
   const days = Math.floor((date.getTime() - offsetMinutes * MINUTE) / DAY);
   const cardIndex = daySeed(days) % MAJOR_ARCANA.length;
   const phase = moonPhase(date);
@@ -71,9 +65,7 @@ export function today(
   };
 }
 
-// the page's side of today: every hook lib/today-view looks for, so the
-// markup and the script that refills it share one set of names. a slot's
-// text is refilled; the rest mark what the script relights
+// the hooks lib/today-view refills, named once for it and the markup
 export type TodaySlot = FaceSlot | "moon.name" | "moon.next" | "sabbat";
 
 export const TODAY_ATTR = {
@@ -95,7 +87,6 @@ export const todayHook = {
   sabbatRow: (name: string) => ({ [TODAY_ATTR.sabbatRow]: name }),
 };
 
-// the text for each slot
 export const slotText = ({
   card,
   moon,
@@ -109,8 +100,7 @@ export const slotText = ({
   sabbat,
 });
 
-// whether a hook is today's: the lit card in the deck, the lit sabbat on the
-// wheel. the one rule the server's markup and the browser's refill share
+// whether a card or sabbat is today's, for the markup and the refill alike
 export const isToday = {
   card: (t: Today, index: number) => index === t.cardIndex,
   sabbat: (t: Today, name: string) => name === t.sabbat,

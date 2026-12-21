@@ -83,11 +83,14 @@ function fillCard(card: HTMLAnchorElement, { copy, track }: Listening) {
   if (track) showArt(card, track);
 }
 
+// the biggest unit a stretch of time fills, seconds at the least
+const unitFor = (seconds: number) =>
+  relativeUnits.find(({ duration }) => Math.abs(seconds) >= duration) ??
+  relativeUnits.at(-1)!;
+
 function relativeAge(timestamp: number, now = Date.now()) {
   const seconds = (timestamp - now) / 1000;
-  const { unit, duration } =
-    relativeUnits.find(({ duration }) => Math.abs(seconds) >= duration) ??
-    relativeUnits.at(-1)!;
+  const { unit, duration } = unitFor(seconds);
   return new Intl.RelativeTimeFormat("en", { numeric: "auto" }).format(
     Math.round(seconds / duration),
     unit,
@@ -97,9 +100,7 @@ function relativeAge(timestamp: number, now = Date.now()) {
 function compactAge(timestamp: number, now = Date.now()) {
   const seconds = (now - timestamp) / 1000;
   if (Math.abs(seconds) < 60) return "now";
-  const { abbreviation, duration } = relativeUnits.find(
-    ({ duration }) => Math.abs(seconds) >= duration,
-  )!;
+  const { abbreviation, duration } = unitFor(seconds);
   const amount = Math.round(Math.abs(seconds) / duration);
   return seconds >= 0
     ? `${amount}${abbreviation} ago`

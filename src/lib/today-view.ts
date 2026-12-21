@@ -10,15 +10,11 @@ import {
   type Today,
 } from "@lib/today";
 
-// puts the visitor's own day on a page, over the build day's: every slot
-// (the card of the day's face, the moon, the next sabbat), the moon drawing,
-// the link to today's card, today's card lit in the deck, the moons still
-// ahead, and the next sabbat lit on the wheel. the hooks are lib/today's
+// puts the visitor's own today on a page, over the build day's
 
-// the sky calendar the page was built with, which TodayScript writes out
+// the page's sky calendar, written out by TodayScript
 const CALENDAR_SELECTOR = "script[data-sky-calendar]";
 
-// the visitor's today, from their clock and the page's calendar
 export function showVisitorToday(doc: Document) {
   const json = doc.querySelector(CALENDAR_SELECTOR)?.textContent;
   if (!json) return;

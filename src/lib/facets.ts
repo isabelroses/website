@@ -17,8 +17,7 @@ function wireFacets(scope: HTMLElement) {
   const nav = scope.querySelector<HTMLElement>("[data-facet]");
   if (!nav) return;
   const links = nav.hasAttribute("data-facet-links");
-  // links that aren't in place are just links: the page they go to is the
-  // filtered list
+  // plain links: the page they go to is the filtered list
   if (links && !nav.hasAttribute("data-in-place")) return;
 
   const noun = scope.dataset.facets ?? "items";

@@ -9,12 +9,9 @@ import { formatDate } from "@lib/format";
 import type { DataFiles, Snapshot } from "@lib/snapshot-kinds";
 import type { Wrapped } from "@lib/wrapped";
 
-// what the update scripts wrote (listening, uptime, github numbers, the
-// fleet, each year's wrapped), typed by lib/snapshot-kinds, which the
-// scripts write through. the weekly snapshots each carry `until`, when they
-// were taken. pages read them only from here, so what a stale one does is
-// decided once, below, not on each page that shows it. site only: the
-// scripts read their own files back through scripts/lib/snapshot
+// what the update scripts wrote, typed by lib/snapshot-kinds. pages read it
+// only from here, so what a stale snapshot does is decided once, below.
+// site only: the scripts read their files back through scripts/lib/snapshot
 
 // a weekly job that's missed six weeks has stopped; past this, a snapshot
 // isn't passed off as current

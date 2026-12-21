@@ -1,6 +1,5 @@
-// "lately in the coven" on /friends: each friend's newest post, found through
-// their site's own feed, once a week (scripts/update-coven.ts). a feed that
-// doesn't parse just leaves that friend out
+// "lately in the coven" on /friends: each friend's newest post, from their
+// site's own feed. a feed that doesn't parse leaves that friend out
 
 import { getElementsByTagName, textContent } from "domutils";
 import { parseDocument } from "htmlparser2";
