@@ -1,12 +1,12 @@
 {
-  "until": "2026-12-15T00:05:49.214Z",
+  "until": "2026-12-21T08:19:05.112Z",
   "stars": {
-    "isabelroses/dotfiles": 459,
-    "catppuccin/nix": 776,
+    "isabelroses/dotfiles": 462,
+    "catppuccin/nix": 777,
     "isabelroses/lix-diff": 58,
-    "isabelroses/izrss": 60,
+    "isabelroses/izrss": 61,
     "isabelroses/nixpkgs-prs-bot": 9,
-    "charm-community/freeze.nvim": 89,
+    "charm-community/freeze.nvim": 88,
     "isabelroses/website": 30
   }
 }

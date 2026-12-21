@@ -1,42 +1,11 @@
 {
-  "until": "2026-12-15T00:06:06.389Z",
+  "until": "2026-12-21T08:19:16.174Z",
   "year": 2026,
   "from": "2026-01-01T00:00:03.000Z",
   "complete": false,
-  "totals": {
-    "plays": 56647,
-    "artists": 2428,
-    "albums": 5625
-  },
-  "hours": [
-    1964,
-    1339,
-    875,
-    656,
-    508,
-    340,
-    318,
-    464,
-    884,
-    1888,
-    3156,
-    3812,
-    4106,
-    4173,
-    3836,
-    3669,
-    3636,
-    3533,
-    3506,
-    3338,
-    3139,
-    3032,
-    2449,
-    2026
-  ],
   "months": [
     3948,
-    5192,
+    5195,
     4912,
     4098,
     3979,
@@ -45,45 +14,76 @@
     4040,
     2870,
     5547,
-    7100,
-    2818
+    7103,
+    3778
+  ],
+  "totals": {
+    "plays": 57613,
+    "artists": 2481,
+    "albums": 5740
+  },
+  "hours": [
+    1964,
+    1339,
+    876,
+    656,
+    508,
+    347,
+    354,
+    521,
+    958,
+    1971,
+    3227,
+    3857,
+    4169,
+    4217,
+    3890,
+    3711,
+    3708,
+    3605,
+    3576,
+    3413,
+    3204,
+    3064,
+    2452,
+    2026
   ],
   "artists": [
     {
       "artist": "Destroy Boys",
-      "plays": 1326
+      "plays": 1334
     },
     {
       "artist": "Nirvana",
-      "plays": 1272
+      "plays": 1276
     },
     {
       "artist": "Deftones",
       "plays": 873
     },
     {
-      "artist": "HAARPER",
-      "plays": 663
+      "artist": "VIOLENT VIRA",
+      "plays": 670
     },
     {
-      "artist": "VIOLENT VIRA",
-      "plays": 662
+      "artist": "HAARPER",
+      "plays": 670
     },
     {
       "artist": "Aberdeen is Dead",
-      "plays": 566
+      "plays": 572
     },
     {
       "artist": "The Smiths",
-      "plays": 547
+      "plays": 557
+    },
+    {
+      "artist": "Paramore",
+      "plays": 543
     },
     {
       "artist": "The Cure",
       "plays": 542
-    },
-    {
-      "artist": "Paramore",
-      "plays": 540
     },
     {
       "artist": "Weezer",
@@ -99,12 +99,12 @@
     {
       "track": "Drink",
       "artist": "Destroy Boys",
-      "plays": 125
+      "plays": 127
     },
     {
-      "track": "There Is a Light That Never Goes Out - Take 1",
+      "track": "There Is a Light That Never Goes Out",
       "artist": "The Smiths",
-      "plays": 101
+      "plays": 103
     },
     {
       "track": "Heart-Shaped Box",
@@ -112,19 +112,19 @@
       "plays": 97
     },
     {
-      "track": "Come As You Are",
+      "track": "Come As You Are - Remastered",
       "artist": "Nirvana",
-      "plays": 94
+      "plays": 95
+    },
+    {
+      "track": "Black Hole Sun",
+      "artist": "Soundgarden",
+      "plays": 93
     },
     {
       "track": "In Bloom",
       "artist": "Nirvana",
       "plays": 93
-    },
-    {
-      "track": "Black Hole Sun",
-      "artist": "Soundgarden",
-      "plays": 92
     },
     {
       "track": "Loser",
@@ -146,21 +146,21 @@
     {
       "album": "Nevermind",
       "artist": "Nirvana",
-      "plays": 628,
+      "plays": 630,
       "mbid": "201d5e28-2de4-4e6f-830a-d55c98e57641",
       "cover": "https://coverartarchive.org/release/201d5e28-2de4-4e6f-830a-d55c98e57641/front-250"
     },
     {
       "album": "Open Mouth, Open Heart",
       "artist": "Destroy Boys",
-      "plays": 436,
+      "plays": 438,
       "mbid": "0ea82f12-513a-4ffc-b6b6-26d8ce0c0e47",
       "cover": "https://coverartarchive.org/release/0ea82f12-513a-4ffc-b6b6-26d8ce0c0e47/front-250"
     },
     {
       "album": "Maggot",
       "artist": "Dazey and the Scouts",
-      "plays": 366,
+      "plays": 367,
       "mbid": "3d014a5a-bbdd-4634-b5ee-870e969924fb",
       "cover": "https://coverartarchive.org/release/3d014a5a-bbdd-4634-b5ee-870e969924fb/front-250"
     },
@@ -180,23 +180,30 @@
     {
       "album": "Make Room",
       "artist": "Destroy Boys",
-      "plays": 279,
+      "plays": 280,
       "mbid": "d0fd0cce-1803-4829-94ab-26b0768a885c",
       "cover": "https://coverartarchive.org/release/d0fd0cce-1803-4829-94ab-26b0768a885c/front-250"
     },
     {
       "album": "Lover of a Ghost",
       "artist": "VIOLENT VIRA",
-      "plays": 271,
+      "plays": 278,
       "mbid": "594563b5-0fc0-4a2f-92b6-9508e274c14d",
       "cover": "https://coverartarchive.org/release/594563b5-0fc0-4a2f-92b6-9508e274c14d/front-250"
     },
     {
       "album": "The Queen Is Dead",
       "artist": "The Smiths",
-      "plays": 241,
+      "plays": 244,
       "mbid": "3d019ff4-f7ac-4afe-b8ce-e4a597d2122f",
-      "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/1a/e8/70/1ae870c3-b402-096b-c4c4-8022af5a2ed9/745099189662.jpg/250x250bb.jpg"
+      "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/1a/e8/70/1ae870c3-b402-096b-c4c4-8022af5a2ed9/745099189662.jpg/250x250bb.webp"
+    },
+    {
+      "album": "Bliss",
+      "artist": "Aberdeen is Dead",
+      "plays": 223,
+      "mbid": "5a15341d-c423-4a2e-a7ab-88dabf2fa0a2",
+      "cover": "https://coverartarchive.org/release/5a15341d-c423-4a2e-a7ab-88dabf2fa0a2/front-250"
     },
     {
       "album": "Around the Fur",
@@ -210,14 +217,7 @@
       "artist": "The Smashing Pumpkins",
       "plays": 221,
       "mbid": "17998116-379e-488c-b1c5-ef3b386294fa",
-      "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/ba/91/42/ba9142ca-ec53-2d22-1783-4c1b41131615/196925534048.png/250x250bb.jpg"
-    },
-    {
-      "album": "Bliss",
-      "artist": "Aberdeen is Dead",
-      "plays": 220,
-      "mbid": "5a15341d-c423-4a2e-a7ab-88dabf2fa0a2",
-      "cover": "https://coverartarchive.org/release/5a15341d-c423-4a2e-a7ab-88dabf2fa0a2/front-250"
+      "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/12/eb/3d/12eb3dce-1431-9999-c23d-fe7d5a3f7f59/198588548592.jpg/250x250bb.webp"
     },
     {
       "album": "Collide With the Sky",
