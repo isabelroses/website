@@ -1,5 +1,5 @@
 {
-  "until": "2026-12-21T08:19:16.174Z",
+  "until": "2026-12-21T13:57:45.816Z",
   "year": 2026,
   "from": "2026-01-01T00:00:03.000Z",
   "complete": false,
@@ -15,12 +15,12 @@
     2870,
     5547,
     7103,
-    3778
+    3873
   ],
   "totals": {
-    "plays": 57613,
-    "artists": 2481,
-    "albums": 5740
+    "plays": 57708,
+    "artists": 2486,
+    "albums": 5753
   },
   "hours": [
     1964,
@@ -31,12 +31,12 @@
     347,
     354,
     521,
-    958,
-    1971,
-    3227,
-    3857,
-    4169,
-    4217,
+    971,
+    1989,
+    3236,
+    3877,
+    4188,
+    4233,
     3890,
     3711,
     3708,
@@ -51,7 +51,7 @@
   "artists": [
     {
       "artist": "Destroy Boys",
-      "plays": 1334
+      "plays": 1335
     },
     {
       "artist": "Nirvana",
@@ -63,7 +63,7 @@
     },
     {
       "artist": "VIOLENT VIRA",
-      "plays": 670
+      "plays": 671
     },
     {
       "artist": "HAARPER",
@@ -71,7 +71,7 @@
     },
     {
       "artist": "Aberdeen is Dead",
-      "plays": 572
+      "plays": 574
     },
     {
       "artist": "The Smiths",
@@ -117,6 +117,11 @@
       "plays": 95
     },
     {
+      "track": "Loser",
+      "artist": "Beck",
+      "plays": 93
+    },
+    {
       "track": "Black Hole Sun",
       "artist": "Soundgarden",
       "plays": 93
@@ -125,11 +130,6 @@
       "track": "In Bloom",
       "artist": "Nirvana",
       "plays": 93
-    },
-    {
-      "track": "Loser",
-      "artist": "Beck",
-      "plays": 92
     },
     {
       "track": "Cherry Waves",
@@ -153,9 +153,8 @@
     {
       "album": "Open Mouth, Open Heart",
       "artist": "Destroy Boys",
-      "plays": 438,
-      "mbid": "0ea82f12-513a-4ffc-b6b6-26d8ce0c0e47",
-      "cover": "https://coverartarchive.org/release/0ea82f12-513a-4ffc-b6b6-26d8ce0c0e47/front-250"
+      "plays": 439,
+      "mbid": "0ea82f12-513a-4ffc-b6b6-26d8ce0c0e47"
     },
     {
       "album": "Maggot",
@@ -187,7 +186,7 @@
     {
       "album": "Lover of a Ghost",
       "artist": "VIOLENT VIRA",
-      "plays": 278,
+      "plays": 279,
       "mbid": "594563b5-0fc0-4a2f-92b6-9508e274c14d",
       "cover": "https://coverartarchive.org/release/594563b5-0fc0-4a2f-92b6-9508e274c14d/front-250"
     },
@@ -224,7 +223,7 @@
       "artist": "Pierce the Veil",
       "plays": 214,
       "mbid": "8ea81451-10e6-414a-9294-587c1e5b97fc",
-      "cover": "https://coverartarchive.org/release/8ea81451-10e6-414a-9294-587c1e5b97fc/front-250"
+      "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/ef/b2/25/efb22558-efbd-678b-c823-15a2072966c7/888880824196.jpg/250x250bb.webp"
     }
   ]
 }
