@@ -1,142 +1,142 @@
 {
-  "until": "2026-12-15T00:05:50.133Z",
+  "until": "2026-12-21T08:19:06.784Z",
   "days": 30,
   "totals": {
-    "plays": 5974,
-    "artists": 818,
-    "albums": 1737
+    "plays": 5184,
+    "artists": 852,
+    "albums": 1730
   },
   "hours": [
-    146,
-    134,
-    86,
-    47,
-    43,
-    57,
-    88,
-    160,
-    276,
-    396,
-    425,
-    356,
-    359,
-    407,
-    390,
-    290,
-    293,
-    393,
-    341,
-    268,
-    286,
-    297,
-    276,
-    160
+    59,
+    40,
+    20,
+    19,
+    42,
+    64,
+    124,
+    217,
+    350,
+    431,
+    416,
+    326,
+    339,
+    360,
+    345,
+    236,
+    255,
+    317,
+    261,
+    236,
+    253,
+    220,
+    177,
+    77
   ],
   "artists": [
     {
-      "artist": "Deftones",
-      "plays": 118
-    },
-    {
       "artist": "Destroy Boys",
-      "plays": 109
+      "plays": 89
     },
     {
       "artist": "Nirvana",
-      "plays": 96
-    },
-    {
-      "artist": "Tool",
-      "plays": 84
+      "plays": 70
     },
     {
       "artist": "VIOLENT VIRA",
-      "plays": 73
+      "plays": 67
+    },
+    {
+      "artist": "Cowboy Hunters",
+      "plays": 63
+    },
+    {
+      "artist": "Die Spitz",
+      "plays": 63
     }
   ],
   "tracks": [
     {
-      "track": "How Soon Is Now? - 2011 Remaster",
+      "track": "How Soon Is Now? - Single Edit; 2008 Remaster",
       "artist": "The Smiths",
-      "plays": 17
-    },
-    {
-      "track": "Smells Like Teen Spirit",
-      "artist": "Nirvana",
-      "plays": 15
-    },
-    {
-      "track": "Take Me Out",
-      "artist": "Franz Ferdinand",
       "plays": 15
     },
     {
       "track": "Creep",
       "artist": "Radiohead",
-      "plays": 14
+      "plays": 11
     },
     {
-      "track": "Say It Ain't So - Original Mix",
-      "artist": "Weezer",
-      "plays": 13
+      "track": "Smells Like Teen Spirit",
+      "artist": "Nirvana",
+      "plays": 11
+    },
+    {
+      "track": "Killshot - Slowed + Reverb",
+      "artist": "Magdalena Bay",
+      "plays": 11
+    },
+    {
+      "track": "Take Me Out",
+      "artist": "Franz Ferdinand",
+      "plays": 11
     }
   ],
   "albums": [
     {
       "album": "Nevermind",
       "artist": "Nirvana",
-      "plays": 49,
+      "plays": 39,
       "mbid": "201d5e28-2de4-4e6f-830a-d55c98e57641",
       "cover": "https://coverartarchive.org/release/201d5e28-2de4-4e6f-830a-d55c98e57641/front-250"
     },
     {
+      "album": "Lover of a Ghost",
+      "artist": "VIOLENT VIRA",
+      "plays": 34,
+      "mbid": "594563b5-0fc0-4a2f-92b6-9508e274c14d",
+      "cover": "https://coverartarchive.org/release/594563b5-0fc0-4a2f-92b6-9508e274c14d/front-250"
+    },
+    {
       "album": "Nuisance",
       "artist": "Babe Haven",
-      "plays": 36,
+      "plays": 34,
       "mbid": "f0f20a2a-60d8-4632-9021-802bfe94b867",
       "cover": "https://coverartarchive.org/release/f0f20a2a-60d8-4632-9021-802bfe94b867/front-250"
     },
     {
-      "album": "Superunknown",
-      "artist": "Soundgarden",
-      "plays": 35,
-      "mbid": "8fc75fbf-0651-4f13-8624-492bc84d2208",
-      "cover": "https://coverartarchive.org/release/8fc75fbf-0651-4f13-8624-492bc84d2208/front-250"
-    },
-    {
-      "album": "Who Let the Dogs Out",
-      "artist": "Lambrini Girls",
-      "plays": 35,
-      "mbid": "091e6f6a-cf0f-4d95-9985-0042bbc4a2d7",
-      "cover": "https://coverartarchive.org/release/091e6f6a-cf0f-4d95-9985-0042bbc4a2d7/front-250"
-    },
-    {
       "album": "A Million Knives",
       "artist": "The Velveteers",
-      "plays": 33,
+      "plays": 32,
       "mbid": "590a00e4-5506-4bee-9f98-db75781f5281",
       "cover": "https://coverartarchive.org/release/590a00e4-5506-4bee-9f98-db75781f5281/front-250"
     },
     {
-      "album": "Around the Fur",
-      "artist": "Deftones",
-      "plays": 32,
-      "mbid": "2148735a-d5d1-437b-b184-643bdf20656f",
-      "cover": "https://coverartarchive.org/release/2148735a-d5d1-437b-b184-643bdf20656f/front-250"
+      "album": "Niis World",
+      "artist": "Niis",
+      "plays": 28,
+      "mbid": "bd6ff593-0681-40f4-a7c0-8e58f9de09cb",
+      "cover": "https://coverartarchive.org/release/bd6ff593-0681-40f4-a7c0-8e58f9de09cb/front-250"
     },
     {
-      "album": "Ænima",
-      "artist": "Tool",
-      "plays": 31,
-      "mbid": "0dd6e3a7-3480-4a45-80fc-86c51ac24e44",
-      "cover": "https://coverartarchive.org/release/0dd6e3a7-3480-4a45-80fc-86c51ac24e44/front-250"
+      "album": "Who Let the Dogs Out",
+      "artist": "Lambrini Girls",
+      "plays": 26,
+      "mbid": "091e6f6a-cf0f-4d95-9985-0042bbc4a2d7",
+      "cover": "https://coverartarchive.org/release/091e6f6a-cf0f-4d95-9985-0042bbc4a2d7/front-250"
     },
     {
-      "album": "Lover of a Ghost",
-      "artist": "VIOLENT VIRA",
-      "plays": 30,
-      "mbid": "594563b5-0fc0-4a2f-92b6-9508e274c14d",
-      "cover": "https://coverartarchive.org/release/594563b5-0fc0-4a2f-92b6-9508e274c14d/front-250"
+      "album": "moisturizer",
+      "artist": "Wet Leg",
+      "plays": 26,
+      "mbid": "0db4d464-a629-4f53-83c4-43209f9c7a4e",
+      "cover": "https://coverartarchive.org/release/0db4d464-a629-4f53-83c4-43209f9c7a4e/front-250"
+    },
+    {
+      "album": "Something to Consume",
+      "artist": "Die Spitz",
+      "plays": 25,
+      "mbid": "2633ec93-b330-4cd6-a183-7729bc0b6783",
+      "cover": "https://coverartarchive.org/release/2633ec93-b330-4cd6-a183-7729bc0b6783/front-250"
     }
   ]
 }
