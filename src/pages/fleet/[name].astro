@@ -5,6 +5,7 @@ import Base from "@layouts/Base.astro";
 import PageHeader from "@components/PageHeader.astro";
 import SectionHead from "@components/SectionHead.astro";
 import Row from "@components/Row.astro";
+import Topology from "@components/Topology.astro";
 import { PAGES } from "@data/pages";
 import { DOTFILES } from "@data/site";
 import { keyLabel, serviceKey, serviceLabel, type Machine } from "@lib/fleet";
@@ -89,6 +90,9 @@ const facts = [
         ))}
       </dl>
     </section>
+
+    {/* where it sits among the rest, lit */}
+    <Topology machines={machines} services={services} lit={machine.name} />
 
     {hosted.length > 0 && (
       <section>

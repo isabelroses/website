@@ -79,6 +79,41 @@ export async function showStatus(root: ParentNode, origin: string) {
   }
 }
 
+// one state for a machine from those of the public services it hosts
+// (undefined where gatus had nothing for one). undefined leaves its ring off
+export function machineState(
+  services: (State | undefined)[],
+): State | undefined {
+  // strict: one service down is the machine down. a service gatus said
+  // nothing about doesn't count either way
+  if (services.includes("down")) return "down";
+  return services.includes("up") ? "up" : undefined;
+}
+
+// each machine's ring in the drawing, from the dots of the services it hosts
+// (a dot's data-host); a machine hosting none public gets no ring
+function fillMachines(root: ParentNode, dots: Iterable<HTMLElement>) {
+  const byHost = new Map<string, (State | undefined)[]>();
+  for (const dot of dots) {
+    const host = dot.dataset.host;
+    if (!host) continue;
+    const state = dot.dataset.state as State | undefined;
+    byHost.set(host, [...(byHost.get(host) ?? []), state]);
+  }
+  for (const [host, states] of byHost) {
+    const state = machineState(states);
+    if (!state) continue;
+    for (const ring of root.querySelectorAll<SVGElement>(
+      `[data-machine-status="${CSS.escape(host)}"]`,
+    )) {
+      ring.dataset.state = state;
+      const title = document.createElementNS(ring.namespaceURI, "title");
+      title.textContent = `${host}: ${state}`;
+      ring.replaceChildren(title);
+    }
+  }
+}
+
 // a labelled dot for every service with a state, and the summary line;
 // returns how many dots it showed
 function fillDots(root: ParentNode, states: Record<string, State>): number {
@@ -97,6 +132,7 @@ function fillDots(root: ParentNode, states: Record<string, State>): number {
     if (state === "up") up++;
     else down++;
   }
+  fillMachines(root, dots);
   const summary = root.querySelector<HTMLElement>("[data-status-summary]");
   if (summary && shown > 0) {
     const unknown = dots.length - shown;

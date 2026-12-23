@@ -5,12 +5,9 @@ import PageHeader from "@components/PageHeader.astro";
 import Row from "@components/Row.astro";
 import Stats from "@components/Stats.astro";
 import SectionHead from "@components/SectionHead.astro";
-import FilterNav from "@components/FilterNav.astro";
 import Topology from "@components/Topology.astro";
 import { PAGES } from "@data/pages";
-import { defineFacet } from "@lib/facet";
-import { serviceLabel, type Machine } from "@lib/fleet";
-import { machinePath } from "@lib/routes";
+import { serviceLabel } from "@lib/fleet";
 import { DOTFILES } from "@data/site";
 import { USES } from "@data/uses";
 import { SNAPSHOTS, asOf } from "@lib/snapshot";
@@ -24,8 +21,6 @@ import { counted } from "@lib/format";
 
 const { machines, services } = SNAPSHOTS.fleet;
 const groups = [...new Set(services.map((s) => s.group))];
-// the machines filter by role
-const ROLES = defineFacet("machine-role", (m: Machine) => [m.role]);
 
 // the weekly gatus snapshot; once the job stops, uptime isn't shown at all
 // rather than passed off as the last 30 days
@@ -45,7 +40,7 @@ const serviceFacts = (name: string, url?: string) =>
   </PageHeader>
 
   <section class="pb-20 flex flex-col gap-12">
-    <Topology machines={machines} />
+    <Topology machines={machines} services={services} />
     <div class="px-3">
       <Stats
         items={[
@@ -63,36 +58,6 @@ const serviceFacts = (name: string, url?: string) =>
         ]}
       />
     </div>
-  </section>
-
-  <section class="pb-16" data-facets="machines">
-    <SectionHead title="machines" />
-    <FilterNav
-      {...ROLES.nav(machines)}
-      label="role"
-      ariaLabel="filter machines by role"
-      allAria="show all machine roles"
-      optionAria={(role) => `show ${role} machines`}
-    />
-    <ol class="on-view">
-      {machines.map((m) => (
-        <li {...ROLES.item(m)}>
-          <Row href={machinePath(m)}>
-            <span class="block">
-              <span class="display text-lg">{m.name}</span>
-              <span class="text-muted"> · {m.description.toLowerCase()}</span>
-            </span>
-            <span class="block text-muted text-xs mt-1">
-              {[m.os, m.arch, m.zone].join(" · ")}
-              {m.relayVia && ` · relayed via ${m.relayVia}`}
-            </span>
-            <span slot="aside" class="text-xs">
-              {m.role}
-            </span>
-          </Row>
-        </li>
-      ))}
-    </ol>
   </section>
 
   <section class="pb-16">
@@ -122,7 +87,7 @@ const serviceFacts = (name: string, url?: string) =>
             {services
               .filter((s) => s.group === group)
               .map((s) => (
-                <li>
+                <li data-lights={s.host}>
                   <Row href={s.url} external>
                     <span class="block">{serviceLabel(s.name)}</span>
                     {serviceFacts(s.name, s.url).length > 0 && (
@@ -137,6 +102,7 @@ const serviceFacts = (name: string, url?: string) =>
                       {s.host}
                       <span
                         data-status={s.name}
+                        data-host={s.host}
                         role="img"
                         hidden
                         class="inline-block size-2 rounded-full border border-current data-[state=up]:bg-current data-[state=down]:border-alert data-[state=down]:bg-alert"

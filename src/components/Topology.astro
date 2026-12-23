@@ -1,138 +1,292 @@
 ---
-import type { Machine } from "@lib/fleet";
+import type { Machine, Service } from "@lib/fleet";
 import { machinePath } from "@lib/routes";
-import { layoutTopology, NODE, relayPath, topologyLabel } from "@lib/topology";
+import {
+  layoutTopology,
+  rayPath,
+  relayPath,
+  spokePath,
+  topologyLabel,
+} from "@lib/topology";
 
 interface Props {
   machines: Machine[];
+  // the public services, for which machines the internet reaches
+  services: Service[];
+  // a machine drawn lit, as if its row were hovered: the one a page is about
+  lit?: string;
 }
-const { machines } = Astro.props;
-const shapes = [
-  { layout: layoutTopology(machines, "wide"), class: "hidden sm:block" },
-  { layout: layoutTopology(machines, "tall"), class: "sm:hidden" },
-];
-const label = topologyLabel(machines);
+const { machines, services, lit } = Astro.props;
+const layout = layoutTopology(machines, services);
+const label = topologyLabel(machines, services);
+const pathsOf = (kind: string, path: (from: string, to: string) => string) =>
+  layout.links.filter((l) => l.kind === kind).map((l) => path(l.from, l.to));
+const spokes = pathsOf("tailnet", (from) => spokePath(layout, from));
+const relays = pathsOf("relay", (from, to) => relayPath(layout, from, to));
+const rays = pathsOf("public", (from) => rayPath(layout, from));
+// packets: each fades in, travels and fades out, set off one after another
+// by its place, every other one on the tailnet heading back in; from the
+// internet they all come in. smil rather than css offset-path, so they move
+// in the viewBox's units
+const packets = [
+  ...[...spokes, ...relays].map((path, i) => ({
+    path,
+    back: i % 2 === 1,
+  })),
+  ...rays.map((path) => ({ path, back: true })),
+].map(({ path, back }, i) => ({
+  path,
+  dur: `${2.6 + (i % 3) * 0.5}s`,
+  begin: `${1.2 + i * 0.6}s`,
+  keyPoints: back ? "1;0" : "0;1",
+}));
+// text knocked out of the lines under it, by a stroke of the ground behind
+const halo = {
+  stroke: "var(--color-bg)",
+  "stroke-width": 4,
+  "paint-order": "stroke",
+};
+// a name's two lines, by where it sits: above the point, below it, or
+// beside it
+const lines = (n: (typeof layout.nodes)[number]) =>
+  n.above
+    ? [n.label.y - 12, n.label.y - 2]
+    : n.label.anchor === "middle"
+      ? [n.label.y + 12, n.label.y + 22]
+      : [n.label.y + 1, n.label.y + 12];
 ---
 
-{shapes.map(({ layout, class: cls }) => (
-  <svg
-    viewBox={`-2 -2 ${layout.width + 4} ${layout.height + 4}`}
-    class:list={["w-full h-auto mx-auto text-fg", cls]}
-    aria-label={label}
-    font-family="var(--font-mono)"
-  >
-    {/* tailnet: a trunk from the hub into each zone */}
-    <g stroke="currentColor" stroke-opacity="0.35" stroke-width="1">
-      {layout.trunks.map((z, i) => (
-        <line
-          x1={layout.hub.x}
-          y1={layout.hub.y}
-          x2={z.x + z.w / 2}
-          y2={z.y}
-          pathLength="1"
-          class="draw-in"
-          style={`--i: ${i}`}
-        />
-      ))}
-    </g>
-
-    {layout.zones.map((z) => (
-      <g>
-        <rect
-          x={z.x}
-          y={z.y}
-          width={z.w}
-          height={z.h}
-          fill="var(--color-bg)"
-          stroke="var(--color-rule)"
-          stroke-dasharray="4 4"
-        />
-        <text
-          x={z.x + 12}
-          y={z.y + 18}
-          font-size="9"
-          letter-spacing="2.5"
-          fill="var(--color-muted)"
-        >
-          {z.zone.toUpperCase()}
-        </text>
-      </g>
-    ))}
-
-    {/* relays: freyja sits behind home nat, so minerva carries its traffic */}
-    <g
-      fill="none"
-      stroke="currentColor"
-      stroke-width="1.25"
-      stroke-dasharray="3 3"
-    >
-      {layout.links
-        .filter((l) => l.kind === "relay")
-        .map((l) => (
-          <path d={relayPath(layout, l.from, l.to)} />
-        ))}
-    </g>
-
-    {layout.nodes.map((n) => (
-      <a
-        href={machinePath(n)}
-        aria-label={`${n.name} (${n.role}, ${n.zone})`}
-        class="group outline-none"
-      >
-        <rect
-          x={n.x - NODE.w / 2}
-          y={n.y - NODE.h / 2}
-          width={NODE.w}
-          height={NODE.h}
-          fill="var(--color-bg)"
-          stroke="currentColor"
-          stroke-width={n.role === "iso" ? 1 : 1.25}
-          stroke-dasharray={n.role === "iso" ? "2 3" : undefined}
-          class="group-hover:stroke-[2] group-focus-visible:stroke-[2]"
-        />
-        <text
-          x={n.x}
-          y={n.y - 2}
-          text-anchor="middle"
-          font-family="var(--font-serif)"
-          font-style="italic"
-          font-size="15"
-          fill="currentColor"
-        >
-          {n.name}
-        </text>
-        <text
-          x={n.x}
-          y={n.y + 12}
-          text-anchor="middle"
-          font-size="8"
-          letter-spacing="1.5"
-          fill="var(--color-muted)"
-        >
-          {n.role.toUpperCase()}
-        </text>
-      </a>
-    ))}
-
-    <g>
-      <circle
-        cx={layout.hub.x}
-        cy={layout.hub.y}
-        r="16"
-        fill="var(--color-bg)"
-        stroke="currentColor"
-        stroke-width="1.25"
+<svg
+  viewBox={`0 0 ${layout.width} ${layout.height}`}
+  class="w-full max-w-2xl h-auto mx-auto text-fg"
+  aria-label={label}
+  font-family="var(--font-mono)"
+>
+  {/* the internet, round everything, and a ray in to each machine it
+      reaches. the rays pass behind the names, which knock them out */}
+  <circle
+    cx={layout.hub.x}
+    cy={layout.hub.y}
+    r={layout.internet}
+    fill="none"
+    stroke="var(--color-muted)"
+    stroke-opacity="0.5"
+    stroke-dasharray="1 5"
+    stroke-linecap="round"
+  />
+  <g stroke="currentColor" stroke-opacity="0.5" stroke-width="1">
+    {rays.map((d, i) => (
+      <path
+        d={d}
+        pathLength="1"
+        class="draw-in"
+        style={`--i: ${spokes.length + i}`}
       />
-      <circle cx={layout.hub.x} cy={layout.hub.y} r="3" fill="currentColor" />
+    ))}
+  </g>
+  <text
+    x={layout.hub.x}
+    y={layout.hub.y - layout.internet + 3}
+    text-anchor="middle"
+    font-size="9"
+    letter-spacing="2.5"
+    fill="var(--color-muted)"
+    stroke="var(--color-bg)"
+    stroke-width="6"
+    paint-order="stroke"
+  >
+    INTERNET
+  </text>
+
+  {/* the orbit every machine sits on */}
+  <circle
+    cx={layout.hub.x}
+    cy={layout.hub.y}
+    r={layout.r}
+    fill="none"
+    stroke="var(--color-rule)"
+    stroke-dasharray="2 4"
+  />
+
+  {/* zones: an arc inside the ring under each zone's machines */}
+  {layout.zones.map((z) => (
+    <g>
+      <path
+        d={z.arc}
+        fill="none"
+        stroke="var(--color-muted)"
+        stroke-opacity="0.6"
+      />
       <text
-        x={layout.hub.x + 24}
-        y={layout.hub.y + 3}
-        font-size="9"
-        letter-spacing="2.5"
+        x={z.label.x}
+        y={z.label.y + 3}
+        text-anchor="middle"
+        font-size="8"
+        letter-spacing="2"
         fill="var(--color-muted)"
+        {...halo}
       >
-        TAILNET
+        {z.zone.toUpperCase()}
       </text>
     </g>
-  </svg>
-))}
+  ))}
+
+  {/* tailnet: a spoke from the hub to each machine on it */}
+  <g stroke="currentColor" stroke-opacity="0.35" stroke-width="1">
+    {spokes.map((d, i) => (
+      <path d={d} pathLength="1" class="draw-in" style={`--i: ${i}`} />
+    ))}
+  </g>
+
+  {/* relays: freyja sits behind home nat, so minerva carries its traffic */}
+  <g
+    fill="none"
+    stroke="currentColor"
+    stroke-width="1.25"
+    stroke-dasharray="3 3"
+  >
+    {relays.map((d) => (
+      <path d={d} />
+    ))}
+  </g>
+
+  {/* traffic: packets along the spokes, the relay and in from the internet,
+      once they're drawn. hidden for reduced motion, since smil ignores the
+      css that stops the rest */}
+  <g class="packets" fill="currentColor" aria-hidden="true">
+    {packets.map((p) => (
+      <circle r="2" opacity="0">
+        <animateMotion
+          path={p.path}
+          dur={p.dur}
+          begin={p.begin}
+          keyPoints={p.keyPoints}
+          keyTimes="0;1"
+          calcMode="linear"
+          repeatCount="indefinite"
+        />
+        <animate
+          attributeName="opacity"
+          values="0;0.8;0.8;0"
+          keyTimes="0;0.15;0.85;1"
+          dur={p.dur}
+          begin={p.begin}
+          repeatCount="indefinite"
+        />
+      </circle>
+    ))}
+  </g>
+
+  {layout.nodes.map((n) => (
+    <a
+      href={machinePath(n)}
+      aria-label={`${n.name} (${n.role}, ${n.zone})`}
+      data-node={n.name}
+      data-lit={n.name === lit ? "" : undefined}
+      class="group outline-none"
+    >
+      {/* live: a ring round the point, whether its services are up, filled
+          in by lib/status */}
+      <circle
+        data-machine-status={n.name}
+        cx={n.x}
+        cy={n.y}
+        r="9"
+        fill="none"
+        stroke="currentColor"
+      />
+      <circle
+        cx={n.x}
+        cy={n.y}
+        r="5"
+        fill="var(--color-bg)"
+        stroke="currentColor"
+        stroke-width={n.role === "iso" ? 1 : 1.5}
+        stroke-dasharray={n.role === "iso" ? "2 2" : undefined}
+        class="transition-[fill] group-hover:fill-current group-focus-visible:fill-current group-data-[lit]:fill-current"
+      />
+      <text
+        x={n.label.x}
+        y={lines(n)[0]}
+        text-anchor={n.label.anchor}
+        font-family="var(--font-serif)"
+        font-style="italic"
+        font-size="15"
+        fill="currentColor"
+        class="group-hover:underline group-focus-visible:underline group-data-[lit]:underline"
+        {...halo}
+      >
+        {n.name}
+      </text>
+      <text
+        x={n.label.x}
+        y={lines(n)[1]}
+        text-anchor={n.label.anchor}
+        font-size="8"
+        letter-spacing="1.5"
+        fill="var(--color-muted)"
+        {...halo}
+      >
+        {n.role.toUpperCase()}
+      </text>
+    </a>
+  ))}
+
+  <g>
+    <circle
+      cx={layout.hub.x}
+      cy={layout.hub.y}
+      r="16"
+      fill="var(--color-bg)"
+      stroke="currentColor"
+      stroke-width="1.25"
+    />
+    <circle cx={layout.hub.x} cy={layout.hub.y} r="3" fill="currentColor" />
+    <text
+      x={layout.hub.x}
+      y={layout.hub.y + 32}
+      text-anchor="middle"
+      font-size="9"
+      letter-spacing="2.5"
+      fill="var(--color-muted)"
+      {...halo}
+    >
+      TAILNET
+    </text>
+  </g>
+</svg>
+
+<style>
+  @media (prefers-reduced-motion: reduce) {
+    .packets {
+      display: none;
+    }
+  }
+  [data-machine-status]:not([data-state]) {
+    display: none;
+  }
+  [data-machine-status][data-state="up"] {
+    stroke-opacity: 0.5;
+  }
+  [data-machine-status][data-state="down"] {
+    stroke: var(--color-alert);
+    stroke-width: 1.5;
+  }
+</style>
+
+<script>
+  // a row naming a machine (data-lights) lights it up in the drawing while
+  // the row is hovered or focused
+  const light = (e: Event, on: boolean) => {
+    const row = (e.target as Element).closest?.<HTMLElement>("[data-lights]");
+    if (!row?.dataset.lights) return;
+    for (const node of document.querySelectorAll(
+      `[data-node="${CSS.escape(row.dataset.lights)}"]`,
+    ))
+      node.toggleAttribute("data-lit", on);
+  };
+  document.addEventListener("pointerover", (e) => light(e, true));
+  document.addEventListener("pointerout", (e) => light(e, false));
+  document.addEventListener("focusin", (e) => light(e, true));
+  document.addEventListener("focusout", (e) => light(e, false));
+</script>
