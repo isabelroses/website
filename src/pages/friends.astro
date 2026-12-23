@@ -67,7 +67,12 @@ const arcTo = (n: number) => {
   const to = seatAt(n - 3);
   return `M ${from.x} ${from.y} A ${RING_R} ${RING_R} 0 0 ${n > ME ? 1 : 0} ${to.x} ${to.y}`;
 };
-const badgeHtml = `<a href="${site}"><img src="${site}/badges/me.gif" alt="isabel roses" width="88" height="31"></a>`;
+// the snippet laid out to read, and copied the way it reads
+const badgeHtml = [
+  `<a href="${site}">`,
+  `  <img src="${site}/badges/me.gif" alt="isabel roses" width="88" height="31">`,
+  `</a>`,
+].join("\n");
 ---
 
 <Base page={PAGES.friends}>
@@ -267,37 +272,84 @@ const badgeHtml = `<a href="${site}"><img src="${site}/badges/me.gif" alt="isabe
     </ol>
   </section>
 
+  {/* the badge as a specimen: blown up three times on a hatched ground so
+      its pixels show, and measured, beside the snippet that puts it on
+      someone's site */}
   <section id="badge" class="scroll-mt-8">
     <SectionHead title="my badge" />
-    <div class="panel flex flex-col gap-4">
-      <img
-        src="/badges/me.gif"
-        alt="isabel roses"
-        width="88"
-        height="31"
-        class="w-[88px] h-[31px]"
-        style="image-rendering: pixelated"
-      />
-      <p class="text-muted text-sm">
-        copy this snippet into your site to link back here:
-      </p>
-      <div class="flex flex-wrap items-stretch gap-2">
-        <code class="block min-w-0 flex-1 overflow-x-auto whitespace-nowrap border border-rule px-3 py-2 text-xs text-muted select-all">
-          {badgeHtml}
-        </code>
-        <CopyButton
-          text={badgeHtml}
-          label="copy"
-          ariaLabel="copy badge html"
-          failLabel="select it above"
-          variant="btn"
-        />
+    <div class="panel grid gap-8 md:grid-cols-[auto_minmax(0,1fr)] md:items-center">
+      <div>
+        <div class="specimen grid place-items-center border border-rule p-6 sm:p-8">
+          <div class="flex flex-col gap-2">
+            <span
+              aria-hidden="true"
+              class="flex items-center gap-2 text-[0.6rem] text-muted tabular-nums"
+            >
+              <span class="h-2 flex-1 border-l border-t border-muted" />
+              88 px
+              <span class="h-2 flex-1 border-r border-t border-muted" />
+            </span>
+            <span class="flex items-stretch gap-2">
+              <img
+                src="/badges/me.gif"
+                alt="isabel roses"
+                width="88"
+                height="31"
+                class="block w-[264px] h-[93px]"
+                style="image-rendering: pixelated"
+              />
+              <span
+                aria-hidden="true"
+                class="flex flex-col items-center gap-1 text-[0.6rem] text-muted tabular-nums"
+              >
+                <span class="w-2 flex-1 border-r border-t border-muted" />
+                31
+                <span class="w-2 flex-1 border-b border-r border-muted" />
+              </span>
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex flex-col gap-4 min-w-0">
+        <p class="display text-2xl">put me on your site</p>
+        <p class="text-sm text-muted">
+          paste this wherever your badges live. it loads the gif from here, so
+          if the badge changes, yours does too.
+        </p>
+        <pre class="overflow-x-auto border border-rule px-3 py-2 text-xs text-muted select-all"><code>{badgeHtml}</code></pre>
+        <div class="flex flex-wrap items-center gap-x-5 gap-y-2">
+          <CopyButton
+            text={badgeHtml}
+            label="copy"
+            ariaLabel="copy badge html"
+            failLabel="select it above"
+            variant="btn"
+          />
+          <a
+            href="/badges/me.gif"
+            download="isabelroses.gif"
+            class="text-xs text-muted hover:text-fg"
+          >
+            <Arrow dir="down">or keep a copy of the gif</Arrow>
+          </a>
+        </div>
       </div>
     </div>
   </section>
 </Base>
 
 <style>
+  /* the ground the badge specimen sits on: the card backs' hatch */
+  .specimen {
+    background: repeating-linear-gradient(
+        45deg,
+        var(--color-rule) 0 1px,
+        transparent 1px 7px
+      )
+      var(--color-bg);
+  }
+
   /* a webring's seats: mine filled, my neighbours ringed, the rest faint */
   .ring-seat {
     fill: var(--color-bg);
