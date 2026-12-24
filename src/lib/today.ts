@@ -24,6 +24,9 @@ export const MOON_RADIUS = 10;
 // moons the craft page shows at once; the calendar holds spares
 const MOONS_SHOWN = 6;
 
+// how lit the next sabbat's row is the day after the last one
+const NEXT_SABBAT_FLOOR = 0.4;
+
 // A small integer mixer gives each local day its own stable draw without
 // walking through the deck in order.
 function daySeed(day: number): number {
@@ -45,6 +48,9 @@ export interface Today {
   };
   // the next sabbat's name, today's on the day
   sabbat: string;
+  // how lit each sabbat's row is, 0 to 1: the last one fades as the next
+  // brightens, the light all on the next by its day. the rest are 0
+  sabbatLight: Record<string, number>;
   // which of the calendar's moons the craft page lists
   moonsShown: Set<number>;
 }
@@ -74,6 +80,7 @@ export function today(
       next: next && { name: next.name, date: new Date(next.at) },
     },
     sabbat: sky.nextSabbat,
+    sabbatLight: sabbatLight(date, calendar, sky.nextSabbat, offsetMinutes),
     // the calendar is built with spares: the next few still ahead
     moonsShown: new Set(
       calendar.moons
@@ -81,6 +88,32 @@ export function today(
         .slice(0, MOONS_SHOWN)
         .map((m) => m.at),
     ),
+  };
+}
+
+// how far the local date has come from the sabbat before `next` to `next`,
+// as the light the two share. counted on one non-leap year, round past yule
+function sabbatLight(
+  date: Date,
+  { sabbats }: SkyCalendar,
+  next: string,
+  offsetMinutes: number,
+): Record<string, number> {
+  const i = sabbats.findIndex((s) => s.name === next);
+  if (i < 0) return {};
+  const prev = sabbats[(i + sabbats.length - 1) % sabbats.length];
+  const local = new Date(date.getTime() - offsetMinutes * MINUTE);
+  const dayOf = (month: number, day: number) =>
+    Date.UTC(2001, month - 1, day) / DAY;
+  const round = (days: number) => (days < 0 ? days + 365 : days);
+  const from = dayOf(prev.month, prev.day);
+  const span = round(dayOf(sabbats[i].month, sabbats[i].day) - from) || 365;
+  const gone = round(dayOf(local.getUTCMonth() + 1, local.getUTCDate()) - from);
+  const p = Math.min(1, gone / span);
+  // the next one starts part lit, so it reads as coming from the day after
+  return {
+    [prev.name]: 1 - p,
+    [next]: NEXT_SABBAT_FLOOR + (1 - NEXT_SABBAT_FLOOR) * p,
   };
 }
 
@@ -117,6 +150,7 @@ export const todayHook = {
   }),
   sabbatRow: (t: Today, name: string) => ({
     [ATTR.sabbatRow]: name,
+    style: `--light: ${(t.sabbatLight[name] ?? 0).toFixed(2)}`,
     ...current(name === t.sabbat),
   }),
 };
@@ -174,5 +208,6 @@ function applyToday(root: ParentNode, t: Today) {
   for (const el of all(root, ATTR.sabbatRow))
     mark(el, todayHook.sabbatRow(t, el.getAttribute(ATTR.sabbatRow)!), [
       "aria-current",
+      "style",
     ]);
 }

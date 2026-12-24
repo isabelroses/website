@@ -174,27 +174,26 @@ const SECTIONS = [
         </p>
       </div>
 
-      {/* the wheel of the year. the next sabbat is lit; the page script moves
-      the light to the visitor's own next one */}
+      {/* the wheel of the year. the light passes from the last sabbat to the
+      next as the days between them go by; the page script redoes it for the
+      visitor's own clock */}
       <div id="wheel" class="scroll-mt-8">
         <h3 class="care px-3 pb-3">the wheel of the year</h3>
         <ol class="on-view panel">
           {wheel.map((s) => (
             <li
               {...todayHook.sabbatRow(built, s.name)}
-              class="flex items-baseline gap-3 border-b border-rule py-2 text-sm text-muted aria-[current]:text-fg"
+              class="grid grid-cols-[1fr_auto] items-baseline gap-x-3 border-b border-rule py-2 text-sm text-[color-mix(in_oklab,var(--color-fg)_calc(var(--light,0)*100%),var(--color-muted))] transition-colors duration-700 ease-out"
             >
-              <span class="display w-36 shrink-0 text-2xl text-fg">
-                {s.name}
-              </span>
-              <span class="flex-1 text-xs">{s.line}</span>
-              <span class="shrink-0 text-xs tabular-nums">
+              <span class="display text-2xl">{s.name}</span>
+              <span class="text-xs tabular-nums">
                 {formatDate(
                   new Date(Date.UTC(2000, s.month - 1, s.day)),
                   "short",
                   false,
                 )}
               </span>
+              <span class="col-span-2 text-xs">{s.line}</span>
             </li>
           ))}
         </ol>
