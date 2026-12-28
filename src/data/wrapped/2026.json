@@ -1,5 +1,5 @@
 {
-  "until": "2026-12-21T13:57:45.816Z",
+  "until": "2026-12-28T15:17:15.777Z",
   "year": 2026,
   "from": "2026-01-01T00:00:03.000Z",
   "complete": false,
@@ -15,96 +15,96 @@
     2870,
     5547,
     7103,
-    3873
+    5921
   ],
   "totals": {
-    "plays": 57708,
-    "artists": 2486,
-    "albums": 5753
+    "plays": 59756,
+    "artists": 2622,
+    "albums": 6063
   },
   "hours": [
-    1964,
-    1339,
-    876,
-    656,
-    508,
-    347,
-    354,
-    521,
-    971,
-    1989,
-    3236,
-    3877,
-    4188,
-    4233,
-    3890,
-    3711,
-    3708,
-    3605,
-    3576,
-    3413,
-    3204,
-    3064,
-    2452,
-    2026
+    2016,
+    1410,
+    951,
+    734,
+    587,
+    428,
+    433,
+    598,
+    1067,
+    2087,
+    3336,
+    3949,
+    4281,
+    4344,
+    3993,
+    3810,
+    3798,
+    3696,
+    3668,
+    3508,
+    3305,
+    3149,
+    2523,
+    2085
   ],
   "artists": [
     {
       "artist": "Destroy Boys",
-      "plays": 1335
+      "plays": 1369
     },
     {
       "artist": "Nirvana",
-      "plays": 1276
+      "plays": 1293
     },
     {
       "artist": "Deftones",
-      "plays": 873
+      "plays": 878
     },
     {
       "artist": "VIOLENT VIRA",
-      "plays": 671
+      "plays": 698
     },
     {
       "artist": "HAARPER",
-      "plays": 670
-    },
-    {
-      "artist": "Aberdeen is Dead",
-      "plays": 574
-    },
-    {
-      "artist": "The Smiths",
-      "plays": 557
-    },
-    {
-      "artist": "Paramore",
-      "plays": 543
+      "plays": 685
     },
     {
       "artist": "The Cure",
-      "plays": 542
+      "plays": 602
+    },
+    {
+      "artist": "Aberdeen is Dead",
+      "plays": 583
+    },
+    {
+      "artist": "The Smiths",
+      "plays": 564
+    },
+    {
+      "artist": "Paramore",
+      "plays": 552
     },
     {
       "artist": "Weezer",
-      "plays": 534
+      "plays": 535
     }
   ],
   "tracks": [
     {
-      "track": "Smells Like Teen Spirit",
+      "track": "Smells Like Teen Spirit - Live At The Paramount",
       "artist": "Nirvana",
-      "plays": 145
+      "plays": 148
     },
     {
       "track": "Drink",
       "artist": "Destroy Boys",
-      "plays": 127
+      "plays": 128
     },
     {
-      "track": "There Is a Light That Never Goes Out",
+      "track": "There Is a Light That Never Goes Out - Take 1",
       "artist": "The Smiths",
-      "plays": 103
+      "plays": 104
     },
     {
       "track": "Heart-Shaped Box",
@@ -112,14 +112,24 @@
       "plays": 97
     },
     {
-      "track": "Come As You Are - Remastered",
+      "track": "Come As You Are",
       "artist": "Nirvana",
-      "plays": 95
+      "plays": 96
+    },
+    {
+      "track": "Cherry Waves",
+      "artist": "Deftones",
+      "plays": 94
+    },
+    {
+      "track": "In Bloom",
+      "artist": "Nirvana",
+      "plays": 94
     },
     {
       "track": "Loser",
       "artist": "Beck",
-      "plays": 93
+      "plays": 94
     },
     {
       "track": "Black Hole Sun",
@@ -127,68 +137,56 @@
       "plays": 93
     },
     {
-      "track": "In Bloom",
-      "artist": "Nirvana",
-      "plays": 93
-    },
-    {
-      "track": "Cherry Waves",
-      "artist": "Deftones",
-      "plays": 92
-    },
-    {
       "track": "Everlong",
       "artist": "Foo Fighters",
-      "plays": 91
+      "plays": 92
     }
   ],
   "albums": [
     {
       "album": "Nevermind",
       "artist": "Nirvana",
-      "plays": 630,
+      "plays": 639,
       "mbid": "201d5e28-2de4-4e6f-830a-d55c98e57641",
-      "cover": "https://coverartarchive.org/release/201d5e28-2de4-4e6f-830a-d55c98e57641/front-250"
+      "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/7b/58/c2/7b58c21a-2b51-2bb2-e59a-9bb9b96ad8c3/00602567924166.rgb.jpg/250x250bb.webp"
     },
     {
       "album": "Open Mouth, Open Heart",
       "artist": "Destroy Boys",
-      "plays": 439,
-      "mbid": "0ea82f12-513a-4ffc-b6b6-26d8ce0c0e47"
+      "plays": 448,
+      "mbid": "0ea82f12-513a-4ffc-b6b6-26d8ce0c0e47",
+      "cover": "https://coverartarchive.org/release/0ea82f12-513a-4ffc-b6b6-26d8ce0c0e47/front-250"
     },
     {
       "album": "Maggot",
       "artist": "Dazey and the Scouts",
-      "plays": 367,
-      "mbid": "3d014a5a-bbdd-4634-b5ee-870e969924fb",
-      "cover": "https://coverartarchive.org/release/3d014a5a-bbdd-4634-b5ee-870e969924fb/front-250"
+      "plays": 371,
+      "mbid": "3d014a5a-bbdd-4634-b5ee-870e969924fb"
     },
     {
       "album": "Funeral Soundtrack #4",
       "artist": "Destroy Boys",
-      "plays": 289,
+      "plays": 301,
       "mbid": "b1908c17-0f8b-4ffd-b117-25ce98949f91"
-    },
-    {
-      "album": "In Utero",
-      "artist": "Nirvana",
-      "plays": 283,
-      "mbid": "0647cb4d-c39a-4e1f-9c2b-b0c671b26c91",
-      "cover": "https://coverartarchive.org/release/0647cb4d-c39a-4e1f-9c2b-b0c671b26c91/front-250"
-    },
-    {
-      "album": "Make Room",
-      "artist": "Destroy Boys",
-      "plays": 280,
-      "mbid": "d0fd0cce-1803-4829-94ab-26b0768a885c",
-      "cover": "https://coverartarchive.org/release/d0fd0cce-1803-4829-94ab-26b0768a885c/front-250"
     },
     {
       "album": "Lover of a Ghost",
       "artist": "VIOLENT VIRA",
-      "plays": 279,
-      "mbid": "594563b5-0fc0-4a2f-92b6-9508e274c14d",
-      "cover": "https://coverartarchive.org/release/594563b5-0fc0-4a2f-92b6-9508e274c14d/front-250"
+      "plays": 294,
+      "mbid": "594563b5-0fc0-4a2f-92b6-9508e274c14d"
+    },
+    {
+      "album": "In Utero",
+      "artist": "Nirvana",
+      "plays": 287,
+      "mbid": "0647cb4d-c39a-4e1f-9c2b-b0c671b26c91",
+      "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/e3/20/03/e32003a4-99bc-1c70-40ba-001882f35dba/00602537526840.rgb.jpg/250x250bb.webp"
+    },
+    {
+      "album": "Make Room",
+      "artist": "Destroy Boys",
+      "plays": 285,
+      "mbid": "d0fd0cce-1803-4829-94ab-26b0768a885c"
     },
     {
       "album": "The Queen Is Dead",
@@ -198,32 +196,32 @@
       "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/1a/e8/70/1ae870c3-b402-096b-c4c4-8022af5a2ed9/745099189662.jpg/250x250bb.webp"
     },
     {
+      "album": "Mellon Collie and the Infinite Sadness",
+      "artist": "The Smashing Pumpkins",
+      "plays": 225,
+      "mbid": "17998116-379e-488c-b1c5-ef3b386294fa",
+      "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/a9/6a/26/a96a262b-a0ec-16db-056f-11f47fd2e3a3/19UMGIM59908.rgb.jpg/250x250bb.webp"
+    },
+    {
       "album": "Bliss",
       "artist": "Aberdeen is Dead",
-      "plays": 223,
+      "plays": 224,
       "mbid": "5a15341d-c423-4a2e-a7ab-88dabf2fa0a2",
-      "cover": "https://coverartarchive.org/release/5a15341d-c423-4a2e-a7ab-88dabf2fa0a2/front-250"
+      "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/32/14/60/321460b0-626e-8a2a-d63e-69d431427707/artwork.jpg/250x250bb.webp"
     },
     {
       "album": "Around the Fur",
       "artist": "Deftones",
-      "plays": 223,
+      "plays": 224,
       "mbid": "2148735a-d5d1-437b-b184-643bdf20656f",
       "cover": "https://coverartarchive.org/release/2148735a-d5d1-437b-b184-643bdf20656f/front-250"
     },
     {
-      "album": "Mellon Collie and the Infinite Sadness",
-      "artist": "The Smashing Pumpkins",
-      "plays": 221,
-      "mbid": "17998116-379e-488c-b1c5-ef3b386294fa",
-      "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/12/eb/3d/12eb3dce-1431-9999-c23d-fe7d5a3f7f59/198588548592.jpg/250x250bb.webp"
-    },
-    {
-      "album": "Collide With the Sky",
-      "artist": "Pierce the Veil",
+      "album": "AM",
+      "artist": "Arctic Monkeys",
       "plays": 214,
-      "mbid": "8ea81451-10e6-414a-9294-587c1e5b97fc",
-      "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/ef/b2/25/efb22558-efbd-678b-c823-15a2072966c7/888880824196.jpg/250x250bb.webp"
+      "mbid": "5a430edc-857f-4af6-a31b-8523d690c49c",
+      "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/69/9c/b5/699cb5d6-115c-ff73-9d26-e57ea4350d72/887828031795.png/250x250bb.webp"
     }
   ]
 }

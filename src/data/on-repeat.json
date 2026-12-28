@@ -1,142 +1,136 @@
 {
-  "until": "2026-12-21T13:57:22.531Z",
+  "until": "2026-12-28T15:17:05.951Z",
   "days": 30,
   "totals": {
-    "plays": 5249,
-    "artists": 858,
-    "albums": 1746
+    "plays": 6529,
+    "artists": 1078,
+    "albums": 2207
   },
   "hours": [
-    59,
-    40,
-    20,
-    19,
-    42,
-    64,
-    124,
-    217,
-    363,
-    449,
-    425,
-    336,
-    348,
-    366,
-    345,
-    236,
-    255,
-    317,
-    261,
-    236,
-    253,
-    220,
-    177,
-    77
+    112,
+    111,
+    95,
+    97,
+    96,
+    120,
+    179,
+    265,
+    421,
+    469,
+    460,
+    399,
+    396,
+    401,
+    340,
+    277,
+    294,
+    327,
+    310,
+    331,
+    355,
+    292,
+    247,
+    135
   ],
   "artists": [
     {
       "artist": "Destroy Boys",
-      "plays": 88
-    },
-    {
-      "artist": "Nirvana",
-      "plays": 70
+      "plays": 115
     },
     {
       "artist": "VIOLENT VIRA",
-      "plays": 68
+      "plays": 94
     },
     {
       "artist": "Cowboy Hunters",
-      "plays": 65
+      "plays": 92
     },
     {
-      "artist": "Die Spitz",
-      "plays": 63
+      "artist": "Babe Haven",
+      "plays": 85
+    },
+    {
+      "artist": "The Cure",
+      "plays": 81
     }
   ],
   "tracks": [
     {
-      "track": "How Soon Is Now? - Single Edit; 2008 Remaster",
+      "track": "Lovesong - Remastered",
+      "artist": "The Cure",
+      "plays": 10
+    },
+    {
+      "track": "How Soon Is Now? - 2011 Remaster",
       "artist": "The Smiths",
-      "plays": 15
+      "plays": 10
     },
     {
-      "track": "Take Me Out",
-      "artist": "Franz Ferdinand",
-      "plays": 12
+      "track": "Boys Don't Cry",
+      "artist": "The Cure",
+      "plays": 9
     },
     {
-      "track": "Creep",
-      "artist": "Radiohead",
-      "plays": 11
+      "track": "Bullet With Butterfly Wings - Remastered 2012",
+      "artist": "The Smashing Pumpkins",
+      "plays": 9
     },
     {
-      "track": "Smells Like Teen Spirit",
-      "artist": "Nirvana",
-      "plays": 11
-    },
-    {
-      "track": "Killshot - Slowed + Reverb",
-      "artist": "Magdalena Bay",
-      "plays": 11
+      "track": "i'm gonna tell my therapist on you",
+      "artist": "Pinkshift",
+      "plays": 9
     }
   ],
   "albums": [
     {
-      "album": "Nevermind",
-      "artist": "Nirvana",
-      "plays": 39,
-      "mbid": "201d5e28-2de4-4e6f-830a-d55c98e57641",
-      "cover": "https://coverartarchive.org/release/201d5e28-2de4-4e6f-830a-d55c98e57641/front-250"
-    },
-    {
       "album": "Lover of a Ghost",
       "artist": "VIOLENT VIRA",
-      "plays": 35,
-      "mbid": "594563b5-0fc0-4a2f-92b6-9508e274c14d",
-      "cover": "https://coverartarchive.org/release/594563b5-0fc0-4a2f-92b6-9508e274c14d/front-250"
+      "plays": 49,
+      "mbid": "594563b5-0fc0-4a2f-92b6-9508e274c14d"
     },
     {
       "album": "Nuisance",
       "artist": "Babe Haven",
-      "plays": 34,
-      "mbid": "f0f20a2a-60d8-4632-9021-802bfe94b867",
-      "cover": "https://coverartarchive.org/release/f0f20a2a-60d8-4632-9021-802bfe94b867/front-250"
-    },
-    {
-      "album": "A Million Knives",
-      "artist": "The Velveteers",
-      "plays": 32,
-      "mbid": "590a00e4-5506-4bee-9f98-db75781f5281",
-      "cover": "https://coverartarchive.org/release/590a00e4-5506-4bee-9f98-db75781f5281/front-250"
+      "plays": 46,
+      "mbid": "f0f20a2a-60d8-4632-9021-802bfe94b867"
     },
     {
       "album": "No Hit Wonders.",
       "artist": "The Rat Utopia Experiment",
-      "plays": 28,
-      "mbid": "d0a2a5e9-d126-4d4e-803e-764ed8f2ce16",
-      "cover": "https://coverartarchive.org/release/d0a2a5e9-d126-4d4e-803e-764ed8f2ce16/front-250"
+      "plays": 40,
+      "mbid": "d0a2a5e9-d126-4d4e-803e-764ed8f2ce16"
+    },
+    {
+      "album": "Uppercut",
+      "artist": "Babe Haven",
+      "plays": 39,
+      "mbid": "a0f6ca12-5dcf-42b2-b98f-d9cf67b0d0af"
+    },
+    {
+      "album": "A Million Knives",
+      "artist": "The Velveteers",
+      "plays": 36,
+      "mbid": "590a00e4-5506-4bee-9f98-db75781f5281",
+      "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/b2/13/41/b21341d9-f93b-7c34-5184-1fb7caa1257d/24CRGIM43619.rgb.jpg/250x250bb.webp"
     },
     {
       "album": "Niis World",
       "artist": "Niis",
-      "plays": 28,
-      "mbid": "bd6ff593-0681-40f4-a7c0-8e58f9de09cb",
-      "cover": "https://coverartarchive.org/release/bd6ff593-0681-40f4-a7c0-8e58f9de09cb/front-250"
+      "plays": 34,
+      "mbid": "bd6ff593-0681-40f4-a7c0-8e58f9de09cb"
     },
     {
-      "album": "Who Let the Dogs Out",
-      "artist": "Lambrini Girls",
-      "plays": 26,
-      "mbid": "091e6f6a-cf0f-4d95-9985-0042bbc4a2d7",
-      "cover": "https://coverartarchive.org/release/091e6f6a-cf0f-4d95-9985-0042bbc4a2d7/front-250"
+      "album": "Nevermind",
+      "artist": "Nirvana",
+      "plays": 31,
+      "mbid": "201d5e28-2de4-4e6f-830a-d55c98e57641",
+      "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/7b/58/c2/7b58c21a-2b51-2bb2-e59a-9bb9b96ad8c3/00602567924166.rgb.jpg/250x250bb.webp"
     },
     {
-      "album": "moisturizer",
-      "artist": "Wet Leg",
-      "plays": 26,
-      "mbid": "0db4d464-a629-4f53-83c4-43209f9c7a4e",
-      "cover": "https://coverartarchive.org/release/0db4d464-a629-4f53-83c4-43209f9c7a4e/front-250"
+      "album": "Funeral Soundtrack #4",
+      "artist": "Destroy Boys",
+      "plays": 31,
+      "mbid": "b1908c17-0f8b-4ffd-b117-25ce98949f91"
     }
   ]
 }
