@@ -1,73 +1,73 @@
 {
-  "until": "2026-12-21T13:58:05.335Z",
+  "until": "2026-12-28T15:17:33.994Z",
   "services": {
     "analytics": {
-      "uptime": 0.9996,
-      "ms": 42
+      "uptime": 0.9997,
+      "ms": 50
     },
     "bookmark": {
-      "uptime": 0.9997,
-      "ms": 61
+      "uptime": 0.9998,
+      "ms": 70
     },
     "immich": {
-      "uptime": 0.9931,
-      "ms": 242
+      "uptime": 0.9971,
+      "ms": 209
     },
     "kanidm": {
-      "uptime": 0.9975,
-      "ms": 275
+      "uptime": 0.9976,
+      "ms": 255
     },
     "quoteit": {
-      "uptime": 0.9972,
-      "ms": 108
+      "uptime": 0.9981,
+      "ms": 86
     },
     "vaultwarden": {
-      "uptime": 0.9977,
-      "ms": 106
+      "uptime": 0.9978,
+      "ms": 84
     },
     "atuin": {
-      "uptime": 0.9976,
-      "ms": 108
+      "uptime": 0.9977,
+      "ms": 84
     },
     "forgejo": {
-      "uptime": 0.9973,
-      "ms": 113
+      "uptime": 0.9974,
+      "ms": 87
     },
     "knot": {
-      "uptime": 0.9974,
-      "ms": 109
+      "uptime": 0.9982,
+      "ms": 88
     },
     "wakapi": {
-      "uptime": 0.9974,
-      "ms": 285
+      "uptime": 0.9975,
+      "ms": 265
     },
     "imap": {
       "uptime": 1,
-      "ms": 26
+      "ms": 25
     },
     "smtp": {
-      "uptime": 0.9978,
-      "ms": 200
+      "uptime": 0.9975,
+      "ms": 197
     },
     "webmail": {
-      "uptime": 0.9977,
-      "ms": 126
+      "uptime": 0.9978,
+      "ms": 103
     },
     "grafana": {
-      "uptime": 0.9967,
-      "ms": 232
+      "uptime": 0.9974,
+      "ms": 215
     },
     "matrix": {
-      "uptime": 0.9975,
-      "ms": 107
+      "uptime": 0.9976,
+      "ms": 86
     },
     "tranquil pds": {
-      "uptime": 0.998,
-      "ms": 104
+      "uptime": 0.9981,
+      "ms": 83
     },
     "website": {
       "uptime": 0.9985,
-      "ms": 108
+      "ms": 90
     }
   }
 }

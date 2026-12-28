@@ -1,8 +1,8 @@
 {
-  "until": "2026-12-21T13:57:20.971Z",
+  "until": "2026-12-28T15:17:04.458Z",
   "stars": {
-    "isabelroses/dotfiles": 462,
-    "catppuccin/nix": 777,
+    "isabelroses/dotfiles": 464,
+    "catppuccin/nix": 780,
     "isabelroses/lix-diff": 58,
     "isabelroses/izrss": 61,
     "isabelroses/nixpkgs-prs-bot": 9,
