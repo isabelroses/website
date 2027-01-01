@@ -104,7 +104,7 @@ export interface ListeningView {
 }
 
 // a listening() result as the text the page shows
-export function listeningView(
+function listeningView(
   { copy, track, recent }: Listening,
   now = Date.now(),
 ): ListeningView {

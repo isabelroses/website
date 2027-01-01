@@ -33,7 +33,7 @@ const grow = Math.max(1, (outer * SEAT) / edge);
 const [rx, ry] = [RX * grow, RY * grow];
 const seats = [
   ...ring(outer, rx, ry, 0),
-  ...ring(FRIENDS.length - outer, 200 * grow, 140 * grow, 0.5),
+  ...ring(FRIENDS.length - outer, 215 * grow, 155 * grow, 0.5),
 ];
 // room for the outer ring plus a badge's width and height around it
 const circle = `--circle-w:${Math.round(2 * rx + 96)}px;--circle-h:${Math.round(2 * ry + 92)}px`;
@@ -162,7 +162,7 @@ const badgeHtml = [
                 <span
                   data-badge-label
                   aria-hidden="true"
-                  class="pointer-events-none absolute left-1/2 top-full z-20 mt-2 -translate-x-1/2 whitespace-nowrap border border-rule bg-bg px-2 py-1 text-xs text-fg opacity-0 shadow-[0_4px_12px_-4px_color-mix(in_srgb,var(--color-fg)_35%,transparent)] transition-opacity group-hover/badge:opacity-100 group-focus-visible/badge:opacity-100"
+                  class="pointer-events-none absolute left-1/2 top-full z-20 mt-2 -translate-x-1/2 whitespace-nowrap max-lg:w-28 max-lg:whitespace-normal max-lg:wrap-anywhere border border-rule bg-bg px-2 py-1 text-xs text-fg opacity-0 shadow-[0_4px_12px_-4px_color-mix(in_srgb,var(--color-fg)_35%,transparent)] transition-opacity group-hover/badge:opacity-100 group-focus-visible/badge:opacity-100"
                 >
                   <span class="block">{friend.name}</span>
                   <span class="block text-muted">
@@ -317,7 +317,7 @@ const badgeHtml = [
           paste this wherever your badges live. it loads the gif from here, so
           if the badge changes, yours does too.
         </p>
-        <pre class="overflow-x-auto border border-rule px-3 py-2 text-xs text-muted select-all"><code>{badgeHtml}</code></pre>
+        <pre class="whitespace-pre-wrap wrap-anywhere border border-rule px-3 py-2 text-xs text-muted select-all"><code>{badgeHtml}</code></pre>
         <div class="flex flex-wrap items-center gap-x-5 gap-y-2">
           <CopyButton
             text={badgeHtml}

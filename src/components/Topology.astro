@@ -110,7 +110,7 @@ const lines = (n: (typeof layout.nodes)[number]) =>
 
   {/* zones: an arc inside the ring under each zone's machines */}
   {layout.zones.map((z) => (
-    <g>
+    <g class="fine">
       <path
         d={z.arc}
         fill="none"
@@ -224,6 +224,7 @@ const lines = (n: (typeof layout.nodes)[number]) =>
         text-anchor={n.label.anchor}
         font-size="8"
         letter-spacing="1.5"
+        class="fine"
         fill="var(--color-muted)"
         {...halo}
       >
@@ -257,6 +258,14 @@ const lines = (n: (typeof layout.nodes)[number]) =>
 </svg>
 
 <style>
+  /* a phone draws the map at about 0.8x, where the zone and role labels are
+     specks. the zone arcs go with their labels, which they mean nothing
+     without */
+  @media (width < 30rem) {
+    .fine {
+      display: none;
+    }
+  }
   @media (prefers-reduced-motion: reduce) {
     .packets {
       display: none;

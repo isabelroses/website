@@ -22,12 +22,34 @@ export const norm = (s: string) =>
 export const baseTitle = (s: string) =>
   s.replace(/\s*[([].*?[)\]]|\s+-\s+.*$/g, "");
 
+// a suffix that mentions a remaster, without the remaster: a different take
+// keeps its name ("Live at Wembley; 2011 Remaster" is "Live at Wembley"),
+// anything else goes whole ("Single Edit; 2008 Remaster")
+const takeOf = (suffix: string) =>
+  /\b(live|demo|acoustic|mix)\b/i.test(suffix)
+    ? suffix
+        .replace(
+          /(\b\d{4}\s+)?\bremaster(ed)?\b(\s+\d{4}\b)?(\s+(version|mix)\b)?/gi,
+          "",
+        )
+        .replace(/^[\s;,/-]+|[\s;,/-]+$/g, "")
+    : "";
+
 // what a title is shown as: just the "remastered" noise dropped, unlike
 // baseTitle, which also folds live takes and features together for counting
 export const displayTitle = (s: string) =>
   s
-    .replace(/\s*[([][^)\]]*\bremaster(ed)?\b[^)\]]*[)\]]/gi, "")
-    .replace(/\s+-\s+(\d{4}\s+)?remaster(ed)?(\s+\d{4})?(\s+version)?$/i, "");
+    .replace(
+      /\s*[([]([^)\]]*\bremaster(?:ed)?\b[^)\]]*)[)\]]/gi,
+      (_, suffix: string) => {
+        const take = takeOf(suffix);
+        return take && ` (${take})`;
+      },
+    )
+    .replace(/\s+-\s+([^-]*\bremaster(?:ed)?\b.*)$/i, (_, suffix: string) => {
+      const take = takeOf(suffix);
+      return take && ` - ${take}`;
+    });
 
 export const artistNames = (artists: PlayRecord["artists"]): string =>
   Array.isArray(artists)

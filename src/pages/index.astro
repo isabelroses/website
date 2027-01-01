@@ -67,12 +67,7 @@ const topAlbum = month?.albums[0];
   </section>
 
   <section class="pb-16">
-    <SectionHead
-      title="writing"
-      page={PAGES.blog}
-      href={PAGES.blog.path}
-      more="all writing"
-    />
+    <SectionHead title="writing" href={PAGES.blog.path} more="all writing" />
     <ol>
       {posts.map(({ post, n }) => (
         <li>
@@ -91,12 +86,7 @@ const topAlbum = month?.albums[0];
   </section>
 
   <section class="pb-16">
-    <SectionHead
-      title="work"
-      page={PAGES.work}
-      href={PAGES.work.path}
-      more="all work"
-    />
+    <SectionHead title="work" href={PAGES.work.path} more="all work" />
     <ol>
       {projects.map((p) => (
         <li>
@@ -112,12 +102,7 @@ const topAlbum = month?.albums[0];
     </ol>
   </section>
   <section class="pb-16">
-    <SectionHead
-      title="today"
-      page={PAGES.craft}
-      href={PAGES.craft.path}
-      more="the craft"
-    />
+    <SectionHead title="today" href={PAGES.craft.path} more="the craft" />
     <TodayStrip />
   </section>
 </Base>

@@ -81,9 +81,7 @@ export async function showStatus(root: ParentNode, origin: string) {
 
 // one state for a machine from those of the public services it hosts
 // (undefined where gatus had nothing for one). undefined leaves its ring off
-export function machineState(
-  services: (State | undefined)[],
-): State | undefined {
+function machineState(services: (State | undefined)[]): State | undefined {
   // strict: one service down is the machine down. a service gatus said
   // nothing about doesn't count either way
   if (services.includes("down")) return "down";

@@ -9,9 +9,6 @@ interface Props {
   page: SitePage;
 }
 const { page } = Astro.props;
-const pages = INDEX_PAGES;
-// the registry's strip: home, each group, then support, with a dot between
-const groups = STRIP;
 ---
 
 {/* on wide screens the strip of page names is the way around, and the eye
@@ -52,7 +49,7 @@ const groups = STRIP;
     </summary>
     <div class="absolute -left-4 -right-4 top-full z-20 bg-bg border-b border-rule shadow-[0_12px_24px_-12px_color-mix(in_srgb,var(--color-fg)_35%,transparent)]">
       <ol>
-        {pages.map((p) => (
+        {INDEX_PAGES.map((p) => (
           <li>
             <a
               href={p.path}
@@ -76,7 +73,7 @@ const groups = STRIP;
   </details>
 
   <ol class="hidden lg:flex flex-1 min-w-0 items-center gap-x-4 text-xs">
-    {groups.map((group, g) => (
+    {STRIP.map((group, g) => (
       <>
         {g > 0 && (
           <li class="text-rule" aria-hidden="true">
